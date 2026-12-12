@@ -145,7 +145,7 @@ export function BilanActions({
         variant="outline"
         onClick={handleConfirmDelete}
         isLoading={isDeleting}
-        className="gap-2 text-red-600 hover:bg-red-50 border-red-200"
+        className="gap-2 border-rose-200/80 text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
       >
         <svg
           className="w-4 h-4"
@@ -171,12 +171,12 @@ export function BilanActions({
         className="max-w-md"
       >
         <div className="space-y-4">
-          <p className="text-gray-600">
-            Êtes-vous sûr de vouloir supprimer le bilan <strong className="text-gray-900">{draft.name}</strong> ?
+          <p className="text-slate-600">
+            Êtes-vous sûr de vouloir supprimer le bilan <strong className="text-slate-900">{draft.name}</strong> ?
             Cette action est irréversible.
           </p>
           {draft.status === "finalized" && (
-            <p className="text-sm text-amber-600 bg-amber-50 p-3 rounded-md">
+            <p className="rounded-xl border border-amber-200/80 bg-amber-50 p-3 text-sm text-amber-700">
               ⚠ Attention : ce bilan est finalisé. Sa suppression supprimera également toutes ses données associées.
             </p>
           )}

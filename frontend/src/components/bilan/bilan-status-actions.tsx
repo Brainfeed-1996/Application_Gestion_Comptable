@@ -177,7 +177,7 @@ export function BilanStatusActions({
         >
           <div className="space-y-3">
             <AlertCircle className="mx-auto h-12 w-12 text-amber-500" aria-hidden="true" />
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-center text-sm text-slate-600">
               {confirmAction === "cancelled"
                 ? `Êtes-vous sûr de vouloir annuler le bilan "${draftName || draftId}" ? Cette action est irréversible.`
                 : confirmAction === "finalized"

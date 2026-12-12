@@ -75,26 +75,26 @@ export default function BilanExportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Export du bilan</h1>
-            <p className="text-sm text-gray-500 mt-1">ID: {bilanId}</p>
+            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Export du bilan</h1>
+            <p className="mt-1 text-sm text-slate-500">ID: {bilanId}</p>
           </div>
           <Button variant="ghost" onClick={() => router.back()}>
-            Retour
+            ← Retour
           </Button>
         </div>
 
-        <Card>
+        <Card className="shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
-            <CardTitle>Options d&apos;export</CardTitle>
-            <CardDescription>Choisissez le format et les sections à inclure dans l&apos;export</CardDescription>
+            <CardTitle className="text-lg tracking-tight text-slate-900">Options d&apos;export</CardTitle>
+            <CardDescription className="text-slate-500">Choisissez le format et les sections à inclure dans l&apos;export</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-3">
-              <p className="text-sm font-medium">Format</p>
+              <p className="text-sm font-semibold text-slate-900">Format</p>
               <Select value={selectedFormat} onValueChange={(v) => setSelectedFormat(v as Format)}>
                 {FORMATS.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -105,21 +105,19 @@ export default function BilanExportPage() {
             </div>
 
             <div className="space-y-3">
-              <p className="text-sm font-medium">Sections à inclure</p>
-              <div className="grid grid-cols-3 gap-4">
+              <p className="text-sm font-semibold text-slate-900">Sections à inclure</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {SECTIONS.map((section) => (
-                  <div key={section.value} className="flex items-center space-x-2">
+                  <label key={section.value} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm shadow-sm transition-all hover:border-indigo-300 hover:shadow-md has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 has-[:checked]:ring-2 has-[:checked]:ring-indigo-600/15 ${selectedSections.includes(section.value) ? "border-indigo-600 bg-indigo-50/50" : "border-slate-200/80 bg-white"}`}>
                     <input
                       type="checkbox"
                       id={`section-${section.value}`}
                       checked={selectedSections.includes(section.value)}
                       onChange={() => toggleSection(section.value)}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 shrink-0 rounded border-slate-300 accent-indigo-600 focus:ring-2 focus:ring-indigo-600/30"
                     />
-                    <label htmlFor={`section-${section.value}`} className="cursor-pointer text-sm">
-                      {section.label}
-                    </label>
-                  </div>
+                    <span className="font-medium text-slate-700">{section.label}</span>
+                  </label>
                 ))}
               </div>
             </div>
@@ -136,42 +134,42 @@ export default function BilanExportPage() {
         </Card>
 
         {isPreview && (
-          <Card>
+          <Card className="shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
-              <CardTitle>Aperçu — {FORMATS.find((f) => f.value === selectedFormat)?.label}</CardTitle>
+              <CardTitle className="text-lg tracking-tight text-slate-900">Aperçu — {FORMATS.find((f) => f.value === selectedFormat)?.label}</CardTitle>
               <CardDescription>
                 {selectedSections.map((s) => SECTIONS.find((sec) => sec.value === s)?.label).join(", ")}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="rounded-lg border border-gray-200 overflow-hidden">
+              <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-slate-50 border-b border-slate-200/80">
                       <tr>
-                        <th className="text-left py-3 px-4 font-semibold">Code</th>
-                        <th className="text-left py-3 px-4 font-semibold">Libellé</th>
-                        <th className="text-right py-3 px-4 font-semibold">Montant (€)</th>
-                        <th className="text-left py-3 px-4 font-semibold">Catégorie</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Libellé</th>
+                        <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">Montant (€)</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Catégorie</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-slate-100">
                       {filteredData.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-gray-50">
-                          <td className="py-3 px-4 font-mono text-xs">{row.code}</td>
-                          <td className="py-3 px-4">{row.libelle}</td>
-                          <td className="py-3 px-4 text-right">
+                        <tr key={idx} className="transition-colors hover:bg-slate-50">
+                          <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.code}</td>
+                          <td className="px-4 py-3 text-slate-900">{row.libelle}</td>
+                          <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900">
                             {new Intl.NumberFormat("fr-FR", {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             }).format(Number(row.montant))}
                           </td>
-                          <td className="py-3 px-4">{row.categorie}</td>
+                          <td className="px-4 py-3 text-slate-600">{row.categorie}</td>
                         </tr>
                       ))}
                       {filteredData.length === 0 && (
                         <tr>
-                          <td colSpan={4} className="py-6 px-4 text-center text-gray-500">
+                          <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
                             Aucune donnée pour les sections sélectionnées
                           </td>
                         </tr>

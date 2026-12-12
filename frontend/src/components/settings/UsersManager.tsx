@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Avatar } from '@/components/ui/avatar';
 import type { User, UserRole } from '@/types/user';
+import { cn } from '@/lib/utils';
 
 interface UsersManagerProps {
   users?: User[];
@@ -46,29 +47,34 @@ export function UsersManager({ users }: UsersManagerProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Utilisateurs</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Utilisateurs</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            <span className="tabular-nums">{userList.length}</span> utilisateur{userList.length > 1 ? 's' : ''} — rôles et statut d&apos;activation.
+          </p>
+        </div>
         <Button onClick={() => setShowInvite(true)}>Inviter</Button>
       </div>
 
       {showInvite && (
-        <Card>
-          <CardHeader><CardTitle>Inviter un utilisateur</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
+        <Card className="border-slate-200/80 shadow-sm">
+          <CardHeader><CardTitle className="tracking-tight text-slate-900">Inviter un utilisateur</CardTitle></CardHeader>
+          <CardContent className="space-y-5">
             <InviteForm onClose={() => setShowInvite(false)} />
           </CardContent>
         </Card>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Input
           placeholder="Rechercher..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-sm"
+          className="max-w-sm rounded-xl"
           aria-label="Rechercher un utilisateur"
         />
-        <Select aria-label="Filtrer par rôle">
+        <Select aria-label="Filtrer par rôle" className="rounded-xl">
           <option value="all">Tous rôles</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>{r}</option>
@@ -76,57 +82,79 @@ export function UsersManager({ users }: UsersManagerProps) {
         </Select>
       </div>
 
-      <Card>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
         <CardContent className="pt-6">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm" role="table" aria-label="Liste des utilisateurs">
-              <thead className="border-b">
+            <table className="w-full min-w-[720px] text-sm" role="table" aria-label="Liste des utilisateurs">
+              <thead className="border-b border-slate-200/80 bg-slate-50">
                 <tr>
-                  <th className="text-left py-2" scope="col">Utilisateur</th>
-                  <th className="text-left py-2" scope="col">Email</th>
-                  <th className="text-left py-2" scope="col">Rôle</th>
-                  <th className="text-left py-2" scope="col">Statut</th>
-                  <th className="text-right py-2" scope="col">Actions</th>
+                  <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Utilisateur</th>
+                  <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Email</th>
+                  <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Rôle</th>
+                  <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Statut</th>
+                  <th className="px-3 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {filtered.map((user) => (
-                  <tr key={user.id} className="border-b hover:bg-accent">
-                    <td className="py-3">
+                  <tr key={user.id} className="transition-colors hover:bg-slate-50">
+                    <td className="px-3 py-3">
                       <div className="flex items-center gap-2">
                         <Avatar fallback={user.name.charAt(0)} size="sm" />
-                        <span className="font-medium">{user.name}</span>
+                        <span className="font-medium text-slate-900">{user.name}</span>
                       </div>
                     </td>
-                    <td className="py-3">{user.email}</td>
-                    <td className="py-3">
-                      <Select
-                        value={user.role}
-                        onValueChange={(v) => handleRoleChange(user.id, v as UserRole)}
-                        aria-label={`Rôle de ${user.name}`}
-                      >
-                        {ROLES.map((r) => (
-                          <option key={r} value={r}>{r}</option>
-                        ))}
-                      </Select>
+                    <td className="px-3 py-3 text-slate-700">{user.email}</td>
+                    <td className="px-3 py-3">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                            user.role === 'admin' && 'border-indigo-200/80 bg-indigo-50 text-indigo-700',
+                            user.role === 'accountant' && 'border-emerald-200/80 bg-emerald-50 text-emerald-700',
+                            user.role === 'viewer' && 'border-slate-200/80 bg-slate-50 text-slate-600',
+                            user.role === 'client' && 'border-amber-200/80 bg-amber-50 text-amber-700'
+                          )}
+                        >
+                          {user.role}
+                        </span>
+                        <Select
+                          value={user.role}
+                          onValueChange={(v) => handleRoleChange(user.id, v as UserRole)}
+                          aria-label={`Rôle de ${user.name}`}
+                          className="w-36 rounded-xl"
+                        >
+                          {ROLES.map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          ))}
+                        </Select>
+                      </div>
                     </td>
-                    <td className="py-3">
-                      <Badge variant={user.isActive ? 'success' : 'secondary'}>
+                    <td className="px-3 py-3">
+                      <Badge variant={user.isActive ? 'success' : 'secondary'} className="gap-1.5">
+                        <span className={cn('h-1.5 w-1.5 rounded-full', user.isActive ? 'bg-emerald-600' : 'bg-slate-400')} aria-hidden="true" />
                         {user.isActive ? 'Actif' : 'Inactif'}
                       </Badge>
                     </td>
-                    <td className="py-3 text-right">
+                    <td className="px-3 py-3 text-right">
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         onClick={() => toggleActive(user.id)}
                         aria-label={user.isActive ? `Désactiver ${user.name}` : `Activer ${user.name}`}
                       >
-                        {user.isActive ? '🔒' : '🔓'}
+                        {user.isActive ? 'Désactiver' : 'Activer'}
                       </Button>
                     </td>
                   </tr>
                 ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-3 py-10 text-center text-slate-500">
+                      Aucun utilisateur ne correspond à la recherche.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

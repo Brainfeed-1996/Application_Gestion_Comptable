@@ -11,17 +11,17 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { z } from 'zod';
 
 const THEME_OPTIONS = [
-  { value: 'light', label: 'Clair', icon: '☀️' },
-  { value: 'dark', label: 'Sombre', icon: '🌙' },
-  { value: 'system', label: 'Système', icon: '🖥️' },
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+  { value: 'system', label: 'Système' },
 ];
 
 const COLOR_OPTIONS = [
-  { value: '#3b82f6', label: 'Bleu', class: 'bg-blue-500' },
+  { value: '#3b82f6', label: 'Bleu', class: 'bg-indigo-500' },
   { value: '#6366f1', label: 'Indigo', class: 'bg-indigo-500' },
   { value: '#8b5cf6', label: 'Violet', class: 'bg-violet-500' },
   { value: '#ec4899', label: 'Rose', class: 'bg-pink-500' },
-  { value: '#ef4444', label: 'Rouge', class: 'bg-red-500' },
+  { value: '#ef4444', label: 'Rouge', class: 'bg-rose-500' },
   { value: '#f59e0b', label: 'Ambre', class: 'bg-amber-500' },
   { value: '#10b981', label: 'Émeraude', class: 'bg-emerald-500' },
   { value: '#06b6d4', label: 'Cyan', class: 'bg-cyan-500' },
@@ -79,12 +79,15 @@ export function ThemeSettings() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h2 className="text-2xl font-bold">Apparence</h2>
+      <div>
+        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Apparence</h2>
+        <p className="mt-1 text-sm text-slate-500">Mode d’affichage et couleur d’accentuation.</p>
+      </div>
 
-      <Card>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
-          <CardTitle>Thème</CardTitle>
-          <CardDescription>Choisissez le mode d&apos;affichage de l&apos;application</CardDescription>
+          <CardTitle className="tracking-tight text-slate-900">Thème</CardTitle>
+          <CardDescription className="text-slate-500">Choisissez le mode d&apos;affichage de l&apos;application</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -111,10 +114,9 @@ export function ThemeSettings() {
                     variant={selectedTheme === option.value ? 'primary' : 'outline'}
                     onClick={() => handleThemeChange(option.value)}
                     className={cn(
-                      selectedTheme === option.value && 'bg-blue-600 text-white hover:bg-blue-700',
+                      selectedTheme === option.value && 'bg-indigo-600 text-white hover:bg-indigo-700',
                     )}
                   >
-                    <span className="mr-2" aria-hidden="true">{option.icon}</span>
                     {option.label}
                   </Button>
                 ))}
@@ -125,10 +127,10 @@ export function ThemeSettings() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
-          <CardTitle>Couleur principale</CardTitle>
-          <CardDescription>Personnalisez la couleur d&apos;accentuation</CardDescription>
+          <CardTitle className="tracking-tight text-slate-900">Couleur principale</CardTitle>
+          <CardDescription className="text-slate-500">Personnalisez la couleur d&apos;accentuation</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -144,7 +146,7 @@ export function ThemeSettings() {
                   type="color"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="h-8 w-20 cursor-pointer rounded border border-input"
+                  className="h-8 w-20 cursor-pointer rounded-lg border border-slate-200/80 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2"
                   aria-label="Sélecteur de couleur"
                 />
               </div>
@@ -160,7 +162,7 @@ export function ThemeSettings() {
                     size="sm"
                     onClick={() => setPrimaryColor(color.value)}
                     className={cn(
-                      primaryColor === color.value && 'border-blue-600 ring-2 ring-blue-600 ring-offset-2',
+                      primaryColor === color.value && 'border-indigo-600 ring-2 ring-indigo-600 ring-offset-2',
                     )}
                     aria-label={`Couleur ${color.label}`}
                   >
@@ -175,7 +177,12 @@ export function ThemeSettings() {
       </Card>
 
       <div className="flex justify-end gap-2">
-        {saved && <span className="text-green-600 self-center">✓ Enregistré</span>}
+        {saved && (
+          <span className="inline-flex items-center gap-1.5 self-center rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700" role="status">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            Enregistré
+          </span>
+        )}
         <Button variant="outline">Annuler</Button>
         <Button onClick={handleSave} isLoading={isSaving}>
           Enregistrer

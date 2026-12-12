@@ -27,14 +27,22 @@ export default function TVAPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-slate-500">
+        <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
+        Chargement...
+      </div>
+    );
   }
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">TVA</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">TVA</h2>
+            <p className="mt-1 text-sm text-slate-500">Déclaration de TVA par période : collectée, déductible et due.</p>
+          </div>
           <div className="flex items-center gap-2">
             <Select value={period} onValueChange={setPeriod} aria-label="Période">
               {PERIODS.map((p) => (

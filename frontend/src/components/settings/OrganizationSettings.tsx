@@ -36,11 +36,14 @@ export function OrganizationSettings({ organization }: OrganizationSettingsProps
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h2 className="text-2xl font-bold">Paramètres de l&apos;entreprise</h2>
+      <div>
+        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Paramètres de l&apos;entreprise</h2>
+        <p className="mt-1 text-sm text-slate-500">Informations de base, adresse et devise de l&apos;entreprise.</p>
+      </div>
 
-      <Card>
-        <CardHeader><CardTitle>Informations</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader><CardTitle className="tracking-tight text-slate-900">Informations</CardTitle></CardHeader>
+        <CardContent className="space-y-5">
           <div className="flex items-center gap-4">
             <Avatar size="xl" fallback={data.name.charAt(0)} />
             <div>
@@ -87,21 +90,26 @@ export function OrganizationSettings({ organization }: OrganizationSettingsProps
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader><CardTitle>Devise</CardTitle></CardHeader>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader><CardTitle className="tracking-tight text-slate-900">Devise</CardTitle></CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            <span className="text-2xl" aria-hidden="true">💶</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-600" aria-hidden="true">€</span>
             <div>
-              <p className="font-medium">{data.currency}</p>
-              <p className="text-sm text-muted-foreground">Euro (EUR)</p>
+              <p className="font-medium text-slate-900">{data.currency}</p>
+              <p className="text-sm text-slate-500">Euro (EUR)</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <div className="flex justify-end gap-2">
-        {saved && <span className="text-green-600 self-center">✓ Enregistré</span>}
+        {saved && (
+          <span className="inline-flex items-center gap-1.5 self-center rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700" role="status">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            Enregistré
+          </span>
+        )}
         <Button variant="outline">Annuler</Button>
         <Button onClick={handleSave}>Enregistrer</Button>
       </div>

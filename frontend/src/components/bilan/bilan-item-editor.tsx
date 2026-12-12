@@ -124,20 +124,20 @@ export function BilanItemEditor({
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {errors.submit && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-600" role="alert">
+          <div className="rounded-xl border border-rose-200/80 bg-rose-50 p-3 text-sm text-rose-600 shadow-sm" role="alert">
             {errors.submit}
           </div>
         )}
 
         <div>
-          <Label htmlFor="category" className="block text-sm font-medium text-gray-700">
-            Catégorie <span className="text-red-500">*</span>
+          <Label htmlFor="category" className="block text-sm font-medium text-slate-700">
+            Catégorie <span className="text-rose-500">*</span>
           </Label>
           <select
             id="category"
             value={formData?.category || "actif"}
             onChange={(e) => handleChange("category", e.target.value as BalanceSheetCategory)}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/30"
             required
             disabled={isSubmitting || isLoading}
           >
@@ -147,12 +147,12 @@ export function BilanItemEditor({
               </option>
             ))}
           </select>
-          {errors.category && <p className="mt-1 text-sm text-red-600">{errors.category}</p>}
+          {errors.category && <p className="mt-1 text-sm text-rose-600">{errors.category}</p>}
         </div>
 
         <div>
-          <Label htmlFor="account_code" className="block text-sm font-medium text-gray-700">
-            Code de compte <span className="text-red-500">*</span>
+          <Label htmlFor="account_code" className="block text-sm font-medium text-slate-700">
+            Code de compte <span className="text-rose-500">*</span>
           </Label>
           <Input
             id="account_code"
@@ -165,14 +165,14 @@ export function BilanItemEditor({
             disabled={isSubmitting || isLoading}
             error={errors.account_code}
           />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-slate-500">
             Code selon le Plan Comptable Général
           </p>
         </div>
 
         <div>
-          <Label htmlFor="account_name" className="block text-sm font-medium text-gray-700">
-            Nom du compte <span className="text-red-500">*</span>
+          <Label htmlFor="account_name" className="block text-sm font-medium text-slate-700">
+            Nom du compte <span className="text-rose-500">*</span>
           </Label>
           <Input
             id="account_name"
@@ -188,8 +188,8 @@ export function BilanItemEditor({
         </div>
 
         <div>
-          <Label htmlFor="amount" className="block text-sm font-medium text-gray-700">
-            Montant (€) <span className="text-red-500">*</span>
+          <Label htmlFor="amount" className="block text-sm font-medium text-slate-700">
+            Montant (€) <span className="text-rose-500">*</span>
           </Label>
           <Input
             id="amount"
@@ -202,7 +202,7 @@ export function BilanItemEditor({
             required
             disabled={isSubmitting || isLoading}
             error={errors.amount}
-            className="text-right"
+            className="text-right tabular-nums"
           />
         </div>
 
@@ -213,7 +213,7 @@ export function BilanItemEditor({
             onChange={(checked) => handleChange("is_calculated", checked)}
             disabled={isSubmitting || isLoading}
           />
-          <Label htmlFor="is_calculated" className="text-sm text-gray-700 cursor-pointer">
+          <Label htmlFor="is_calculated" className="text-sm text-slate-700 cursor-pointer">
             Élément calculé automatiquement
           </Label>
         </div>

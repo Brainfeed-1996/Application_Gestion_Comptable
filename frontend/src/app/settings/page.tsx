@@ -6,6 +6,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { SettingsNav } from '@/components/settings/settings-nav';
 
 const SETTINGS_ITEMS = [
   {
@@ -66,24 +67,28 @@ export default function SettingsPage() {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Paramètres</h1>
-          <p className="text-sm text-muted-foreground">Gérez les paramètres de votre compte et entreprise</p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Paramètres</h1>
+          <p className="mt-1 text-sm text-slate-500">Gérez les paramètres de votre compte et entreprise</p>
         </div>
 
-        <Card>
+        <div className="grid items-start gap-6 lg:grid-cols-[260px_1fr]">
+          <SettingsNav />
+
+          <div className="space-y-6">
+        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
-            <CardTitle>Thème</CardTitle>
+            <CardTitle className="tracking-tight text-slate-900">Thème</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <p className="font-medium">Apparence</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="font-medium text-slate-900">Apparence</p>
+                <p className="text-sm text-slate-500">
                   {theme === 'dark' ? 'Sombre' : 'Clair'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Clair</span>
+                <span className="text-sm text-slate-500">Clair</span>
                 <button
                   type="button"
                   role="switch"
@@ -91,8 +96,8 @@ export default function SettingsPage() {
                   aria-label="Basculer le thème"
                   onClick={toggleTheme}
                   className={cn(
-                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-                    theme === 'dark' ? 'bg-blue-600' : 'bg-gray-300'
+                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2',
+                    theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-300'
                   )}
                 >
                   <span
@@ -102,7 +107,7 @@ export default function SettingsPage() {
                     )}
                   />
                 </button>
-                <span className="text-sm text-muted-foreground">Sombre</span>
+                <span className="text-sm text-slate-500">Sombre</span>
               </div>
             </div>
           </CardContent>
@@ -110,22 +115,25 @@ export default function SettingsPage() {
 
         <div className="grid gap-4 md:grid-cols-2">
           {SETTINGS_ITEMS.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <Card className="transition-shadow hover:shadow-md">
+            <Link key={item.href} href={item.href} className="rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2">
+              <Card className="h-full border-slate-200/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                       {item.icon}
                     </div>
                     <div className="flex-1">
-                      <CardTitle className="text-lg">{item.title}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{item.description}</p>
+                      <CardTitle className="text-lg tracking-tight text-slate-900">{item.title}</CardTitle>
+                      <p className="mt-0.5 text-sm text-slate-500">{item.description}</p>
                     </div>
+                    <span className="text-slate-300" aria-hidden="true">→</span>
                   </div>
                 </CardContent>
               </Card>
             </Link>
           ))}
+        </div>
+          </div>
         </div>
       </div>
     </DashboardLayout>

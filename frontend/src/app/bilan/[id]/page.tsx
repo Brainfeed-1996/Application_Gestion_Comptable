@@ -28,10 +28,10 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-yellow-100 text-yellow-800",
-  calculated: "bg-blue-100 text-blue-800",
-  finalized: "bg-green-100 text-green-800",
-  cancelled: "bg-red-100 text-red-800",
+  draft: "bg-amber-50 text-amber-700 border-amber-200/80",
+  calculated: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+  finalized: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+  cancelled: "bg-rose-50 text-rose-700 border-rose-200/80",
 };
 
 export default function BilanDetailPage() {
@@ -142,17 +142,16 @@ export default function BilanDetailPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
       </div>
     );
   }
-
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="rounded-lg bg-yellow-50 p-8 border border-yellow-200 text-center">
-          <p className="text-yellow-800">Veuillez vous connecter pour accéder au détail du bilan.</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="rounded-2xl bg-amber-50 p-8 border border-amber-200/80 shadow-sm text-center">
+          <p className="text-amber-800">Veuillez vous connecter pour accéder au détail du bilan.</p>
         </div>
       </div>
     );
@@ -160,10 +159,10 @@ export default function BilanDetailPage() {
 
   if (draftsLoading && !draft) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex items-center gap-3">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-          <span className="text-gray-600">Chargement du bilan...</span>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+          <span className="text-slate-600">Chargement du bilan...</span>
         </div>
       </div>
     );
@@ -171,9 +170,9 @@ export default function BilanDetailPage() {
 
   if (!draft) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="rounded-lg bg-red-50 p-8 border border-red-200 text-center">
-          <p className="text-red-800">Bilan non trouvé (ID: {draftId})</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="rounded-2xl bg-rose-50 p-8 border border-rose-200/80 shadow-sm text-center">
+          <p className="text-rose-800">Bilan non trouvé (ID: {draftId})</p>
           <Button variant="outline" className="mt-4" onClick={() => router.push("/bilan")}>
             Retour à la liste
           </Button>
@@ -187,26 +186,26 @@ export default function BilanDetailPage() {
   const fiscalYear = new Date(draft.createdAt).getFullYear();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-slate-50">
+      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.push("/bilan")}
-                className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
               >
                 ← Retour
               </button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{draft.name}</h1>
-                <p className="text-sm text-gray-500">
+                <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">{draft.name}</h1>
+                <p className="text-sm text-slate-500">
                   ID: {draft.id} · Exercice {fiscalYear}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Badge className={cn("text-sm", STATUS_COLORS[draft.status] ?? "bg-gray-100 text-gray-800")}>
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge className={cn("border px-3 py-1 text-sm font-medium", STATUS_COLORS[draft.status] ?? "bg-slate-100 text-slate-800 border-slate-200/80")}>
                 {STATUS_LABELS[draft.status] ?? draft.status}
               </Badge>
               <div className="flex items-center gap-2">
@@ -243,14 +242,14 @@ export default function BilanDetailPage() {
             </Button>
           </div>
         }>
-        <p className="text-gray-600">
+        <p className="text-slate-600">
           Cette action est irréversible. Le bilan &quot;{draft.name}&quot; sera supprimé définitivement.
         </p>
       </Dialog>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "details" | "history" | "export")} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm">
             <TabsTrigger value="details">Détails</TabsTrigger>
             <TabsTrigger value="history">Historique</TabsTrigger>
             <TabsTrigger value="export">Export</TabsTrigger>
@@ -259,9 +258,9 @@ export default function BilanDetailPage() {
           <TabsContent value="details" className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <Card>
+                <Card className="shadow-sm transition-shadow hover:shadow-md">
                   <CardHeader>
-                    <CardTitle>Éléments du bilan</CardTitle>
+                    <CardTitle className="text-lg tracking-tight text-slate-900">Éléments du bilan</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <BilanForm
@@ -273,9 +272,9 @@ export default function BilanDetailPage() {
               </div>
 
               <div className="lg:col-span-1">
-                <Card>
+                <Card className="shadow-sm transition-shadow hover:shadow-md">
                   <CardHeader>
-                    <CardTitle>Actions rapides</CardTitle>
+                    <CardTitle className="text-lg tracking-tight text-slate-900">Actions rapides</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Button
@@ -306,15 +305,15 @@ export default function BilanDetailPage() {
                     >
                       Dupliquer ce bilan
                     </Button>
-                    <div className="pt-2 border-t border-gray-200">
-                      <p className="text-xs text-gray-500">
-                        Statut: <span className="font-medium">{STATUS_LABELS[draft.status] ?? draft.status}</span>
+                    <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 pt-3 border-t-0">
+                      <p className="text-xs text-slate-500">
+                        Statut: <span className="font-medium text-slate-700">{STATUS_LABELS[draft.status] ?? draft.status}</span>
                       </p>
-                      <p className="text-xs text-gray-500">
-                        Créé le: <span className="font-medium">{new Date(draft.createdAt).toLocaleDateString("fr-FR")}</span>
+                      <p className="text-xs text-slate-500">
+                        Créé le: <span className="font-medium text-slate-700">{new Date(draft.createdAt).toLocaleDateString("fr-FR")}</span>
                       </p>
-                      <p className="text-xs text-gray-500">
-                        Modifié le: <span className="font-medium">{new Date(draft.updatedAt).toLocaleDateString("fr-FR")}</span>
+                      <p className="text-xs text-slate-500">
+                        Modifié le: <span className="font-medium text-slate-700">{new Date(draft.updatedAt).toLocaleDateString("fr-FR")}</span>
                       </p>
                     </div>
                   </CardContent>
@@ -325,13 +324,13 @@ export default function BilanDetailPage() {
             {showResults && calculation && (
               <Card className="mt-6">
                 <CardHeader>
-                  <CardTitle>Résultats calculés</CardTitle>
+                  <CardTitle className="text-lg tracking-tight text-slate-900">Résultats calculés</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {isLoadingCalculation ? (
                     <div className="flex items-center justify-center py-8">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
-                      <span className="ml-3 text-gray-600">Calcul du bilan...</span>
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600" />
+                      <span className="ml-3 text-slate-600">Calcul du bilan...</span>
                     </div>
                   ) : (
                     <BilanCalculatedView
@@ -346,7 +345,7 @@ export default function BilanDetailPage() {
             {showResults && calculation && (
               <Card className="mt-6">
                 <CardHeader>
-                  <CardTitle>Vue d&apos;ensemble du bilan</CardTitle>
+                  <CardTitle className="text-lg tracking-tight text-slate-900">Vue d&apos;ensemble du bilan</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <BilanCalculatedView
@@ -358,7 +357,7 @@ export default function BilanDetailPage() {
             )}
 
             {updateDraft.isError && (
-              <div className="mt-4 rounded-md bg-red-50 p-4 text-sm text-red-600">
+              <div className="mt-4 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
                 Erreur lors de la sauvegarde du brouillon
               </div>
             )}
@@ -367,43 +366,43 @@ export default function BilanDetailPage() {
           <TabsContent value="history" className="mt-6">
             <Card>
               <CardHeader>
-                <CardTitle>Historique du bilan</CardTitle>
+                <CardTitle className="text-lg tracking-tight text-slate-900">Historique du bilan</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="rounded-lg bg-gray-50 p-4 border border-gray-200">
-                    <h4 className="font-medium text-gray-900">Création du bilan</h4>
-                    <p className="text-sm text-gray-500 mt-1">
+                  <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 transition-shadow hover:shadow-sm">
+                    <h4 className="font-medium text-slate-900">Création du bilan</h4>
+                    <p className="text-sm text-slate-500 mt-1">
                       {new Date(draft.createdAt).toLocaleString("fr-FR")}
                     </p>
-                    <Badge className={cn("mt-2", STATUS_COLORS[draft.status] ?? "bg-gray-100 text-gray-800")}>
+                    <Badge className={cn("mt-2 border px-2.5 py-0.5", STATUS_COLORS[draft.status] ?? "bg-slate-100 text-slate-800 border-slate-200/80")}>
                       {STATUS_LABELS[draft.status] ?? draft.status}
                     </Badge>
                   </div>
-                  <div className="rounded-lg bg-gray-50 p-4 border border-gray-200">
-                    <h4 className="font-medium text-gray-900">Dernière modification</h4>
-                    <p className="text-sm text-gray-500 mt-1">
+                  <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 transition-shadow hover:shadow-sm">
+                    <h4 className="font-medium text-slate-900">Dernière modification</h4>
+                    <p className="text-sm text-slate-500 mt-1">
                       {new Date(draft.updatedAt).toLocaleString("fr-FR")}
                     </p>
                   </div>
                   {calculation && (
-                    <div className="rounded-lg bg-gray-50 p-4 border border-gray-200">
-                      <h4 className="font-medium text-gray-900">Dernier calcul</h4>
-                      <p className="text-sm text-gray-500 mt-1">
+                    <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 transition-shadow hover:shadow-sm">
+                      <h4 className="font-medium text-slate-900">Dernier calcul</h4>
+                      <p className="text-sm text-slate-500 mt-1">
                         {new Date(calculation.calculatedAt).toLocaleString("fr-FR")}
                       </p>
-                      <div className="mt-2 grid grid-cols-3 gap-4 text-sm">
-                        <div>
-                          <p className="text-gray-500">Total Actif</p>
-                          <p className="font-semibold">{calculation.assets.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
+                      <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                        <div className="rounded-xl border border-slate-200/80 bg-white p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Actif</p>
+                          <p className="mt-1 font-semibold tabular-nums text-slate-900">{calculation.assets.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
                         </div>
-                        <div>
-                          <p className="text-gray-500">Total Passif</p>
-                          <p className="font-semibold">{calculation.liabilities.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
+                        <div className="rounded-xl border border-slate-200/80 bg-white p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Passif</p>
+                          <p className="mt-1 font-semibold tabular-nums text-slate-900">{calculation.liabilities.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
                         </div>
-                        <div>
-                          <p className="text-gray-500">Capitaux propres</p>
-                          <p className="font-semibold">{calculation.equity.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
+                        <div className="rounded-xl border border-slate-200/80 bg-white p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Capitaux propres</p>
+                          <p className="mt-1 font-semibold tabular-nums text-slate-900">{calculation.equity.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
                         </div>
                       </div>
                     </div>
@@ -416,7 +415,7 @@ export default function BilanDetailPage() {
           <TabsContent value="export" className="mt-6">
             <Card>
               <CardHeader>
-                <CardTitle>Export du bilan</CardTitle>
+                <CardTitle className="text-lg tracking-tight text-slate-900">Export du bilan</CardTitle>
                 <CardDescription>
                   Exportez le bilan au format PDF, CSV ou Excel
                 </CardDescription>
@@ -428,8 +427,8 @@ export default function BilanDetailPage() {
                   </Button>
                   <BilanExport filename={`${draft.name}-${draftId}`} />
                 </div>
-                <div className="mt-6 rounded-lg bg-gray-50 p-4 border border-gray-200">
-                  <p className="text-sm text-gray-600">
+                <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-slate-200/80">
+                  <p className="text-sm text-slate-600">
                     L&apos;export PDF inclut la vue d&apos;ensemble complète du bilan avec les totaux par catégorie,
                     le résultat net et l&apos;indicateur d&apos;équilibre.
                   </p>

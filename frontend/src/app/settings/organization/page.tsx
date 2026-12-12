@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Avatar } from '@/components/ui/avatar';
+import { SettingsNav } from '@/components/settings/settings-nav';
 
 interface OrganizationFormData {
   name: string;
@@ -82,7 +83,12 @@ export default function OrganizationPage() {
   }, [organization]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-slate-500">
+        <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
+        Chargement...
+      </div>
+    );
   }
 
   const handleChange = (field: keyof OrganizationFormData, value: string) => {
@@ -120,24 +126,31 @@ export default function OrganizationPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-2xl">
+        <SettingsNav />
         <div>
-          <h1 className="text-2xl font-bold">Entreprise</h1>
-          <p className="text-sm text-muted-foreground">Informations légales et adresse de votre entreprise</p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Entreprise</h1>
+          <p className="mt-1 text-sm text-slate-500">Informations légales et adresse de votre entreprise</p>
         </div>
 
         {success && (
-          <div className="rounded-md bg-green-50 p-4 text-sm text-green-600">{success}</div>
+          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50 p-4 text-sm font-medium text-emerald-800" role="status">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+            {success}
+          </div>
         )}
         {errors.submit && (
-          <div className="rounded-md bg-red-50 p-4 text-sm text-red-600">{errors.submit}</div>
+          <div className="flex items-center gap-3 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm font-medium text-rose-700" role="alert">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600" aria-hidden="true" />
+            {errors.submit}
+          </div>
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <Card>
+          <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
-              <CardTitle>Informations de l&apos;entreprise</CardTitle>
+              <CardTitle className="tracking-tight text-slate-900">Informations de l&apos;entreprise</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-5">
               <div className="flex items-center gap-4">
                 <Avatar size="xl" fallback={formData.name.charAt(0) || 'E'} />
                 <div className="space-y-1">
@@ -157,7 +170,7 @@ export default function OrganizationPage() {
                   aria-invalid={!!errors.name}
                   required
                 />
-                {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+                {errors.name && <p className="text-xs font-medium text-rose-600">{errors.name}</p>}
               </div>
 
               <div className="space-y-2">
@@ -216,18 +229,18 @@ export default function OrganizationPage() {
                   rows={3}
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-sm"
+                  className="mt-1 block w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-sm shadow-sm transition-shadow placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
                   placeholder="Description de votre entreprise"
                 />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
-              <CardTitle>Coordonnées</CardTitle>
+              <CardTitle className="tracking-tight text-slate-900">Coordonnées</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="org-siren">SIREN</Label>
@@ -247,7 +260,7 @@ export default function OrganizationPage() {
                     aria-invalid={!!errors.siret}
                     required
                   />
-                  {errors.siret && <p className="text-xs text-destructive">{errors.siret}</p>}
+                  {errors.siret && <p className="text-xs font-medium text-rose-600">{errors.siret}</p>}
                 </div>
               </div>
 
@@ -270,7 +283,7 @@ export default function OrganizationPage() {
                   aria-invalid={!!errors.address}
                   required
                 />
-                {errors.address && <p className="text-xs text-destructive">{errors.address}</p>}
+                {errors.address && <p className="text-xs font-medium text-rose-600">{errors.address}</p>}
               </div>
 
               <div className="grid grid-cols-3 gap-4">
@@ -283,7 +296,7 @@ export default function OrganizationPage() {
                     aria-invalid={!!errors.city}
                     required
                   />
-                  {errors.city && <p className="text-xs text-destructive">{errors.city}</p>}
+                  {errors.city && <p className="text-xs font-medium text-rose-600">{errors.city}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="org-postal">Code postal *</Label>
@@ -294,7 +307,7 @@ export default function OrganizationPage() {
                     aria-invalid={!!errors.postalCode}
                     required
                   />
-                  {errors.postalCode && <p className="text-xs text-destructive">{errors.postalCode}</p>}
+                  {errors.postalCode && <p className="text-xs font-medium text-rose-600">{errors.postalCode}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="org-country">Pays *</Label>
@@ -305,7 +318,7 @@ export default function OrganizationPage() {
                     aria-invalid={!!errors.country}
                     required
                   />
-                  {errors.country && <p className="text-xs text-destructive">{errors.country}</p>}
+                  {errors.country && <p className="text-xs font-medium text-rose-600">{errors.country}</p>}
                 </div>
               </div>
 

@@ -3,17 +3,24 @@
 import { useCallback } from "react";
 import type { Notification, NotificationType } from "@/types/notification";
 
-const TYPE_ICONS: Record<NotificationType, string> = {
-  info: "ℹ️",
-  warning: "⚠️",
-  error: "❌",
-  success: "✅",
+const TYPE_SYMBOLS: Record<NotificationType, string> = {
+  info: "i",
+  warning: "!",
+  error: "×",
+  success: "✓",
+};
+
+const TYPE_ICON_STYLES: Record<NotificationType, string> = {
+  info: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+  warning: "bg-amber-50 text-amber-700 border-amber-200/80",
+  error: "bg-rose-50 text-rose-700 border-rose-200/80",
+  success: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
 };
 
 const TYPE_COLORS: Record<NotificationType, string> = {
-  info: "bg-blue-100 text-blue-800 border-blue-200",
-  warning: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  error: "bg-red-100 text-red-800 border-red-200",
+  info: "bg-indigo-100 text-indigo-800 border-indigo-200",
+  warning: "bg-amber-100 text-amber-800 border-amber-200",
+  error: "bg-rose-100 text-rose-800 border-rose-200",
   success: "bg-emerald-100 text-emerald-800 border-emerald-200",
 };
 
@@ -70,32 +77,36 @@ export default function NotificationItem({
 
   return (
     <div
-      className={`group flex cursor-pointer gap-3 rounded-lg border p-4 transition-colors hover:bg-gray-50 ${
-        !notification.is_read ? "border-l-4 border-l-blue-500 bg-blue-50/50" : "border-gray-200"
+      className={`group flex cursor-pointer gap-3 rounded-2xl border bg-white p-4 shadow-sm transition-all hover:shadow-md ${
+        !notification.is_read ? "border-l-4 border-l-indigo-600 border-indigo-200/80 bg-indigo-50/50" : "border-slate-200/80 hover:border-indigo-200"
       }`}
       onClick={handleClick}
     >
-      <span className="shrink-0 text-xl" role="img" aria-label={TYPE_LABELS[notification.type]}>
-        {TYPE_ICONS[notification.type]}
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${TYPE_ICON_STYLES[notification.type]}`}
+        role="img"
+        aria-label={TYPE_LABELS[notification.type]}
+      >
+        {TYPE_SYMBOLS[notification.type]}
       </span>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold text-gray-900">
+            <h4 className="text-sm font-semibold text-slate-900">
               {notification.title}
             </h4>
             {!notification.is_read && (
-              <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500" title="Non lu" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-600" title="Non lu" />
             )}
           </div>
-          <span className="shrink-0 text-xs text-gray-500">
+          <span className="shrink-0 tabular-nums text-xs text-slate-500">
             {formatTimeAgo(notification.created_at)}
           </span>
         </div>
 
         {notification.message && (
-          <p className="mt-0.5 text-sm text-gray-600 line-clamp-2">
+          <p className="mt-0.5 text-sm text-slate-600 line-clamp-2">
             {notification.message}
           </p>
         )}
@@ -114,7 +125,7 @@ export default function NotificationItem({
               e.stopPropagation();
               onMarkAsRead(notification.id);
             }}
-            className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/40"
             title="Marquer comme lu"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -124,7 +135,7 @@ export default function NotificationItem({
         )}
         <button
           onClick={handleDelete}
-          className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
+          className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
           title="Supprimer"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

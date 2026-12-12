@@ -47,7 +47,10 @@ export default function BilanWaterfall({
 
   if (!chartData) {
     return (
-      <div className={`flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-sm text-gray-500`} style={{ height }}>
+      <div className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 text-center text-sm text-slate-500`} style={{ height }}>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-indigo-600 shadow-sm" aria-hidden="true">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 20V10m8 10V4m8 16v-7" /></svg>
+        </span>
         Aucune donnée
       </div>
     );
@@ -67,9 +70,9 @@ export default function BilanWaterfall({
 
   return (
     <div className={`w-full ${className}`}>
-      <Card className="border-gray-200">
-        <CardHeader className="bg-gray-50 border-b border-gray-200">
-          <CardTitle className="text-gray-800">
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="text-slate-900">
             Évolution du Bilan
           </CardTitle>
         </CardHeader>
@@ -98,7 +101,7 @@ export default function BilanWaterfall({
                       x={padding.left - 8}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-gray-500"
+                      className="fill-slate-500"
                       style={{ fontSize: 10 }}
                     >
                       {((min + f * range) / 1000).toFixed(0)}k
@@ -111,7 +114,7 @@ export default function BilanWaterfall({
               {entries.map((entry, i) => {
                 const x = padding.left + gap + i * (barWidth + gap);
                 const isPositive = entry.value >= 0;
-                const barColor = isPositive ? "#10b981" : "#ef4444";
+                const barColor = isPositive ? "#10b981" : "#f43f5e";
                 const y1 = getY(entry.start);
                 const y2 = getY(entry.end);
                 const barH = Math.abs(y2 - y1);
@@ -146,7 +149,7 @@ export default function BilanWaterfall({
                       x={x + barWidth / 2}
                       y={isPositive ? baseY - 6 : baseY + barH + 14}
                       textAnchor="middle"
-                      className="fill-gray-700"
+                      className="fill-slate-700"
                       style={{ fontSize: 10, fontWeight: 600 }}
                     >
                       {formatCurrency(entry.value, currency)}
@@ -156,7 +159,7 @@ export default function BilanWaterfall({
                       x={x + barWidth / 2}
                       y={chartH - padding.bottom + 18}
                       textAnchor="end"
-                      className="fill-gray-600"
+                      className="fill-slate-600"
                       style={{ fontSize: 10 }}
                       transform={`rotate(-30, ${x + barWidth / 2}, ${chartH - padding.bottom + 18})`}
                     >
@@ -187,13 +190,13 @@ export default function BilanWaterfall({
           </div>
 
           {/* Legend */}
-          <div className="mt-2 flex justify-center gap-6 text-xs text-gray-600">
+          <div className="mt-2 flex justify-center gap-6 text-xs text-slate-600">
             <div className="flex items-center gap-1.5">
-              <span className="inline-block h-3 w-3 rounded-sm bg-green-500" />
+              <span className="inline-block h-3 w-3 rounded-sm bg-emerald-500" />
               Augmentation
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="inline-block h-3 w-3 rounded-sm bg-red-500" />
+              <span className="inline-block h-3 w-3 rounded-sm bg-rose-500" />
               Diminution
             </div>
             <div className="flex items-center gap-1.5">

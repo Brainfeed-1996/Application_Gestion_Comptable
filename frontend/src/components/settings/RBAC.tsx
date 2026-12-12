@@ -12,6 +12,13 @@ interface PermissionCell {
   allowed: boolean;
 }
 
+const ROLE_BADGE_STYLES: Record<UserRole, string> = {
+  admin: 'border-indigo-200/80 bg-indigo-50 text-indigo-700',
+  accountant: 'border-emerald-200/80 bg-emerald-50 text-emerald-700',
+  viewer: 'border-slate-200/80 bg-slate-50 text-slate-600',
+  client: 'border-amber-200/80 bg-amber-50 text-amber-700',
+};
+
 const ROLES: UserRole[] = ['admin', 'accountant', 'viewer', 'client'];
 
 const PERMISSIONS = [
@@ -86,10 +93,18 @@ export function RBACMatrix() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Matrice RBAC</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Matrice RBAC</h2>
+          <p className="mt-1 text-sm text-slate-500">Permissions accordées à chaque rôle, par catégorie.</p>
+        </div>
         <div className="flex items-center gap-2">
-          {saved && <span className="text-green-600">✓ Enregistré</span>}
+          {saved && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700" role="status">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+              Enregistré
+            </span>
+          )}
           <Button onClick={handleSave}>Enregistrer</Button>
         </div>
       </div>
@@ -97,41 +112,45 @@ export function RBACMatrix() {
       {categories.map((category) => {
         const perms = PERMISSIONS.filter((p) => p.category === category);
         return (
-          <Card key={category}>
-            <CardHeader><CardTitle>{category.charAt(0).toUpperCase() + category.slice(1)}</CardTitle></CardHeader>
+          <Card key={category} className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+            <CardHeader><CardTitle className="tracking-tight text-slate-900">{category.charAt(0).toUpperCase() + category.slice(1)}</CardTitle></CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm" role="table" aria-label={`Permissions ${category}`}>
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-2 px-2" scope="col">Permission</th>
+                <table className="w-full min-w-[640px] text-sm" role="table" aria-label={`Permissions ${category}`}>
+                  <thead className="border-b border-slate-200/80 bg-slate-50">
+                    <tr>
+                      <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Permission</th>
                       {ROLES.map((role) => (
-                        <th key={role} className="text-center py-2 px-2 capitalize" scope="col">{role}</th>
+                        <th key={role} className="px-3 py-3 text-center" scope="col">
+                          <span className={cn('inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider', ROLE_BADGE_STYLES[role])}>
+                            {role}
+                          </span>
+                        </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-100">
                     {perms.map((perm) => (
-                      <tr key={perm.key} className="border-b">
-                        <td className="py-2 px-2 text-sm">{perm.label}</td>
+                      <tr key={perm.key} className="transition-colors hover:bg-slate-50">
+                        <td className="px-3 py-2.5 text-slate-900">{perm.label}</td>
                         {ROLES.map((role) => {
                           const cell = cells.find((c) => c.role === role && c.permission === perm.key);
                           return (
-                            <td key={role} className="py-2 px-2 text-center">
+                            <td key={role} className="px-3 py-2.5 text-center">
                               <button
                                 onClick={() => toggleCell(role, perm.key)}
                                 className={cn(
-                                  'h-6 w-6 rounded border transition-colors focus:outline-none focus:ring-2 focus:ring-ring',
+                                  'h-6 w-6 rounded-md border transition-all focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2',
                                   cell?.allowed
-                                    ? 'bg-primary border-primary'
-                                    : 'bg-background border-input'
+                                    ? 'border-indigo-600 bg-indigo-600 shadow-sm hover:bg-indigo-700'
+                                    : 'border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/60'
                                 )}
                                 role="checkbox"
                                 aria-checked={cell?.allowed}
                                 aria-label={`${role} - ${perm.label}`}
                               >
                                 {cell?.allowed && (
-                                  <svg className="h-4 w-4 text-white mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                  <svg className="mx-auto h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                                     <polyline points="20 6 9 17 4 12" />
                                   </svg>
                                 )}

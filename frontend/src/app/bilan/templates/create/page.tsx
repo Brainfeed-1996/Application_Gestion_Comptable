@@ -112,10 +112,10 @@ function CreateBilanTemplateForm() {
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold">{isEditing ? "Modifier le modèle" : "Créer un modèle de bilan"}</h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">{isEditing ? "Modifier le modèle" : "Créer un modèle de bilan"}</h2>
+            <p className="mt-1 text-sm text-slate-500">
               Configurez la structure de votre bilan selon le Plan Comptable Général
             </p>
           </div>
@@ -125,24 +125,24 @@ function CreateBilanTemplateForm() {
         </div>
 
         {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-4">
-            <p className="text-red-800">Erreur: {error.message}</p>
+          <div className="rounded-2xl bg-rose-50 border border-rose-200/80 p-4 shadow-sm">
+            <p className="text-rose-800">Erreur: {error.message}</p>
           </div>
         )}
 
         {formError && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-4">
-            <p className="text-red-800">{formError}</p>
+          <div className="rounded-2xl bg-rose-50 border border-rose-200/80 p-4 shadow-sm">
+            <p className="text-rose-800">{formError}</p>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="rounded-lg border border-gray-200 bg-white p-6 space-y-6">
-            <h3 className="text-lg font-semibold text-gray-900">Informations générales</h3>
+          <div className="space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="text-lg font-semibold tracking-tight text-slate-900">Informations générales</h3>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-1">
                   Nom du modèle *
                 </label>
                 <Input
@@ -157,7 +157,7 @@ function CreateBilanTemplateForm() {
               </div>
 
               <div>
-                <label htmlFor="businessType" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="businessType" className="block text-sm font-medium text-slate-700 mb-1">
                   Type d&apos;activité *
                 </label>
                 <Select
@@ -175,7 +175,7 @@ function CreateBilanTemplateForm() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="description" className="block text-sm font-medium text-slate-700 mb-1">
                   Description
                 </label>
                 <Input
@@ -190,7 +190,7 @@ function CreateBilanTemplateForm() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
             <TemplateEditor
               sections={sections}
               onChange={setSections}
@@ -198,7 +198,7 @@ function CreateBilanTemplateForm() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-4 pt-4 border-t border-gray-200">
+          <div className="flex items-center justify-end gap-4 pt-4 border-t border-slate-200/80">
             <Button
               type="button"
               variant="outline"
@@ -213,14 +213,14 @@ function CreateBilanTemplateForm() {
         </form>
 
         {showPreview && (
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Aperçu JSON</h3>
               <Button variant="ghost" size="sm" onClick={() => setShowPreview(false)}>
                 Fermer
               </Button>
             </div>
-            <pre className="text-xs bg-gray-900 text-green-300 p-4 rounded overflow-auto max-h-96">
+            <pre className="text-xs bg-slate-900 text-emerald-300 p-4 rounded overflow-auto max-h-96">
               {JSON.stringify(
                 {
                   name,

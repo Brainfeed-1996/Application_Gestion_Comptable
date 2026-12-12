@@ -129,14 +129,17 @@ export function ProfileSettingsForm() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h2 className="text-2xl font-bold">Profil</h2>
+      <div>
+        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Profil</h2>
+        <p className="mt-1 text-sm text-slate-500">Vos informations personnelles et mot de passe.</p>
+      </div>
 
-      <Card>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
-          <CardTitle>Informations personnelles</CardTitle>
-          <CardDescription>Vos informations de profil</CardDescription>
+          <CardTitle className="tracking-tight text-slate-900">Informations personnelles</CardTitle>
+          <CardDescription className="text-slate-500">Vos informations de profil</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <div className="flex items-center gap-4">
             <Avatar src={avatarSrc || undefined} fallback={profile.name.charAt(0)} size="xl" />
             <div>
@@ -196,10 +199,10 @@ export function ProfileSettingsForm() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
-          <CardTitle>Mot de passe</CardTitle>
-          <CardDescription>Changez votre mot de passe</CardDescription>
+          <CardTitle className="tracking-tight text-slate-900">Mot de passe</CardTitle>
+          <CardDescription className="text-slate-500">Changez votre mot de passe</CardDescription>
         </CardHeader>
         <CardContent>
           {!showPasswordSection ? (
@@ -267,7 +270,12 @@ export function ProfileSettingsForm() {
       </Card>
 
       <div className="flex justify-end gap-2">
-        {saved && <span className="text-green-600 self-center">✓ Enregistré</span>}
+        {saved && (
+          <span className="inline-flex items-center gap-1.5 self-center rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700" role="status">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            Enregistré
+          </span>
+        )}
         <Button variant="outline">Annuler</Button>
         <Button onClick={handleProfileSave} isLoading={isSaving}>
           Enregistrer

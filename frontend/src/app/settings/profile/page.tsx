@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar } from '@/components/ui/avatar';
+import { SettingsNav } from '@/components/settings/settings-nav';
 
 interface ProfileFormData {
   name: string;
@@ -130,26 +131,31 @@ export default function ProfilePage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-2xl">
+        <SettingsNav />
         <div>
-          <h1 className="text-2xl font-bold">Profil</h1>
-          <p className="text-sm text-muted-foreground">Gérez vos informations personnelles</p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Profil</h1>
+          <p className="mt-1 text-sm text-slate-500">Gérez vos informations personnelles</p>
         </div>
 
         {success && (
-          <div className="rounded-md bg-green-50 p-4 text-sm text-green-600">{success}</div>
+          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50 p-4 text-sm font-medium text-emerald-800" role="status">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+            {success}
+          </div>
         )}
         {(errors.submit || errors.passwordSubmit) && (
-          <div className="rounded-md bg-red-50 p-4 text-sm text-red-600">
+          <div className="flex items-center gap-3 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm font-medium text-rose-700" role="alert">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600" aria-hidden="true" />
             {errors.submit || errors.passwordSubmit}
           </div>
         )}
 
         <form onSubmit={handleProfileSave} noValidate>
-          <Card>
+          <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
-              <CardTitle>Informations personnelles</CardTitle>
+              <CardTitle className="tracking-tight text-slate-900">Informations personnelles</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-5">
               <div className="flex items-center gap-4">
                 <Avatar size="xl" src={formData.avatar || undefined} fallback={formData.name.charAt(0) || 'U'} />
                 <div className="space-y-1">
@@ -169,7 +175,7 @@ export default function ProfilePage() {
                   aria-invalid={!!errors.name}
                   required
                 />
-                {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+                {errors.name && <p className="text-xs font-medium text-rose-600">{errors.name}</p>}
               </div>
 
               <div className="space-y-2">
@@ -182,7 +188,7 @@ export default function ProfilePage() {
                   aria-invalid={!!errors.email}
                   required
                 />
-                {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
+                {errors.email && <p className="text-xs font-medium text-rose-600">{errors.email}</p>}
               </div>
 
               <div className="space-y-2">
@@ -218,12 +224,12 @@ export default function ProfilePage() {
           </div>
         </form>
 
-        <Card>
+        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
-            <CardTitle>Mot de passe</CardTitle>
+            <CardTitle className="tracking-tight text-slate-900">Mot de passe</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handlePasswordSave} className="space-y-4" noValidate>
+            <form onSubmit={handlePasswordSave} className="space-y-5" noValidate>
               <div className="space-y-2">
                 <Label htmlFor="password-current">Mot de passe actuel *</Label>
                 <Input
@@ -234,7 +240,7 @@ export default function ProfilePage() {
                   aria-invalid={!!errors.currentPassword}
                   required
                 />
-                {errors.currentPassword && <p className="text-xs text-destructive">{errors.currentPassword}</p>}
+                {errors.currentPassword && <p className="text-xs font-medium text-rose-600">{errors.currentPassword}</p>}
               </div>
 
               <div className="space-y-2">
@@ -247,7 +253,7 @@ export default function ProfilePage() {
                   aria-invalid={!!errors.newPassword}
                   required
                 />
-                {errors.newPassword && <p className="text-xs text-destructive">{errors.newPassword}</p>}
+                {errors.newPassword && <p className="text-xs font-medium text-rose-600">{errors.newPassword}</p>}
               </div>
 
               <div className="space-y-2">
@@ -260,7 +266,7 @@ export default function ProfilePage() {
                   aria-invalid={!!errors.confirmPassword}
                   required
                 />
-                {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword}</p>}
+                {errors.confirmPassword && <p className="text-xs font-medium text-rose-600">{errors.confirmPassword}</p>}
               </div>
 
               <div className="flex justify-end pt-2">

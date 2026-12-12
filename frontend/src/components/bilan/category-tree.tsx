@@ -86,9 +86,12 @@ export function CategoryTree({
 
   if (groups.length === 0) {
     return (
-      <div className={cn("rounded-lg border border-gray-200 bg-white p-8 text-center", className)}>
-        <FileText className="mx-auto h-10 w-10 text-gray-300" />
-        <p className="mt-2 text-sm text-gray-500">Aucune catégorie à afficher</p>
+      <div className={cn("rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-10 text-center shadow-sm", className)}>
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-indigo-600 shadow-sm" aria-hidden="true">
+          <FileText className="h-6 w-6" />
+        </div>
+        <p className="mt-3 text-sm font-medium text-slate-700">Aucune catégorie à afficher</p>
+        <p className="mt-1 text-sm text-slate-500">Les catégories du bilan apparaîtront ici.</p>
       </div>
     );
   }
@@ -152,10 +155,10 @@ function TreeNode({
     <li>
       <div
         className={cn(
-          "flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors",
+          "flex items-center gap-2 rounded-xl px-2.5 py-2 transition-colors",
           node.kind === "account"
-            ? "cursor-pointer hover:bg-gray-100"
-            : "cursor-pointer hover:bg-gray-50",
+            ? "cursor-pointer hover:bg-indigo-50/60"
+            : "cursor-pointer hover:bg-slate-50",
         )}
         style={{ marginLeft: `${indent}px` }}
         onClick={handleClick}
@@ -170,33 +173,33 @@ function TreeNode({
         >
           {hasChildren ? (
             isExpanded ? (
-              <ChevronDown className="h-4 w-4 text-gray-400" />
+              <ChevronDown className="h-4 w-4 text-slate-400" />
             ) : (
-              <ChevronRight className="h-4 w-4 text-gray-400" />
+              <ChevronRight className="h-4 w-4 text-slate-400" />
             )
           ) : null}
         </span>
 
         {node.kind === "category" ? (
           isExpanded ? (
-            <FolderOpen className="h-4 w-4 shrink-0 text-blue-500" />
+            <FolderOpen className="h-4 w-4 shrink-0 text-indigo-500" />
           ) : (
-            <Folder className="h-4 w-4 shrink-0 text-blue-500" />
+            <Folder className="h-4 w-4 shrink-0 text-indigo-500" />
           )
         ) : (
-          <FileText className="h-4 w-4 shrink-0 text-gray-400" />
+          <FileText className="h-4 w-4 shrink-0 text-slate-400" />
         )}
 
         <span
           className={cn(
             "flex-1 truncate text-sm",
-            node.kind === "category" ? "font-semibold text-gray-900" : "text-gray-700",
+            node.kind === "category" ? "font-semibold text-slate-900" : "text-slate-700",
           )}
         >
           {node.label}
         </span>
 
-        <span className="shrink-0 text-sm font-medium text-gray-900 tabular-nums">
+        <span className="shrink-0 text-sm font-medium text-slate-900 tabular-nums">
           {formatAmount(node.amount)}
         </span>
       </div>

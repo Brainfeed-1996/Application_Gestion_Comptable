@@ -158,21 +158,21 @@ export function BilanItemForm({
       noValidate
     >
       {errors.submit && (
-        <div className="rounded-md bg-red-50 p-2 text-xs text-red-600" role="alert">
+        <div className="rounded-xl border border-rose-200/80 bg-rose-50 p-3 text-xs text-rose-600 shadow-sm" role="alert">
           {errors.submit}
         </div>
       )}
 
       <div className="grid grid-cols-12 gap-3">
         <div className="col-span-12 sm:col-span-3">
-          <Label htmlFor="category" className="block text-xs font-medium text-gray-700 mb-1">
+          <Label htmlFor="category" className="block text-xs font-medium text-slate-700 mb-1">
             Catégorie
           </Label>
           <select
             id="category"
             value={formData.category}
             onChange={(e) => handleChange("category", e.target.value as BalanceSheetCategory)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-2 py-1.5 text-sm"
+            className="w-full rounded-xl border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/30"
             disabled={isSubmitting}
             required
           >
@@ -185,7 +185,7 @@ export function BilanItemForm({
         </div>
 
         <div className="col-span-12 sm:col-span-3">
-          <Label htmlFor="account_code" className="block text-xs font-medium text-gray-700 mb-1">
+          <Label htmlFor="account_code" className="block text-xs font-medium text-slate-700 mb-1">
             Code compte
           </Label>
           <Input
@@ -204,7 +204,7 @@ export function BilanItemForm({
         </div>
 
         <div className="col-span-12 sm:col-span-4">
-          <Label htmlFor="account_name" className="block text-xs font-medium text-gray-700 mb-1">
+          <Label htmlFor="account_name" className="block text-xs font-medium text-slate-700 mb-1">
             Nom du compte
           </Label>
           <Input
@@ -222,7 +222,7 @@ export function BilanItemForm({
         </div>
 
         <div className="col-span-12 sm:col-span-2">
-          <Label htmlFor="amount" className="block text-xs font-medium text-gray-700 mb-1">
+          <Label htmlFor="amount" className="block text-xs font-medium text-slate-700 mb-1">
             Montant (€)
           </Label>
           <Input
@@ -236,7 +236,7 @@ export function BilanItemForm({
             required
             disabled={isSubmitting}
             error={errors.amount}
-            className="text-sm text-right"
+            className="text-sm text-right tabular-nums"
           />
         </div>
 

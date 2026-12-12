@@ -26,13 +26,13 @@ export default function BilanPie({
 
   return (
     <div className={`w-full ${className}`}>
-      <Card className="border-gray-200">
-        <CardHeader className="bg-gray-50 border-b border-gray-200">
-          <CardTitle className="text-gray-800 flex items-center justify-between">
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center justify-between text-slate-900">
             <span>Répartition Actif / Passif</span>
             <Badge
               variant={isBalanced ? "success" : "destructive"}
-              className={isBalanced ? "bg-green-100 text-green-700 border-green-300" : "bg-red-100 text-red-700 border-red-300"}
+              className={isBalanced ? "border-emerald-200/80 bg-emerald-50 text-emerald-700" : "border-rose-200/80 bg-rose-50 text-rose-700"}
             >
               {isBalanced ? "✓ Équilibré" : "✗ Déséquilibré"}
             </Badge>
@@ -46,16 +46,16 @@ export default function BilanPie({
             showPercent={true}
             innerRadius={0}
           />
-          <div className="mt-2 grid grid-cols-2 gap-4 text-center">
-            <div className="rounded-lg bg-blue-50 p-3">
-              <div className="text-xs text-blue-600 uppercase tracking-wide">Actif</div>
-              <div className="text-lg font-bold text-blue-800">
+          <div className="mt-2 grid grid-cols-1 gap-3 text-center sm:grid-cols-2 sm:gap-4">
+            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Actif</div>
+              <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">
                 {actif.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
               </div>
             </div>
-            <div className="rounded-lg bg-purple-50 p-3">
-              <div className="text-xs text-purple-600 uppercase tracking-wide">Passif</div>
-              <div className="text-lg font-bold text-purple-800">
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Passif</div>
+              <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">
                 {passif.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
               </div>
             </div>

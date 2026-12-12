@@ -33,15 +33,15 @@ export function BilanTemplateSelector({
   if (authLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="rounded-lg bg-yellow-50 p-4 border border-yellow-200">
-        <p className="text-yellow-800">Veuillez vous connecter pour sélectionner un modèle de bilan.</p>
+      <div className="rounded-lg bg-amber-50 p-4 border border-amber-200">
+        <p className="text-amber-800">Veuillez vous connecter pour sélectionner un modèle de bilan.</p>
       </div>
     );
   }
@@ -49,27 +49,27 @@ export function BilanTemplateSelector({
   return (
     <div className={className}>
       <div className="mb-4">
-        <h3 className="text-lg font-medium text-gray-900">Modèles de bilan disponibles</h3>
-        <p className="mt-1 text-sm text-gray-500">
+        <h3 className="text-lg font-semibold tracking-tight text-slate-900">Modèles de bilan disponibles</h3>
+        <p className="mt-1 text-sm text-slate-500">
           Choisissez un modèle préconfiguré selon votre type d&apos;activité
         </p>
       </div>
 
       {isLoading && (
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-          <span className="ml-2 text-gray-500">Chargement des modèles...</span>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+          <span className="ml-2 text-slate-500">Chargement des modèles...</span>
         </div>
       )}
 
       {error && !isLoading && (
-        <div className="rounded-md bg-red-50 p-4 border border-red-200">
-          <p className="text-red-800">
+        <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 shadow-sm">
+          <p className="text-rose-800">
             Erreur lors du chargement des modèles : {error.message}
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-2 text-sm text-red-600 hover:underline"
+            className="mt-2 text-sm text-rose-600 hover:underline"
           >
             Réessayer
           </button>
@@ -77,9 +77,9 @@ export function BilanTemplateSelector({
       )}
 
       {!isLoading && !error && templates && templates.length === 0 && (
-        <div className="rounded-lg bg-gray-50 p-6 text-center border border-gray-200">
+        <div className="rounded-lg bg-slate-50 p-6 text-center border border-slate-200/80">
           <svg
-            className="mx-auto h-12 w-12 text-gray-400"
+            className="mx-auto h-12 w-12 text-slate-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -91,8 +91,8 @@ export function BilanTemplateSelector({
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
             />
           </svg>
-          <h3 className="mt-2 text-lg font-medium text-gray-900">Aucun modèle disponible</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <h3 className="mt-2 text-lg font-medium text-slate-900">Aucun modèle disponible</h3>
+          <p className="mt-1 text-sm text-slate-500">
             Aucun modèle de bilan n&apos;a été configuré. Contactez l&apos;administrateur.
           </p>
         </div>
@@ -135,14 +135,14 @@ function TemplateCard({
 
   return (
     <div
-      className={`relative rounded-lg border transition-all ${
+      className={`relative rounded-2xl border shadow-sm transition-all hover:-translate-y-0.5 ${
         isSelected
-          ? "border-blue-500 bg-blue-50 shadow-lg"
-          : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-md"
+          ? "border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-600/15"
+          : "border-slate-200/80 bg-white hover:border-indigo-300 hover:shadow-md"
       }`}
     >
       {isSelected && (
-        <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500">
+        <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 shadow-sm">
           <svg
             className="h-4 w-4 text-white"
             fill="currentColor"
@@ -160,18 +160,18 @@ function TemplateCard({
       <div className="p-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <h4 className="text-base font-semibold text-gray-900 truncate">
+            <h4 className="text-base font-semibold text-slate-900 truncate">
               {template.name}
             </h4>
             {template.description && (
-              <p className="mt-1 text-sm text-gray-500 line-clamp-2">
+              <p className="mt-1 text-sm text-slate-500 line-clamp-2">
                 {template.description}
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-4 text-sm text-gray-500">
+        <div className="mt-3 flex items-center gap-4 text-sm text-slate-500">
           <span className="flex items-center gap-1">
             <svg
               className="h-4 w-4"
@@ -209,17 +209,17 @@ function TemplateCard({
         </div>
 
         {isExpanded && template.sections && template.sections.length > 0 && (
-          <div className="mt-4 rounded-md bg-gray-50 p-3 border border-gray-200">
-            <h5 className="text-xs font-medium text-gray-700 uppercase tracking-wider">
+          <div className="mt-4 rounded-md bg-slate-50 p-3 border border-slate-200/80">
+            <h5 className="text-xs font-medium text-slate-700 uppercase tracking-wider">
               Sections incluses
             </h5>
             <ul className="mt-2 space-y-1">
               {template.sections.map((section, index) => (
                 <li
                   key={`${section.code}-${index}`}
-                  className="flex items-center gap-2 text-xs text-gray-600"
+                  className="flex items-center gap-2 text-xs text-slate-600"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded bg-blue-100 text-blue-700 font-medium">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-100 text-indigo-700 font-medium">
                     {index + 1}
                   </span>
                   {section.code} - {section.label}
@@ -230,11 +230,11 @@ function TemplateCard({
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-gray-100 px-4 py-3">
+      <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-3">
         <button
           onClick={() => onToggleExpand(template.id)}
           type="button"
-          className="flex-1 text-sm font-medium text-gray-700 hover:text-gray-900"
+          className="flex-1 text-sm font-medium text-slate-700 hover:text-slate-900"
         >
           {isExpanded ? "Masquer les détails" : "Voir les détails"}
         </button>
@@ -244,8 +244,8 @@ function TemplateCard({
           disabled={isSelected}
           className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             isSelected
-              ? "bg-blue-500 text-white cursor-default"
-              : "bg-white text-blue-600 border border-blue-600 hover:bg-blue-50"
+              ? "bg-indigo-500 text-white cursor-default"
+              : "bg-white text-indigo-600 border border-indigo-600 hover:bg-indigo-50"
           }`}
         >
           {isSelected ? "Sélectionné" : "Sélectionner"}

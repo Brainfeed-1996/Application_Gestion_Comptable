@@ -17,7 +17,12 @@ export default function FECPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-slate-500">
+        <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
+        Chargement...
+      </div>
+    );
   }
 
   return (

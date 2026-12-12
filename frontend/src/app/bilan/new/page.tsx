@@ -30,18 +30,21 @@ export default function NewBilanPage() {
   const allTemplates = templates ?? [];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4">
+    <div className="min-h-screen bg-slate-50 py-10 px-4">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Créer un bilan</h1>
-        <p className="text-gray-600 mb-8">
+        <h1 className="mb-2 text-[28px] font-bold leading-tight tracking-tight text-slate-900">Créer un bilan</h1>
+        <p className="mb-8 text-sm text-slate-500">
           Sélectionnez un modèle de bilan pour démarrer
         </p>
 
         {isLoading && (
-          <div className="text-center py-12 text-gray-500">Chargement des modèles...</div>
+          <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+            <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
+            Chargement des modèles...
+          </div>
         )}
         {error && (
-          <div className="rounded-md bg-red-50 p-4 text-sm text-red-600">
+          <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600 shadow-sm">
             Erreur lors du chargement des modèles
           </div>
         )}
@@ -55,23 +58,23 @@ export default function NewBilanPage() {
                     key={template.id}
                     onClick={() => handleSelect(template)}
                     disabled={createQuickBilan.isPending}
-                    className={`text-left rounded-lg border bg-white p-6 shadow-sm transition-colors hover:border-blue-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${
+                    className={`group text-left rounded-2xl border bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                       selectedId === template.id
-                        ? "border-blue-500 ring-2 ring-blue-500"
-                        : "border-gray-200"
+                        ? "border-indigo-600 bg-indigo-50/40 ring-2 ring-indigo-600/20"
+                        : "border-slate-200/80"
                     }`}
                   >
-                    <h3 className="font-semibold text-lg text-gray-900 mb-1">
+                    <h3 className="mb-1 text-lg font-semibold text-slate-900 group-hover:text-indigo-700">
                       {template.name}
                     </h3>
-                    <p className="text-sm text-gray-500 mb-4">
+                    <p className="mb-4 text-sm text-slate-500">
                       {template.description ?? "Aucune description"}
                     </p>
-                    <div className="text-sm text-gray-400">
+                    <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-600">
                       {template.sections.length} sections
-                    </div>
+                    </span>
                     {createQuickBilan.isPending && selectedId === template.id && (
-                      <div className="mt-3 text-sm text-blue-600">
+                      <div className="mt-3 text-sm text-indigo-600">
                         Création en cours...
                       </div>
                     )}
@@ -80,7 +83,7 @@ export default function NewBilanPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <h2 className="text-xl font-semibold text-gray-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                   Modèles disponibles
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -98,16 +101,16 @@ export default function NewBilanPage() {
                         })
                       }
                       disabled={createQuickBilan.isPending}
-                      className="text-left rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-colors hover:border-blue-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="group text-left rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <h3 className="font-semibold text-lg text-gray-900 mb-1">
+                      <h3 className="mb-1 text-lg font-semibold text-slate-900 group-hover:text-indigo-700">
                         {config.label}
                       </h3>
-                      <p className="text-sm text-gray-500 mb-4">
+                      <p className="mb-4 text-sm text-slate-500">
                         {config.template.sections.length} sections
                       </p>
                       {createQuickBilan.isPending && (
-                        <div className="mt-3 text-sm text-blue-600">
+                        <div className="mt-3 text-sm text-indigo-600">
                           Création en cours...
                         </div>
                       )}

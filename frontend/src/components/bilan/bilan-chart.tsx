@@ -31,13 +31,13 @@ export default function BilanChart({
 
   return (
     <div className={`w-full ${className}`}>
-      <Card className="border-gray-200">
-        <CardHeader className="bg-gray-50 border-b border-gray-200">
-          <CardTitle className="text-gray-800 flex items-center justify-between">
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center justify-between text-slate-900">
             <span>Comparaison Actif / Passif</span>
             <Badge
               variant={isBalanced ? "success" : "destructive"}
-              className={isBalanced ? "bg-green-100 text-green-700 border-green-300" : "bg-red-100 text-red-700 border-red-300"}
+              className={isBalanced ? "border-emerald-200/80 bg-emerald-50 text-emerald-700" : "border-rose-200/80 bg-rose-50 text-rose-700"}
             >
               {isBalanced ? "✓ Équilibré" : `✗ Écart: ${Math.abs(difference).toLocaleString("fr-FR")} ${currency}`}
             </Badge>
@@ -48,17 +48,17 @@ export default function BilanChart({
             data={data}
             height={350}
             showValues={true}
-            color="#3b82f6"
+            color="#6366f1"
             orientation="vertical"
           />
           <div
-            className={`mt-4 flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold ${
+            className={`mt-4 flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold ${
               isBalanced
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : "bg-red-50 text-red-700 border border-red-200"
+                ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+                : "border-rose-200/80 bg-rose-50 text-rose-700"
             }`}
           >
-            <span>{isBalanced ? "✅" : "⚠️"}</span>
+            <span aria-hidden="true">{isBalanced ? "✓" : "!"}</span>
             <span>
               {isBalanced
                 ? "Le bilan est équilibré"

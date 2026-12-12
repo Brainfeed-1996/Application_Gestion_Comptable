@@ -12,10 +12,10 @@ export function TemplateStep({ templates, selected, onSelect }: TemplateStepProp
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-gray-900 mb-1">
+      <h2 className="mb-1 text-lg font-semibold tracking-tight text-slate-900">
         Choisissez un modèle
       </h2>
-      <p className="text-sm text-gray-500 mb-6">
+      <p className="mb-6 text-sm text-slate-500">
         Sélectionnez le modèle de bilan qui correspond à votre activité.
       </p>
 
@@ -25,19 +25,19 @@ export function TemplateStep({ templates, selected, onSelect }: TemplateStepProp
             <button
               key={template.id}
               onClick={() => onSelect(template)}
-              className={`text-left rounded-lg border bg-white p-5 shadow-sm transition-colors hover:border-blue-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`group text-left rounded-2xl border bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 ${
                 selected?.id === template.id
-                  ? "border-blue-500 ring-2 ring-blue-500"
-                  : "border-gray-200"
+                  ? "border-indigo-600 bg-indigo-50/40 ring-2 ring-indigo-600/20"
+                  : "border-slate-200/80"
               }`}
             >
-              <h3 className="font-semibold text-gray-900">{template.name}</h3>
+              <h3 className="font-semibold text-slate-900 group-hover:text-indigo-700">{template.name}</h3>
               {template.description && (
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-slate-500">
                   {template.description}
                 </p>
               )}
-              <p className="mt-3 text-xs text-gray-400">
+              <p className="mt-3 inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-600">
                 {template.sections.length} section(s)
               </p>
             </button>
@@ -56,10 +56,10 @@ export function TemplateStep({ templates, selected, onSelect }: TemplateStepProp
                   updatedAt: new Date().toISOString(),
                 })
               }
-              className="text-left rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition-colors hover:border-blue-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="group text-left rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
             >
-              <h3 className="font-semibold text-gray-900">{config.label}</h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <h3 className="font-semibold text-slate-900 group-hover:text-indigo-700">{config.label}</h3>
+              <p className="mt-1 text-sm text-slate-500">
                 {config.template.sections.length} sections
               </p>
             </button>

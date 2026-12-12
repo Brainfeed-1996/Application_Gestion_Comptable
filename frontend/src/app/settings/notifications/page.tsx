@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { SettingsNav } from '@/components/settings/settings-nav';
+import { cn } from '@/lib/utils';
 
 type NotificationCategory = 'invoices' | 'transactions' | 'reports' | 'security' | 'system' | 'billing';
 
@@ -90,7 +92,12 @@ export default function NotificationsPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-slate-500">
+        <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
+        Chargement...
+      </div>
+    );
   }
 
   const toggleCategory = (id: NotificationCategory) => {
@@ -131,38 +138,45 @@ export default function NotificationsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-3xl">
+        <SettingsNav />
         <div>
-          <h1 className="text-2xl font-bold">Notifications</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Notifications</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Configuez les canaux et types de notifications que vous recevez
           </p>
         </div>
 
         {success && (
-          <div className="rounded-md bg-green-50 p-4 text-sm text-green-600">{success}</div>
+          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50 p-4 text-sm font-medium text-emerald-800" role="status">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+            {success}
+          </div>
         )}
 
-        <Card>
+        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
-            <CardTitle>Canaux de notification</CardTitle>
+            <CardTitle className="tracking-tight text-slate-900">Canaux de notification</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">
               {enabledCount === settings.length
-                ? `Toutes les catégories activées (${enabledCount})`
+                ? `Toutes les catégories activées`
                 : `${enabledCount} catégorie(s) activée(s) sur ${settings.length}`}
+              <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-indigo-700">
+                {enabledCount}/{settings.length}
+              </span>
             </p>
             <div className="flex items-center gap-6 text-sm">
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-blue-600" />
+                <span className="h-3 w-3 rounded-full bg-indigo-600" />
                 <span>Email</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-orange-500" />
+                <span className="h-3 w-3 rounded-full bg-amber-500" />
                 <span>Push</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-purple-600" />
+                <span className="h-3 w-3 rounded-full bg-slate-600" />
                 <span>In-app</span>
               </div>
             </div>
@@ -171,19 +185,35 @@ export default function NotificationsPage() {
 
         <div className="space-y-4">
           {settings.map((setting) => (
-            <Card key={setting.id}>
+            <Card
+              key={setting.id}
+              className={cn(
+                'border-slate-200/80 shadow-sm transition-all hover:shadow-md',
+                !setting.enabled && 'bg-slate-50/60'
+              )}
+            >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">
-                  <div className="space-y-1 flex-1">
+                  <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-3">
                       <Switch
                         checked={setting.enabled}
                         aria-label={setting.title}
                         onClick={() => toggleCategory(setting.id)}
                       />
-                      <Label className="font-medium">{setting.title}</Label>
+                      <Label className={cn('font-medium', setting.enabled ? 'text-slate-900' : 'text-slate-500')}>{setting.title}</Label>
+                      <span
+                        className={cn(
+                          'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                          setting.enabled
+                            ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700'
+                            : 'border-slate-200/80 bg-white text-slate-500'
+                        )}
+                      >
+                        {setting.enabled ? 'Activé' : 'Désactivé'}
+                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-slate-500">
                       {setting.description}
                     </p>
                   </div>

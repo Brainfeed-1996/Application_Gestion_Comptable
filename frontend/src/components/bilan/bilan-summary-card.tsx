@@ -77,28 +77,28 @@ export function BilanSummaryCard({
   return (
     <div className={`grid gap-4 lg:grid-cols-3 ${className}`}>
       {/* Actif Card */}
-      <Card className="border-blue-200">
-        <CardHeader className="bg-blue-50 border-b border-blue-100">
-          <CardTitle className="text-blue-800 flex items-center gap-2">
-            <span className="text-lg">📊</span>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader className="border-b border-slate-100 bg-indigo-50/60">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
+            <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" aria-hidden="true" />
             Actif
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex justify-between items-center text-lg font-bold text-blue-800">
-            <span>{CATEGORY_LABELS.actif}</span>
-            <span>{formatAmount(assets, currency)}</span>
+        <CardContent className="space-y-3 pt-5">
+          <div className="flex items-baseline justify-between gap-3 text-lg font-bold text-slate-900">
+            <span className="text-sm font-medium text-slate-500">{CATEGORY_LABELS.actif}</span>
+            <span className="tabular-nums">{formatAmount(assets, currency)}</span>
           </div>
 
           {showDetails && detailTotals?.actif && (
-            <div className="space-y-2 border-t border-blue-100 pt-3">
+            <div className="space-y-2 border-t border-indigo-100 pt-3">
               {Object.entries(detailTotals.actif).map(([key, value]) => (
                 <div
                   key={key}
-                  className="flex justify-between text-sm text-gray-600"
+                  className="flex justify-between text-sm text-slate-600"
                 >
                   <span>{key}</span>
-                  <span className="font-medium">{formatAmount(value, currency)}</span>
+                  <span className="font-medium tabular-nums">{formatAmount(value, currency)}</span>
                 </div>
               ))}
             </div>
@@ -107,54 +107,54 @@ export function BilanSummaryCard({
       </Card>
 
       {/* Passif Card */}
-      <Card className="border-purple-200">
-        <CardHeader className="bg-purple-50 border-b border-purple-100">
-          <CardTitle className="text-purple-800 flex items-center gap-2">
-            <span className="text-lg">📋</span>
+      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
+            <span className="h-2.5 w-2.5 rounded-full bg-slate-700" aria-hidden="true" />
             Passif
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex justify-between items-center text-lg font-bold text-purple-800">
-            <span>{CATEGORY_LABELS.passif}</span>
-            <span>{formatAmount(liabilities, currency)}</span>
+        <CardContent className="space-y-3 pt-5">
+          <div className="flex items-baseline justify-between gap-3 text-lg font-bold text-slate-900">
+            <span className="text-sm font-medium text-slate-500">{CATEGORY_LABELS.passif}</span>
+            <span className="tabular-nums">{formatAmount(liabilities, currency)}</span>
           </div>
 
-          <div className="flex justify-between items-center text-lg font-medium text-gray-700">
-            <span>{CATEGORY_LABELS.capitaux_propres}</span>
-            <span>{formatAmount(equity, currency)}</span>
+          <div className="flex items-baseline justify-between gap-3 text-base font-medium text-slate-700">
+            <span className="text-sm font-medium text-slate-500">{CATEGORY_LABELS.capitaux_propres}</span>
+            <span className="tabular-nums">{formatAmount(equity, currency)}</span>
           </div>
 
-          <div className="border-t border-purple-100 pt-3">
-            <div className="flex justify-between items-center text-lg font-bold text-purple-800">
-              <span>Total passif</span>
-              <span>{formatAmount(totalPassif, currency)}</span>
+          <div className="border-t border-slate-100 pt-3">
+            <div className="flex items-baseline justify-between gap-3 text-lg font-bold text-slate-900">
+              <span className="text-sm font-medium text-slate-500">Total passif</span>
+              <span className="tabular-nums">{formatAmount(totalPassif, currency)}</span>
             </div>
           </div>
 
           {showDetails && detailTotals?.passif && (
-            <div className="space-y-2 border-t border-purple-100 pt-3">
+            <div className="space-y-2 border-t border-slate-100 pt-3">
               {Object.entries(detailTotals.passif).map(([key, value]) => (
                 <div
                   key={key}
-                  className="flex justify-between text-sm text-gray-600"
+                  className="flex justify-between text-sm text-slate-600"
                 >
                   <span>{key}</span>
-                  <span className="font-medium">{formatAmount(value, currency)}</span>
+                  <span className="font-medium tabular-nums">{formatAmount(value, currency)}</span>
                 </div>
               ))}
             </div>
           )}
 
           {showDetails && detailTotals?.capitaux_propres && (
-            <div className="space-y-2 border-t border-purple-100 pt-3">
+            <div className="space-y-2 border-t border-slate-100 pt-3">
               {Object.entries(detailTotals.capitaux_propres).map(([key, value]) => (
                 <div
                   key={key}
-                  className="flex justify-between text-sm text-gray-600"
+                  className="flex justify-between text-sm text-slate-600"
                 >
                   <span>{key}</span>
-                  <span className="font-medium">{formatAmount(value, currency)}</span>
+                  <span className="font-medium tabular-nums">{formatAmount(value, currency)}</span>
                 </div>
               ))}
             </div>
@@ -164,44 +164,42 @@ export function BilanSummaryCard({
 
       {/* Net Worth / Balance Card */}
       <Card
-        className={`border-2 ${
-          balanceStatus.isBalanced ? "border-green-300" : "border-red-300"
+        className={`shadow-sm transition-shadow hover:shadow-md ${
+          balanceStatus.isBalanced ? "border-emerald-200/80" : "border-rose-200/80"
         }`}
       >
         <CardHeader
-          className={`${balanceStatus.isBalanced ? "bg-green-50" : "bg-red-50"} border-b ${
-            balanceStatus.isBalanced ? "border-green-100" : "border-red-100"
+          className={`${balanceStatus.isBalanced ? "bg-emerald-50/70" : "bg-rose-50/70"} border-b ${
+            balanceStatus.isBalanced ? "border-emerald-100" : "border-rose-100"
           }`}
         >
           <CardTitle
-            className={`${balanceStatus.isBalanced ? "text-green-800" : "text-red-800"} flex items-center gap-2`}
+            className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900"
           >
-            <span className="text-lg">
-              {balanceStatus.isBalanced ? "✅" : "⚠️"}
-            </span>
+            <span className={`h-2.5 w-2.5 rounded-full ${balanceStatus.isBalanced ? "bg-emerald-600" : "bg-rose-600"}`} aria-hidden="true" />
             Bilan
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-3 pt-5">
           <div className="space-y-2">
-            <div className="flex justify-between text-gray-700">
+            <div className="flex justify-between text-slate-700">
               <span>Actif total</span>
-              <span className="font-medium">{formatAmount(assets, currency)}</span>
+              <span className="font-medium tabular-nums">{formatAmount(assets, currency)}</span>
             </div>
-            <div className="flex justify-between text-gray-700">
+            <div className="flex justify-between text-slate-700">
               <span>Passif total</span>
-              <span className="font-medium">{formatAmount(totalPassif, currency)}</span>
+              <span className="font-medium tabular-nums">{formatAmount(totalPassif, currency)}</span>
             </div>
-            <div className="border-t border-gray-200 pt-2">
+            <div className="border-t border-slate-200/80 pt-2">
               <div className="flex justify-between text-lg font-bold">
                 <span className={
-                  netWorth >= 0 ? "text-green-700" : "text-red-700"
+                  netWorth >= 0 ? "text-emerald-700" : "text-rose-700"
                 }>
                   Résultat net
                 </span>
-                <span className={
-                  netWorth >= 0 ? "text-green-700" : "text-red-700"
-                }>
+                <span className={`tabular-nums ${
+                  netWorth >= 0 ? "text-emerald-700" : "text-rose-700"
+                }`}>
                   {formatAmount(netWorth, currency)}
                 </span>
               </div>
@@ -209,10 +207,10 @@ export function BilanSummaryCard({
           </div>
 
           <div
-            className={`px-4 py-3 rounded-lg text-center font-semibold ${
+            className={`rounded-xl border px-4 py-3 text-center font-semibold ${
               balanceStatus.isBalanced
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : "bg-red-50 text-red-700 border border-red-200"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                : "bg-rose-50 text-rose-700 border-rose-200/80"
             }`}
           >
             <div className="flex items-center justify-center gap-2">
@@ -229,35 +227,28 @@ export function BilanSummaryCard({
           </div>
 
           {showDetails && (
-            <div className="pt-4 border-t border-gray-100">
-              <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
+            <div className="pt-4 border-t border-slate-100">
+              <h4 className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2">
                 Détail par catégorie
               </h4>
               <div className="grid grid-cols-3 gap-2 text-xs">
-                <div
-                  className={`p-2 rounded text-center ${
-                    assets >= 0 ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                  }`}
-                >
-                  <div className="font-medium">Actif</div>
-                  <div>{formatAmount(assets, currency)}</div>
-                </div>
-                <div
-                  className={`p-2 rounded text-center ${
-                    liabilities >= 0 ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                  }`}
-                >
-                  <div className="font-medium">Passif</div>
-                  <div>{formatAmount(liabilities, currency)}</div>
-                </div>
-                <div
-                  className={`p-2 rounded text-center ${
-                    equity >= 0 ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                  }`}
-                >
-                  <div className="font-medium">Cap. propres</div>
-                  <div>{formatAmount(equity, currency)}</div>
-                </div>
+                {[
+                  { label: "Actif", value: assets, bar: "bg-indigo-600", tile: "border-indigo-200/80 bg-indigo-50/60 text-indigo-700" },
+                  { label: "Passif", value: liabilities, bar: "bg-slate-600", tile: "border-slate-200/80 bg-slate-50 text-slate-700" },
+                  { label: "Cap. propres", value: equity, bar: "bg-emerald-600", tile: "border-emerald-200/80 bg-emerald-50/60 text-emerald-700" },
+                ].map((item) => {
+                  const maxBase = Math.max(Math.abs(assets), Math.abs(totalPassif), 1);
+                  const width = Math.min(100, (Math.abs(item.value) / maxBase) * 100);
+                  return (
+                    <div key={item.label} className={`rounded-xl border p-2.5 text-center ${item.tile}`}>
+                      <div className="font-medium">{item.label}</div>
+                      <div className="mt-0.5 break-words font-semibold tabular-nums">{formatAmount(item.value, currency)}</div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/70" aria-hidden="true">
+                        <div className={`h-full rounded-full ${item.bar}`} style={{ width: `${width}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -286,31 +277,31 @@ export function CompactBilanSummary({
   const isBalanced = Math.abs(assets - totalPassif) < 0.01;
 
   return (
-    <Card className={`p-4 ${className}`}>
-      <div className="grid grid-cols-4 gap-4 text-center">
-        <div className="p-3 rounded-lg bg-blue-50">
-          <div className="text-xs text-blue-600 uppercase tracking-wide">Actif</div>
-          <div className="text-2xl font-bold text-blue-800">{formatAmount(assets, currency)}</div>
+    <Card className={`border-slate-200/80 p-4 shadow-sm transition-shadow hover:shadow-md ${className}`}>
+      <div className="grid grid-cols-2 gap-3 text-center sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Actif</div>
+          <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{formatAmount(assets, currency)}</div>
         </div>
-        <div className="p-3 rounded-lg bg-purple-50">
-          <div className="text-xs text-purple-600 uppercase tracking-wide">Passif</div>
-          <div className="text-2xl font-bold text-purple-800">{formatAmount(liabilities, currency)}</div>
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Passif</div>
+          <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{formatAmount(liabilities, currency)}</div>
         </div>
-        <div className="p-3 rounded-lg bg-indigo-50">
-          <div className="text-xs text-indigo-600 uppercase tracking-wide">Cap. propres</div>
-          <div className="text-2xl font-bold text-indigo-800">{formatAmount(equity, currency)}</div>
+        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Cap. propres</div>
+          <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{formatAmount(equity, currency)}</div>
         </div>
         <div
-          className={`p-3 rounded-lg ${
-            isBalanced ? "bg-green-50" : "bg-red-50"
+          className={`rounded-2xl border p-3 ${
+            isBalanced ? "border-emerald-200/80 bg-emerald-50/60" : "border-rose-200/80 bg-rose-50/60"
           }`}
         >
-          <div className="text-xs text-gray-600 uppercase tracking-wide">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Résultat net
           </div>
           <div
-            className={`text-2xl font-bold ${
-              netWorth >= 0 ? "text-green-700" : "text-red-700"
+            className={`mt-1 text-xl font-bold tabular-nums sm:text-2xl ${
+              netWorth >= 0 ? "text-emerald-700" : "text-rose-700"
             }`}
           >
             {formatAmount(netWorth, currency)}

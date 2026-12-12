@@ -113,11 +113,12 @@ export default function NotificationList({
 
   if (error && notifications.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="text-red-600">Impossible de charger les notifications.</p>
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-rose-200/80 bg-rose-50/60 px-6 py-12 text-center shadow-sm">
+        <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-rose-200/80 bg-white text-lg font-bold text-rose-600" aria-hidden="true">!</span>
+        <p className="font-medium text-rose-700">Impossible de charger les notifications.</p>
         <button
           onClick={() => loadNotifications(true)}
-          className="mt-2 text-sm text-blue-600 hover:text-blue-800"
+          className="mt-3 rounded-full border border-indigo-200/80 bg-white px-4 py-1.5 text-sm font-medium text-indigo-600 shadow-sm transition-colors hover:bg-indigo-50 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600/40"
         >
           Réessayer
         </button>
@@ -127,10 +128,10 @@ export default function NotificationList({
 
   if (notifications.length === 0 && !isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center shadow-sm">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-50">
           <svg
-            className="h-8 w-8 text-gray-400"
+            className="h-8 w-8 text-indigo-600"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -143,14 +144,14 @@ export default function NotificationList({
             />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-gray-900">
+        <h3 className="text-lg font-semibold text-slate-900">
           {filter === "unread"
             ? "Aucune notification non lue"
             : filter === "read"
               ? "Aucune notification lue"
               : "Aucune notification"}
         </h3>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-slate-500">
           {filter === "unread"
             ? "Toutes vos notifications sont lues."
             : "Vous recevrez ici vos notifications importantes."}
@@ -179,13 +180,13 @@ export default function NotificationList({
 
           <div ref={observerTarget} className="flex justify-center py-4">
             {isLoadingMore && (
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-slate-500">
                 <LoadingSpinner />
                 Chargement de plus de notifications...
               </div>
             )}
             {!hasMore && notifications.length > 0 && (
-              <p className="text-sm text-gray-400">
+              <p className="inline-flex items-center rounded-full border border-slate-200/80 bg-white px-3 py-1 text-xs tabular-nums text-slate-500 shadow-sm">
                 {notifications.length} notification{notifications.length > 1 ? "s" : ""} au total
               </p>
             )}

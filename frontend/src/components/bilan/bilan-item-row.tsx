@@ -79,7 +79,7 @@ export function BilanItemRow({
   };
 
   return (
-    <tr className={`${className} border-b border-gray-100 hover:bg-gray-50`}>
+    <tr className={`${className} border-b border-slate-100 transition-colors hover:bg-indigo-50/40`} >
       <td className="px-4 py-3">
         {isEditing ? (
           <Input
@@ -93,7 +93,7 @@ export function BilanItemRow({
             maxLength={20}
           />
         ) : (
-          <code className="text-sm font-mono text-gray-700 bg-gray-100 px-2 py-0.5 rounded">
+          <code className="rounded-md border border-slate-200/80 bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 tabular-nums">
             {item.account_code}
           </code>
         )}
@@ -111,7 +111,7 @@ export function BilanItemRow({
             maxLength={100}
           />
         ) : (
-          <span className="text-sm text-gray-900">{item.account_name}</span>
+          <span className="text-sm text-slate-900">{item.account_name}</span>
         )}
       </td>
       <td className="px-4 py-3">
@@ -128,7 +128,7 @@ export function BilanItemRow({
             className="w-full text-sm text-right"
           />
         ) : (
-          <span className="text-sm text-gray-900 font-medium tabular-nums">
+          <span className="text-sm text-slate-900 font-medium tabular-nums">
             {formatAmount(item.amount)} €
           </span>
         )}
@@ -140,7 +140,7 @@ export function BilanItemRow({
             onChange={(e) => handleChange("category", e.target.value as BalanceSheetCategory)}
             onBlur={handleBlur}
             onKeyDown={(e) => handleKeyDown(e, "category")}
-            className="w-full text-sm rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-2 py-1"
+            className="w-full rounded-lg border-slate-300 px-2.5 py-1.5 text-sm shadow-sm transition-colors hover:border-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30 focus:outline-none"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -166,7 +166,7 @@ export function BilanItemRow({
           <button
             onClick={() => onDelete(item.id ?? "")}
             type="button"
-            className="text-gray-400 hover:text-red-600 transition-colors"
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
             aria-label="Supprimer"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -202,35 +202,36 @@ export function BilanItemRowTable({
   className = "",
 }: BilanItemRowTableProps) {
   return (
-    <div className={`overflow-x-auto ${className}`}>
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm ${className}`}>
+      <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-slate-200/80 text-sm">
+        <thead className="bg-slate-50">
           <tr>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Code compte
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Nom du compte
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Montant (€)
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Catégorie
             </th>
             {items.some((i) => i.is_calculated) && (
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Type
               </th>
             )}
             {onDelete && (
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Actions
               </th>
             )}
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
+        <tbody className="bg-white divide-y divide-slate-100">
           {items.map((item) => (
             <BilanItemRow
               key={item.id}
@@ -245,14 +246,16 @@ export function BilanItemRowTable({
             <tr>
               <td
                 colSpan={onDelete ? 6 : items.some((i) => i.is_calculated) ? 5 : 4}
-                className="px-4 py-8 text-center text-gray-500"
+                className="px-4 py-10 text-center text-slate-500"
               >
-                Aucun élément de bilan
+                <span className="block font-medium text-slate-700">Aucun élément de bilan</span>
+                <span className="mt-1 block text-sm">Les éléments apparaîtront ici dès leur ajout.</span>
               </td>
             </tr>
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
