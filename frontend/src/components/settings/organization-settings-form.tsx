@@ -98,7 +98,7 @@ export function OrganizationSettingsForm({ organization }: OrganizationSettingsF
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h2 className="text-2xl font-bold">Paramètres de l'entreprise</h2>
+      <h2 className="text-2xl font-bold">Paramètres de l&apos;entreprise</h2>
 
       <Card>
         <CardHeader>
@@ -107,7 +107,7 @@ export function OrganizationSettingsForm({ organization }: OrganizationSettingsF
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="org-name">Nom de l'entreprise *</Label>
+            <Label htmlFor="org-name">Nom de l&apos;entreprise *</Label>
             <Input
               id="org-name"
               value={data.name}
@@ -118,7 +118,7 @@ export function OrganizationSettingsForm({ organization }: OrganizationSettingsF
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="org-business-type">Type d'entreprise *</Label>
+            <Label htmlFor="org-business-type">Type d&apos;entreprise *</Label>
             <Select
               id="org-business-type"
               value={data.businessType}

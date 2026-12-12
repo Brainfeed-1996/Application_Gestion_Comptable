@@ -98,10 +98,6 @@ export default function InvoicesPage() {
     router.push(`/invoices/${invoice.id}`);
   };
 
-  const handleNewInvoice = () => {
-    router.push('/invoices/new');
-  };
-
   const clearFilters = () => {
     setSearch('');
     setStatusFilter('all');

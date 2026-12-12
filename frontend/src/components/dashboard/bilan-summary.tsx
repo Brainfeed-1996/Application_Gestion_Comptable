@@ -294,7 +294,7 @@ export function BilanSummary({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-gray-800">
-                    État d'équilibre
+                    État d&apos;équilibre
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Actif comparé au passif et aux capitaux propres

@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { TemplateEditor } from "@/components/bilan/template-editor";
-import { useBilanTemplates, type CreateTemplateInput, type BilanTemplate } from "@/hooks/use-bilan-templates";
-import { BUSINESS_TYPE_CONFIGS, DEFAULT_BILAN_TEMPLATE } from "@/lib/constants/balance-sheet";
+import { useBilanTemplates, type CreateTemplateInput } from "@/hooks/use-bilan-templates";
+import { BUSINESS_TYPE_CONFIGS, DEFAULT_BILAN_TEMPLATE, type BalanceSheetSection } from "@/lib/constants/balance-sheet";
 
 function CreateBilanTemplateForm() {
   const router = useRouter();
@@ -20,28 +20,22 @@ function CreateBilanTemplateForm() {
   const isEditing = !!editId;
 
   const {
-    fetchAll,
     getById,
     create,
     update,
     getBusinessTypes,
-    getCategories,
-    isLoading,
     error,
   } = useBilanTemplates();
 
   const [name, setName] = useState("");
   const [businessType, setBusinessType] = useState("service");
   const [description, setDescription] = useState("");
-  const [sections, setSections] = useState<
-    { code: string; label: string; category: string; accountCodes: string[] }[]
-  >([]);
+  const [sections, setSections] = useState<BalanceSheetSection[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
 
   const businessTypes = getBusinessTypes();
-  const categories = getCategories();
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -91,7 +85,7 @@ function CreateBilanTemplateForm() {
         name,
         businessType,
         description,
-        sections: sections as any,
+        sections,
       };
 
       if (isEditing && editId) {
@@ -164,7 +158,7 @@ function CreateBilanTemplateForm() {
 
               <div>
                 <label htmlFor="businessType" className="block text-sm font-medium text-gray-700 mb-1">
-                  Type d'activité *
+                  Type d&apos;activité *
                 </label>
                 <Select
                   id="businessType"
@@ -198,7 +192,7 @@ function CreateBilanTemplateForm() {
 
           <div className="rounded-lg border border-gray-200 bg-white p-6">
             <TemplateEditor
-              sections={sections as any}
+              sections={sections}
               onChange={setSections}
               businessType={businessType}
             />

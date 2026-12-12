@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTransactions } from "@/hooks/use-transactions";
-import { apiClient } from "@/lib/api";
 import type { TransactionCreate } from "@/types/transaction";
 
 interface FormErrors {
@@ -84,9 +83,10 @@ export default function NewTransactionPage() {
       } else {
         setGeneralError("Erreur lors de la création de la transaction");
       }
-    } catch (err: any) {
+    } catch (err) {
+      const apiError = err as { response?: { data?: { detail?: string } } } | null;
       setGeneralError(
-        err?.response?.data?.detail || "Erreur lors de la création",
+        apiError?.response?.data?.detail || "Erreur lors de la création",
       );
     } finally {
       setIsSubmitting(false);

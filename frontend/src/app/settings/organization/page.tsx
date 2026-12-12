@@ -135,7 +135,7 @@ export default function OrganizationPage() {
         <form onSubmit={handleSubmit} noValidate>
           <Card>
             <CardHeader>
-              <CardTitle>Informations de l'entreprise</CardTitle>
+              <CardTitle>Informations de l&apos;entreprise</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
@@ -149,7 +149,7 @@ export default function OrganizationPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="org-name">Nom de l'entreprise *</Label>
+                <Label htmlFor="org-name">Nom de l&apos;entreprise *</Label>
                 <Input
                   id="org-name"
                   value={formData.name}
@@ -171,7 +171,7 @@ export default function OrganizationPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="org-business-type">Type d'activité</Label>
+                <Label htmlFor="org-business-type">Type d&apos;activité</Label>
                 <Select
                   id="org-business-type"
                   value={formData.businessType}
@@ -190,7 +190,7 @@ export default function OrganizationPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="org-industry">Secteur d'activité</Label>
+                <Label htmlFor="org-industry">Secteur d&apos;activité</Label>
                 <Select
                   id="org-industry"
                   value={formData.industry}

@@ -51,7 +51,7 @@ export function BilanTemplateSelector({
       <div className="mb-4">
         <h3 className="text-lg font-medium text-gray-900">Modèles de bilan disponibles</h3>
         <p className="mt-1 text-sm text-gray-500">
-          Choisissez un modèle préconfiguré selon votre type d'activité
+          Choisissez un modèle préconfiguré selon votre type d&apos;activité
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export function BilanTemplateSelector({
           </svg>
           <h3 className="mt-2 text-lg font-medium text-gray-900">Aucun modèle disponible</h3>
           <p className="mt-1 text-sm text-gray-500">
-            Aucun modèle de bilan n'a été configuré. Contactez l'administrateur.
+            Aucun modèle de bilan n&apos;a été configuré. Contactez l&apos;administrateur.
           </p>
         </div>
       )}

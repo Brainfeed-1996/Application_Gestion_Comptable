@@ -40,10 +40,6 @@ export default function BilanWizardPage() {
     if (currentStep > 1) setCurrentStep((s) => s - 1);
   };
 
-  const handleCancel = () => {
-    router.push("/bilan");
-  };
-
   const handleCreate = () => {
     const name = wizardData.name.trim() || wizardData.template?.name || "Nouveau bilan";
     createQuickBilan.mutate(

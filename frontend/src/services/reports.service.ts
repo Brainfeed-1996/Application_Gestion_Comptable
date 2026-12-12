@@ -1,20 +1,23 @@
-import { apiClient } from "@/lib/api";
 import type { ReportData, AgedReport } from "@/types/report";
 
 export async function getBilan(date?: string): Promise<ReportData> {
-  const query = date ? `?date=${date}` : "";
+  void date;
   return {} as ReportData;
 }
 
 export async function getCompteRendu(period?: string): Promise<ReportData> {
+  void period;
   return {} as ReportData;
 }
 
 export async function getTVAReport(period?: string): Promise<unknown> {
+  void period;
   return {};
 }
 
 export async function getFECReport(dateFrom: string, dateTo: string): Promise<unknown[]> {
+  void dateFrom;
+  void dateTo;
   return [];
 }
 
@@ -59,6 +62,8 @@ export const reportsService = {
     return getCompteRendu(date) as unknown as Promise<ReportData>;
   },
   async cashFlow(start?: string, end?: string): Promise<ReportData> {
+    void start;
+    void end;
     return getBilan() as unknown as Promise<ReportData>;
   },
   async agedReceivables(date?: string): Promise<AgedReport> {

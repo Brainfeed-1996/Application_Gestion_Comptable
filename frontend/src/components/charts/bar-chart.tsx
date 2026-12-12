@@ -28,7 +28,6 @@ export default function BarChart({
 
   const max = Math.max(...data.map((d) => Math.abs(d.value)), 1);
   const chartHeight = height - 60;
-  const chartWidth = "100%";
   const barWidth = orientation === "vertical" ? 48 : 24;
   const gap = 16;
 

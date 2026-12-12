@@ -89,8 +89,8 @@ export default function BilanExportPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Options d'export</CardTitle>
-            <CardDescription>Choisissez le format et les sections à inclure dans l'export</CardDescription>
+            <CardTitle>Options d&apos;export</CardTitle>
+            <CardDescription>Choisissez le format et les sections à inclure dans l&apos;export</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-3">

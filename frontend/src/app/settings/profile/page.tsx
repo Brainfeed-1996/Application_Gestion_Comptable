@@ -154,7 +154,7 @@ export default function ProfilePage() {
                 <Avatar size="xl" src={formData.avatar || undefined} fallback={formData.name.charAt(0) || 'U'} />
                 <div className="space-y-1">
                   <Button variant="outline" size="sm" type="button">
-                    Changer l'avatar
+                    Changer l&apos;avatar
                   </Button>
                   <p className="text-xs text-muted-foreground">PNG, JPG max 2MB</p>
                 </div>
@@ -197,7 +197,7 @@ export default function ProfilePage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="profile-avatar">URL de l'avatar</Label>
+                <Label htmlFor="profile-avatar">URL de l&apos;avatar</Label>
                 <Input
                   id="profile-avatar"
                   value={formData.avatar}

@@ -61,7 +61,7 @@ export function TransactionForm({
 
   useEffect(() => {
     if (initialData) {
-      setFormData((prev) => ({ ...DEFAULT_VALUES, ...initialData }));
+      setFormData(() => ({ ...DEFAULT_VALUES, ...initialData }));
     }
   }, [initialData]);
 

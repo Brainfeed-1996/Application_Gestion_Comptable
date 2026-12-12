@@ -49,6 +49,7 @@ export function BilanItemRow({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent, field: keyof typeof localValues) => {
+      void field;
       if (e.key === "Enter") {
         e.preventDefault();
         handleBlur();

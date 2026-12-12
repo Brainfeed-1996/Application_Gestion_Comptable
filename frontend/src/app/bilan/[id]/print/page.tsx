@@ -32,22 +32,6 @@ interface LineItem {
   amount: number;
 }
 
-const ACTIF_KEYWORDS = [
-  "immobilisation",
-  "stock",
-  "créance",
-  "participations",
-  "titre",
-  "placement",
-  "disponibilité",
-  "banque",
-  "caisse",
-  "clients",
-  "créances",
-  "valeur",
-  "actif",
-];
-
 const PASSIF_KEYWORDS = [
   "fournisseur",
   "emploi",
@@ -88,7 +72,7 @@ function categorizeRows(
 
   if (!rows) return { actif, passif, capitaux };
 
-  rows.forEach((row, idx) => {
+  rows.forEach((row) => {
     const label = row.label.toLowerCase();
     const item: LineItem = {
       code: "",
@@ -166,8 +150,8 @@ export default function BilanPrintPage() {
   const params = useParams();
   const router = useRouter();
   const draftId = params.id as string;
-  const [preparedBy, setPreparedBy] = useState("Préparé par : Comptable");
-  const [preparedDate, setPreparedDate] = useState(
+  const [preparedBy] = useState("Préparé par : Comptable");
+  const [preparedDate] = useState(
     formatDate(new Date(), "dd/MM/yyyy")
   );
 
@@ -314,7 +298,7 @@ export default function BilanPrintPage() {
                 ACTIF TOTAL
               </div>
               <div className="flex justify-between border-t border-gray-400 px-3 py-2 font-bold">
-                <span className="flex-1">Total général de l'actif</span>
+                <span className="flex-1">Total général de l&apos;actif</span>
                 <span className="w-32 text-right tabular-nums">
                   {formatCurrency(assets)}
                 </span>

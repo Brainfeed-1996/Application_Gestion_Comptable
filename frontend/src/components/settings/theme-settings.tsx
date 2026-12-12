@@ -84,7 +84,7 @@ export function ThemeSettings() {
       <Card>
         <CardHeader>
           <CardTitle>Thème</CardTitle>
-          <CardDescription>Choisissez le mode d'affichage de l'application</CardDescription>
+          <CardDescription>Choisissez le mode d&apos;affichage de l&apos;application</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -128,7 +128,7 @@ export function ThemeSettings() {
       <Card>
         <CardHeader>
           <CardTitle>Couleur principale</CardTitle>
-          <CardDescription>Personnalisez la couleur d'accentuation</CardDescription>
+          <CardDescription>Personnalisez la couleur d&apos;accentuation</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">

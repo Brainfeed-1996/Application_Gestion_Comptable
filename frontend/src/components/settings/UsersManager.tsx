@@ -8,7 +8,6 @@ import { Select } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Avatar } from '@/components/ui/avatar';
-import { cn } from '@/lib/utils';
 import type { User, UserRole } from '@/types/user';
 
 interface UsersManagerProps {
@@ -163,7 +162,7 @@ function InviteForm({ onClose }: { onClose: () => void }) {
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-        <Button type="submit">Envoyer l'invitation</Button>
+        <Button type="submit">Envoyer l&apos;invitation</Button>
       </div>
     </form>
   );

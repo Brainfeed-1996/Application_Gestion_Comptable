@@ -74,16 +74,6 @@ export function BilanSummaryCard({
     [assets, totalPassif]
   );
 
-  const detailCategories = useMemo(() => {
-    if (!detailTotals) return null;
-    return (Object.keys(detailTotals) as BalanceSheetCategory[]).filter(
-      (key) =>
-        key !== "actif" &&
-        key !== "passif" &&
-        key !== "capitaux_propres"
-    );
-  }, [detailTotals]);
-
   return (
     <div className={`grid gap-4 lg:grid-cols-3 ${className}`}>
       {/* Actif Card */}

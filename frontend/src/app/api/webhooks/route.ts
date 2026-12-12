@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { STORAGE_KEYS } from '@/lib/constants';
+import crypto from 'crypto';
 
 async function verifySignature(req: NextRequest, signature: string): Promise<boolean> {
   const body = await req.text();
   const secret = process.env.WEBHOOK_SECRET || 'default_secret';
 
-  const crypto = require('crypto');
   const expected = crypto
     .createHmac('sha256', secret)
     .update(body)

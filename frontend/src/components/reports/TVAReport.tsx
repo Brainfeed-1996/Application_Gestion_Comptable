@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { formatFrenchCurrency } from '@/lib/formatters';
-import { cn } from '@/lib/utils';
 import type { TVAReport } from '@/types/tax';
 
 interface TVAReportProps {

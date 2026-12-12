@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { CashFlowChart } from '@/components/dashboard/CashFlowChart';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ const PERIODS = [
 ];
 
 export default function CashFlowPage() {
-  const router = useRouter();
   const [period, setPeriod] = useState('month');
 
   return (

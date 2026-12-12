@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-import { format as formatDateFn, FormatOptions } from 'date-fns';
+import { format as formatDateFn } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 export function formatDate(date: Date | string, format?: string): string {

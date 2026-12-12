@@ -1,14 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { formatFrenchCurrency, formatFrenchDate } from '@/lib/formatters';
-import type { Payment, PaymentCreate, PaymentMethod, PaymentStatus } from '@/types/payment';
+import type { Payment, PaymentMethod, PaymentStatus } from '@/types/payment';
 import type { Invoice } from '@/types/invoice';
 
 interface PaymentTableProps {

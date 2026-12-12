@@ -192,7 +192,7 @@ function SectionCard({
 
       {!readOnly && section.accountCodes.length === 0 && (
         <p className="text-center text-sm text-gray-400 py-4">
-          Aucun compte défini. Cliquez sur "Ajouter un compte" pour commencer.
+          Aucun compte défini. Cliquez sur &quot;Ajouter un compte&quot; pour commencer.
         </p>
       )}
     </div>
@@ -203,7 +203,6 @@ export function TemplateEditor({
   sections,
   onChange,
   readOnly = false,
-  businessType,
 }: TemplateEditorProps) {
   const [localSections, setLocalSections] = useState<BalanceSheetSection[]>(sections);
 
@@ -244,15 +243,6 @@ export function TemplateEditor({
         accountCodes: [],
       },
     ]);
-  }, []);
-
-  const handleReorderSections = useCallback((fromIndex: number, toIndex: number) => {
-    setLocalSections((prev) => {
-      const next = [...prev];
-      const [removed] = next.splice(fromIndex, 1);
-      next.splice(toIndex, 0, removed);
-      return next;
-    });
   }, []);
 
   useMemo(() => {

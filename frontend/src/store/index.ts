@@ -8,7 +8,7 @@ import type { Notification } from './uiSlice';
 export type RootState = AuthState & AuthActions & UIState & UIActions;
 
 export const useStore = create<RootState>()(
-  devtools((set, get) => ({
+  devtools(() => ({
     ...useAuthStore.getState(),
     ...useUIStore.getState(),
     setUser: (user: User | null) => {

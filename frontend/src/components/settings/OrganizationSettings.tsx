@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar } from '@/components/ui/avatar';
-import { cn } from '@/lib/utils';
 import type { Organization } from '@/types/organization';
 
 interface OrganizationSettingsProps {
@@ -37,7 +36,7 @@ export function OrganizationSettings({ organization }: OrganizationSettingsProps
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h2 className="text-2xl font-bold">Paramètres de l'entreprise</h2>
+      <h2 className="text-2xl font-bold">Paramètres de l&apos;entreprise</h2>
 
       <Card>
         <CardHeader><CardTitle>Informations</CardTitle></CardHeader>
@@ -51,7 +50,7 @@ export function OrganizationSettings({ organization }: OrganizationSettingsProps
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="org-name">Nom de l'entreprise *</Label>
+            <Label htmlFor="org-name">Nom de l&apos;entreprise *</Label>
             <Input id="org-name" value={data.name} onChange={(e) => setData({ ...data, name: e.target.value })} />
           </div>
 

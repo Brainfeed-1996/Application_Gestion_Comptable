@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { AlertsList } from '@/components/dashboard/AlertsList';
 import { Button } from '@/components/ui/button';
@@ -9,8 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 
 export default function AlertsPage() {
-  const router = useRouter();
-
   return (
     <DashboardLayout>
       <div className="space-y-6">

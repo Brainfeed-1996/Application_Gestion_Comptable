@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useNotifications } from "@/hooks/use-notifications";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import NotificationList from "@/components/notifications/notification-list";

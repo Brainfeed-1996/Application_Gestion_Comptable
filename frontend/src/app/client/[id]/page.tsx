@@ -55,12 +55,6 @@ export default function ClientDetailPage() {
     loadData();
   }, [loadData]);
 
-  const handleEdit = () => {
-    setEditData({ ...client });
-    setIsEditing(true);
-    setFormError(null);
-  };
-
   const handleCancelEdit = () => {
     setEditData({ ...client });
     setIsEditing(false);
@@ -76,9 +70,10 @@ export default function ClientDetailPage() {
       setClient(response.data);
       setEditData(response.data);
       setIsEditing(false);
-    } catch (err: any) {
+    } catch (err) {
+      const apiError = err as { response?: { data?: { message?: string; detail?: string } } } | null;
       setFormError(
-        err?.response?.data?.message || err?.response?.data?.detail || "Erreur lors de la mise à jour",
+        apiError?.response?.data?.message || apiError?.response?.data?.detail || "Erreur lors de la mise à jour",
       );
     } finally {
       setIsSubmitting(false);

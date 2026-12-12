@@ -18,11 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import {
-  type BalanceSheetDraft,
-  type BalanceSheetCalculation,
-  type BalanceSheetDraftUpdate,
-} from "@/hooks/use-balance-sheet";
+import { type BalanceSheetDraft, type BalanceSheetDraftUpdate } from "@/hooks/use-balance-sheet";
 
 const STATUS_LABELS: Record<string, string> = {
   draft: "Brouillon",
@@ -63,7 +59,7 @@ export default function BilanDetailPage() {
   const [calculatedTotals, setCalculatedTotals] = useState<Record<string, number>>({});
   const [activeTab, setActiveTab] = useState<"details" | "history" | "export">("details");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [currentDraft, setCurrentDraft] = useState<BalanceSheetDraft | null>(null);
+  const [, setCurrentDraft] = useState<BalanceSheetDraft | null>(null);
 
   const draft = drafts?.find((d) => d.id === draftId);
 
@@ -248,7 +244,7 @@ export default function BilanDetailPage() {
           </div>
         }>
         <p className="text-gray-600">
-          Cette action est irréversible. Le bilan "{draft.name}" sera supprimé définitivement.
+          Cette action est irréversible. Le bilan &quot;{draft.name}&quot; sera supprimé définitivement.
         </p>
       </Dialog>
 
@@ -350,7 +346,7 @@ export default function BilanDetailPage() {
             {showResults && calculation && (
               <Card className="mt-6">
                 <CardHeader>
-                  <CardTitle>Vue d'ensemble du bilan</CardTitle>
+                  <CardTitle>Vue d&apos;ensemble du bilan</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <BilanCalculatedView
@@ -434,8 +430,8 @@ export default function BilanDetailPage() {
                 </div>
                 <div className="mt-6 rounded-lg bg-gray-50 p-4 border border-gray-200">
                   <p className="text-sm text-gray-600">
-                    L'export PDF inclut la vue d'ensemble complète du bilan avec les totaux par catégorie,
-                    le résultat net et l'indicateur d'équilibre.
+                    L&apos;export PDF inclut la vue d&apos;ensemble complète du bilan avec les totaux par catégorie,
+                    le résultat net et l&apos;indicateur d&apos;équilibre.
                   </p>
                 </div>
               </CardContent>

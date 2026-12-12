@@ -5,8 +5,7 @@ import { CheckCircle, XCircle, Copy, RotateCcw, AlertCircle } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { BilanStatusBadge, type BilanStatus } from "./bilan-status-badge";
-import { useBalanceSheetDrafts, useUpdateDraft, useCreateQuickBilan } from "@/hooks/use-balance-sheet";
-import { useQueryClient } from "@tanstack/react-query";
+import { useUpdateDraft, useCreateQuickBilan } from "@/hooks/use-balance-sheet";
 import { useToastContext } from "@/components/ui/toast-provider";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +55,6 @@ export function BilanStatusActions({
   disabled,
 }: BilanStatusActionsProps) {
   const { addToast } = useToastContext();
-  const queryClient = useQueryClient();
   const updateDraft = useUpdateDraft(draftId);
   const createQuickBilan = useCreateQuickBilan();
 
@@ -68,10 +66,10 @@ export function BilanStatusActions({
   const handleConfirm = async (newStatus: BilanStatus) => {
     if (newStatus === "calculated") {
       try {
-        const result = await createQuickBilan.mutateAsync({});
+        await createQuickBilan.mutateAsync({});
         addToast("success", "Bilan calculé", `Le bilan "${draftName || draftId}" a été calculé avec succès.`);
         onStatusChange?.("calculated");
-      } catch (error) {
+      } catch {
         addToast("error", "Erreur", "Impossible de calculer le bilan.");
       }
     } else if (newStatus === "finalized") {
@@ -79,7 +77,7 @@ export function BilanStatusActions({
         await updateDraft.mutateAsync({ status: "finalized" });
         addToast("success", "Bilan finalisé", `Le bilan "${draftName || draftId}" a été finalisé.`);
         onStatusChange?.("finalized");
-      } catch (error) {
+      } catch {
         addToast("error", "Erreur", "Impossible de finaliser le bilan.");
       }
     } else if (newStatus === "cancelled") {
@@ -87,7 +85,7 @@ export function BilanStatusActions({
         await updateDraft.mutateAsync({ status: "cancelled" });
         addToast("success", "Bilan annulé", `Le bilan "${draftName || draftId}" a été annulé.`);
         onStatusChange?.("cancelled");
-      } catch (error) {
+      } catch {
         addToast("error", "Erreur", "Impossible d'annuler le bilan.");
       }
     } else if (newStatus === "draft") {
@@ -95,7 +93,7 @@ export function BilanStatusActions({
         await updateDraft.mutateAsync({ status: "draft" });
         addToast("success", "Remis en brouillon", `Le bilan "${draftName || draftId}" est de nouveau un brouillon.`);
         onStatusChange?.("draft");
-      } catch (error) {
+      } catch {
         addToast("error", "Erreur", "Impossible de remettre en brouillon.");
       }
     }
@@ -109,7 +107,7 @@ export function BilanStatusActions({
         name: `${draftName || "Bilan"} (copie)`,
       });
       addToast("success", "Bilan dupliqué", `Une copie du bilan "${draftName || draftId}" a été créée.`);
-    } catch (error) {
+    } catch {
       addToast("error", "Erreur", "Impossible de dupliquer le bilan.");
     } finally {
       setIsDuplicating(false);

@@ -7,8 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
-import { registerSchema, type RegisterInput } from '@/lib/validators';
-import { cn } from '@/lib/utils';
+import { registerSchema } from '@/lib/validators';
 import Link from 'next/link';
 
 export default function RegisterPage() {
@@ -53,7 +52,7 @@ export default function RegisterPage() {
           router.refresh();
         },
       });
-    } catch (err) {
+    } catch {
       setServerError('Erreur lors de l\'inscription.');
     }
   };
@@ -66,7 +65,7 @@ export default function RegisterPage() {
     <Card>
       <CardHeader className="text-center">
         <CardTitle className="text-2xl">Créer un compte</CardTitle>
-        <p className="text-sm text-muted-foreground">Rejoignez l'application comptable</p>
+        <p className="text-sm text-muted-foreground">Rejoignez l&apos;application comptable</p>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>

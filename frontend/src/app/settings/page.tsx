@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const SETTINGS_ITEMS = [

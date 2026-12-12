@@ -37,7 +37,7 @@ export function Dashboard360() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Tableau de bord</h2>
-          <p className="text-muted-foreground">Vue d'ensemble de votre activité comptable</p>
+          <p className="text-muted-foreground">Vue d&apos;ensemble de votre activité comptable</p>
         </div>
         <div className="flex items-center gap-2">
           <Select

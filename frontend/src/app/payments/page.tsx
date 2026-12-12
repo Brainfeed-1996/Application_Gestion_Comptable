@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle, ModalClose } from '@/components/ui/modal';
+import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from '@/components/ui/modal';
 import { PaymentForm } from '@/components/payments/payment-form';
 import { usePayments } from '@/hooks/use-payments';
 import { useInvoices } from '@/hooks/use-invoices';

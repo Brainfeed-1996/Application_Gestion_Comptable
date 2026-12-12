@@ -20,7 +20,7 @@ const statusLabels: Record<TransactionStatus, { label: string; variant: "default
 export default function TransactionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data: transaction, isLoading, error, refetch } = useTransaction(id);
+  const { data: transaction, isLoading, error } = useTransaction(id);
   const { remove, isLoading: isDeleting, error: deleteError } = useDeleteTransaction(id);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 

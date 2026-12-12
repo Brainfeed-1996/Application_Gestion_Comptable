@@ -27,7 +27,7 @@ export function DetailsStep({ data, onChange, onBack, onNext }: DetailsStepProps
         Détails du bilan
       </h2>
       <p className="text-sm text-gray-500 mb-6">
-        Donnez un nom à votre bilan et précisez l'exercice concerné.
+        Donnez un nom à votre bilan et précisez l&apos;exercice concerné.
       </p>
 
       <div className="space-y-5">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useNotifications } from "@/hooks/use-notifications";
 import type { Notification, NotificationType } from "@/types/notification";
 

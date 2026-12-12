@@ -50,7 +50,7 @@ export default function LoginPage() {
           router.refresh();
         },
       });
-    } catch (err) {
+    } catch {
       setServerError("Erreur de connexion. Vérifiez vos identifiants.");
     }
   };
@@ -109,7 +109,7 @@ export default function LoginPage() {
             <p className="text-center text-sm text-muted-foreground">
               Pas de compte ?{" "}
               <Link href="/register" className="underline underline-offset-2 hover:text-primary">
-                S'inscrire
+                S&apos;inscrire
               </Link>
             </p>
           </form>

@@ -19,19 +19,6 @@ interface FormErrors {
   currency?: string;
 }
 
-const initialFormData: TransactionCreate = {
-  accountId: "",
-  label: "",
-  amount: 0,
-  direction: "debit",
-  transactionDate: "",
-  categoryId: "",
-  counterparty: "",
-  reference: "",
-  description: "",
-  currency: "EUR",
-};
-
 export default function EditTransactionPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
