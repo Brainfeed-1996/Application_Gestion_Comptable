@@ -2035,3 +2035,47 @@ Note : ce document est un document vivant.
   réelle, solde de compte atomique, templates bilan par défaut uniques.
 - Arbitrage `@radix-ui/react-label` (React 19) vs projet React 18 :
   remplacer le paquet ou monter React 19 proprement.
+
+## Tranche 5 — 2026-12-12, session GitHub + exe + lancement (root + agents)
+
+### Poussé sur GitHub (Brainfeed-1996/Application_Gestion_Comptable, main)
+
+- 19 commits initiaux (163 fichiers): backend modèles/services/endpoints,
+  frontend auth dé-mockée/rapports/routes dédupliquées, CI/infra, docs, desktop.
+- `PUT /payments/{id}/status` : complétion des paiements pending/processing
+  appliquée aux factures (machine à états, audit payment.complete), 250 tests.
+- Ruff backend au vert complet (F821 modèles via TYPE_CHECKING, 518 fix auto,
+  StrEnum, B904, ClassVar) ; mypy en étape CI non bloquante (795 erreurs
+  préexistantes, resserrement progressif).
+- **Bug corrigé**: blacklist JWT fail-open sans Redis (+fallback mémoire
+  processus, timeouts 2s) — les endpoints authentifiés passaient en 500 en
+  dev local et dans l'exe desktop.
+- CI: cache setup-node corrigé, secrets CD sortis de la matrix (CD invalide),
+  25 fichiers distants-only supprimés (routes (auth)/(clients)/(invoices)
+  dupliquées, postcss.config.js/tailwind.config.js obsolètes) — le build
+  frontend CI casseait sur pages parallèles. ESLint installé, étape lint CI
+  non bloquante (181 erreurs préexistantes).
+- Backend CI vert vérifié (ruff+pytest). Frontend: build vert, reste le
+  typecheck (312 erreurs initiales, agent dédié en cours).
+
+### Exe desktop
+
+- `Application_Comptable.exe` rebuildé par agent (80,25 Mo, backend+frontend
+  standalone+node embarqués, SQLite %APPDATA%) ; smoke test root réel sur
+  port explicite 18099: /health 200 (v1.0.0), / et /login HTML Next 200,
+  /api/v1/accounts/ 200 seedé, /docs 200. (Le port 8000 du poste est occupé
+  par BouclierReseau.exe, processus étranger.)
+- Publication prévue en GitHub Release asset (80 Mo > seuil commit 50 Mo),
+  rebuild final après les fix backend ci-dessus.
+
+### Lancement local
+
+- Scripts `scripts/lancer-local.ps1` / `arreter-local.ps1` créés et testés
+  bout-en-bout par un agent: backend 8001+frontend 3000, login JWT réel,
+  register via proxy, build frontend 98s (35 routes).
+
+### Restant
+
+- tsc frontend -> 0 puis retirer `ignoreBuildErrors` ; lint frontend -> 0
+  puis réactiver le gate CI ; mypy progressif ; rebuild exe final + Release ;
+  pages backend 2FA/OAuth toujours absentes.
