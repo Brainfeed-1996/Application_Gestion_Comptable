@@ -19,7 +19,6 @@ import {
   calculatePercentage,
   formatCurrency,
   formatPercentage,
-  getChartColors,
 } from "@/lib/utils/charts";
 
 const BALANCE_TOLERANCE = 0.01;
@@ -49,7 +48,7 @@ function MiniSkeleton() {
   return (
     <div className="space-y-3" aria-label="Chargement du bilan">
       {[0, 1, 2, 3].map((item) => (
-        <div key={item} className="h-9 animate-pulse rounded-md bg-gray-100" />
+        <div key={item} className="h-9 animate-pulse rounded-xl bg-slate-100" />
       ))}
     </div>
   );
@@ -62,7 +61,6 @@ export function BalanceSheetMini({
 }: BalanceSheetMiniProps) {
   const { data, isLoading, isFetching, error } =
     useBalanceSheetCalculation(draftId);
-  const colors = useMemo(() => getChartColors(3), []);
 
   const sheet = useMemo(() => {
     const assets = data?.assets ?? 0;
@@ -103,8 +101,8 @@ export function BalanceSheetMini({
   const statusContent = {
     pending: {
       label: "En attente",
-      classes: "bg-gray-100 text-gray-700",
-      dotClasses: "bg-gray-500",
+      classes: "bg-slate-100 text-slate-700",
+      dotClasses: "bg-slate-500",
       icon: <Clock3 className="h-4 w-4" aria-hidden="true" />,
     },
     balanced: {
@@ -121,8 +119,8 @@ export function BalanceSheetMini({
     },
     low: {
       label: "Passif supérieur",
-      classes: "bg-red-50 text-red-700",
-      dotClasses: "bg-red-500",
+      classes: "bg-rose-50 text-rose-700",
+      dotClasses: "bg-rose-500",
       icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
     },
   }[status];
@@ -131,13 +129,13 @@ export function BalanceSheetMini({
     {
       label: "Actif total",
       value: sheet.assets,
-      color: colors[0],
+      color: "bg-indigo-500",
       share: 100,
     },
     {
       label: "Passif total",
       value: sheet.liabilities,
-      color: colors[1],
+      color: "bg-violet-500",
       share:
         sheet.totalPassif > 0
           ? calculatePercentage(sheet.liabilities, sheet.totalPassif)
@@ -146,7 +144,7 @@ export function BalanceSheetMini({
     {
       label: "Capitaux propres",
       value: sheet.equity,
-      color: colors[2],
+      color: "bg-emerald-500",
       share:
         sheet.totalPassif > 0
           ? calculatePercentage(sheet.equity, sheet.totalPassif)
@@ -156,19 +154,17 @@ export function BalanceSheetMini({
 
   return (
     <Card
-      className={cn("relative overflow-hidden", className)}
+      className={cn("relative overflow-hidden rounded-2xl border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md", className)}
       aria-busy={isLoading || isFetching || undefined}
     >
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
-
       <CardHeader className="space-y-3 pb-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
               <Scale className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Balance sheet
               </p>
               <h3 className="text-base font-semibold tracking-tight">
@@ -179,7 +175,7 @@ export function BalanceSheetMini({
 
           {isFetching && (
             <RefreshCw
-              className="h-4 w-4 animate-spin text-blue-600"
+              className="h-4 w-4 animate-spin text-indigo-600"
               aria-label="Actualisation en cours"
             />
           )}
@@ -206,64 +202,74 @@ export function BalanceSheetMini({
         ) : error || !data ? (
           <div
             role="alert"
-            className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-5 text-center"
+            className={cn(
+              "rounded-xl border border-dashed p-5 text-center",
+              error
+                ? "border-rose-200 bg-rose-50"
+                : "border-slate-200 bg-slate-50",
+            )}
           >
-            <Scale className="mx-auto h-6 w-6 text-gray-400" aria-hidden="true" />
-            <p className="mt-2 text-sm font-medium text-gray-700">
+            <Scale
+              className={cn(
+                "mx-auto h-6 w-6",
+                error ? "text-rose-500" : "text-slate-400",
+              )}
+              aria-hidden="true"
+            />
+            <p className="mt-2 text-sm font-medium text-slate-700">
               {error
                 ? "Impossible de charger le bilan."
                 : "Aucun total disponible."}
             </p>
             {error && (
-              <p className="mt-1 text-xs text-gray-500">{error.message}</p>
+              <p className="mt-1 text-xs text-slate-500">{error.message}</p>
             )}
           </div>
         ) : (
           <>
             <table className="w-full table-auto text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium text-muted-foreground">
+                <tr className="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
                   <th className="pb-2 font-medium">Poste</th>
                   <th className="pb-2 text-right font-medium">Montant</th>
                   <th className="pb-2 text-right font-medium">Répartition</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100">
                 {rows.map((row) => (
                   <tr key={row.label} className="align-middle">
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-2">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: row.color }}
+                          className={cn("h-2.5 w-2.5 rounded-full shrink-0", row.color)}
                           aria-hidden="true"
                         />
-                        <span className="font-medium text-gray-800">
+                        <span className="font-medium text-slate-800">
                           {row.label}
                         </span>
                       </div>
                     </td>
-                    <td className="py-2.5 text-right font-semibold tabular-nums text-gray-950">
+                    <td className="py-2.5 text-right font-semibold tabular-nums text-slate-950">
                       {formatCurrency(row.value, currency)}
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-muted-foreground">
+                    <td className="py-2.5 text-right tabular-nums text-slate-500">
                       {formatPercentage(row.share)}
                     </td>
                   </tr>
                 ))}
                 <tr className="align-middle">
-                  <td className="py-2.5 pr-3 font-medium text-gray-800">
+                  <td className="py-2.5 pr-3 font-medium text-slate-800">
                     Résultat
                   </td>
                   <td
                     className={cn(
                       "py-2.5 text-right font-bold tabular-nums",
-                      sheet.result < 0 ? "text-red-700" : "text-emerald-700",
+                      sheet.result < 0 ? "text-rose-700" : "text-emerald-700",
                     )}
                   >
                     {formatCurrency(sheet.result, currency)}
                   </td>
-                  <td className="py-2.5 text-right text-xs text-muted-foreground">
+                  <td className="py-2.5 text-right text-xs text-slate-500">
                     actif − passif
                   </td>
                 </tr>
@@ -272,12 +278,12 @@ export function BalanceSheetMini({
 
             <div>
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="font-medium text-gray-700">Couverture du passif</span>
-                <span className="font-semibold tabular-nums text-gray-900">
+                <span className="font-medium text-slate-700">Couverture du passif</span>
+                <span className="font-semibold tabular-nums text-slate-900">
                   {formatPercentage(sheet.progress)}
                 </span>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
                   className={cn(
                     "h-full rounded-full transition-all duration-500",
@@ -285,21 +291,21 @@ export function BalanceSheetMini({
                       ? "bg-emerald-500"
                       : status === "high"
                         ? "bg-amber-500"
-                        : "bg-red-500",
+                        : "bg-rose-500",
                   )}
                   style={{ width: `${sheet.progress}%` }}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3 text-xs text-muted-foreground">
+            <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
               <span>Écart de situation</span>
-              <span className="font-semibold tabular-nums text-gray-800">
+              <span className="font-semibold tabular-nums text-slate-800">
                 {formatCurrency(Math.abs(sheet.difference), currency)}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 Calculé le{" "}

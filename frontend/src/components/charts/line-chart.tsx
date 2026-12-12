@@ -14,13 +14,13 @@ export default function LineChart({
   height = 320,
   showPoints = true,
   showArea = true,
-  color = "#3b82f6",
+  color = "#6366f1",
   strokeDash = false,
 }: LineChartProps) {
   if (!data || data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-sm text-gray-500"
+        className="flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
         style={{ height }}
       >
         Aucune donnée
@@ -67,7 +67,7 @@ export default function LineChart({
       >
         <defs>
           <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity={0.25} />
+            <stop offset="0%" stopColor={color} stopOpacity={0.18} />
             <stop offset="100%" stopColor={color} stopOpacity={0.02} />
           </linearGradient>
         </defs>
@@ -80,14 +80,14 @@ export default function LineChart({
               y1={t.y}
               x2={chartW - padding.right}
               y2={t.y}
-              stroke="#e5e7eb"
+              stroke="#e2e8f0"
               strokeWidth={1}
             />
             <text
               x={padding.left - 6}
               y={t.y + 4}
               textAnchor="end"
-              className="fill-gray-500"
+              className="fill-slate-500"
               style={{ fontSize: 11 }}
             >
               {t.value.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}
@@ -132,7 +132,7 @@ export default function LineChart({
               x={p.x}
               y={chartH - padding.bottom + 20}
               textAnchor="middle"
-              className="fill-gray-600"
+              className="fill-slate-600"
               style={{ fontSize: 11 }}
             >
               {d.label}

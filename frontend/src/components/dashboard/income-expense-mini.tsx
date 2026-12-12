@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { formatFrenchCurrency } from '@/lib/formatters';
@@ -44,30 +45,39 @@ export function IncomeExpenseMini({
   const net = totalIncome - totalExpense;
 
   return (
-    <Card>
+    <Card className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="text-slate-900">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 gap-4 mb-4">
-          <div>
-            <p className="text-xs text-muted-foreground">Revenus</p>
-            <p className="text-sm font-bold text-green-600">
+        <div className="mb-4 grid grid-cols-3 gap-4">
+          <div className="rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-1.5">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              <p className="text-xs text-slate-500">Revenus</p>
+            </div>
+            <p className="mt-1 text-sm font-bold tabular-nums text-emerald-600">
               {formatFrenchCurrency(totalIncome)}
             </p>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Dépenses</p>
-            <p className="text-sm font-bold text-red-600">
+          <div className="rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-1.5">
+              <TrendingDown className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+              <p className="text-xs text-slate-500">Dépenses</p>
+            </div>
+            <p className="mt-1 text-sm font-bold tabular-nums text-rose-600">
               {formatFrenchCurrency(totalExpense)}
             </p>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Net</p>
+          <div className="rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-1.5">
+              <Wallet className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+              <p className="text-xs text-slate-500">Net</p>
+            </div>
             <p
               className={cn(
-                'text-sm font-bold',
-                net >= 0 ? 'text-green-600' : 'text-red-600'
+                'mt-1 text-sm font-bold tabular-nums',
+                net >= 0 ? 'text-emerald-600' : 'text-rose-600'
               )}
             >
               {formatFrenchCurrency(net)}
@@ -82,13 +92,13 @@ export function IncomeExpenseMini({
           orientation="horizontal"
         />
 
-        <div className="flex items-center justify-center gap-6 mt-4 text-xs">
+        <div className="mt-4 flex items-center justify-center gap-6 text-xs text-slate-600">
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-green-500" aria-hidden="true" />
+            <span className="h-3 w-3 rounded bg-indigo-500" aria-hidden="true" />
             Revenus
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-red-500" aria-hidden="true" />
+            <span className="h-3 w-3 rounded bg-rose-500" aria-hidden="true" />
             Dépenses
           </div>
         </div>

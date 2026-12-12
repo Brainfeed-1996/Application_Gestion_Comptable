@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { AlertTriangle, BellRing, Info, ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -61,6 +62,39 @@ const MOCK_ALERTS: Alert[] = [
   },
 ];
 
+const TYPE_LABELS: Record<AlertType, string> = {
+  critical: 'Critique',
+  warning: 'Avertissement',
+  info: 'Information',
+};
+
+const STATUS_LABELS: Record<AlertStatus, string> = {
+  open: 'Ouvert',
+  acknowledged: 'Reconnu',
+  resolved: 'Résolu',
+};
+
+const SEVERITY_STYLES: Record<
+  AlertType,
+  { pastille: string; dot: string; icon: typeof ShieldAlert }
+> = {
+  critical: {
+    pastille: 'bg-rose-50 text-rose-600',
+    dot: 'bg-rose-500',
+    icon: ShieldAlert,
+  },
+  warning: {
+    pastille: 'bg-amber-50 text-amber-600',
+    dot: 'bg-amber-500',
+    icon: AlertTriangle,
+  },
+  info: {
+    pastille: 'bg-indigo-50 text-indigo-600',
+    dot: 'bg-indigo-500',
+    icon: Info,
+  },
+};
+
 interface AlertsListProps {
   limit?: number;
   filterType?: AlertType | 'all';
@@ -77,68 +111,100 @@ export function AlertsList({ limit, filterType = 'all', filterStatus = 'all' }: 
     return true;
   }).slice(0, limit);
 
-  const badgeVariant: Record<AlertType, 'destructive' | 'warning' | 'info' | 'default'> = {
-    critical: 'destructive',
-    warning: 'warning',
-    info: 'info',
-  };
-
   return (
     <div className="space-y-3">
-      <div className="flex gap-2">
-        <Select
-          value={typeFilter}
-          onValueChange={(v) => setTypeFilter(v as AlertType | 'all')}
-          aria-label="Filtrer par type"
-        >
-          <option value="all">Tous types</option>
-          <option value="critical">Critique</option>
-          <option value="warning">Avertissement</option>
-          <option value="info">Information</option>
-        </Select>
-        <Select
-          value={statusFilter}
-          onValueChange={(v) => setStatusFilter(v as AlertStatus | 'all')}
-          aria-label="Filtrer par statut"
-        >
-          <option value="all">Tous statuts</option>
-          <option value="open">Ouvert</option>
-          <option value="acknowledged">Reconnu</option>
-          <option value="resolved">Résolu</option>
-        </Select>
+      <div className="flex flex-wrap gap-2">
+        <div className="min-w-40 flex-1 sm:max-w-52">
+          <Select
+            value={typeFilter}
+            onValueChange={(v) => setTypeFilter(v as AlertType | 'all')}
+            aria-label="Filtrer par type"
+            className="border-slate-200 bg-white focus-visible:ring-indigo-600"
+          >
+            <option value="all">Tous types</option>
+            <option value="critical">Critique</option>
+            <option value="warning">Avertissement</option>
+            <option value="info">Information</option>
+          </Select>
+        </div>
+        <div className="min-w-40 flex-1 sm:max-w-52">
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => setStatusFilter(v as AlertStatus | 'all')}
+            aria-label="Filtrer par statut"
+            className="border-slate-200 bg-white focus-visible:ring-indigo-600"
+          >
+            <option value="all">Tous statuts</option>
+            <option value="open">Ouvert</option>
+            <option value="acknowledged">Reconnu</option>
+            <option value="resolved">Résolu</option>
+          </Select>
+        </div>
       </div>
 
       <ul className="space-y-2" aria-label="Liste des alertes">
-        {filtered.map((alert) => (
-          <li key={alert.id}>
-            <div
-              className={cn(
-                'rounded-lg border p-3 transition-colors hover:bg-accent',
-                alert.status === 'resolved' && 'opacity-50'
-              )}
-              role="alert"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={badgeVariant[alert.type]}>{alert.type}</Badge>
-                    <Badge variant="secondary">{alert.status}</Badge>
+        {filtered.map((alert) => {
+          const severity = SEVERITY_STYLES[alert.type];
+          const SeverityIcon = severity.icon;
+          return (
+            <li key={alert.id}>
+              <div
+                className={cn(
+                  'flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 transition hover:bg-slate-50 hover:shadow-sm',
+                  alert.status === 'resolved' && 'opacity-50'
+                )}
+                role="alert"
+              >
+                <span
+                  className={cn(
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                    severity.pastille,
+                  )}
+                >
+                  <SeverityIcon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant="secondary"
+                      className={cn('gap-1.5', severity.pastille)}
+                    >
+                      <span
+                        className={cn('h-1.5 w-1.5 rounded-full', severity.dot)}
+                        aria-hidden="true"
+                      />
+                      {TYPE_LABELS[alert.type]}
+                    </Badge>
+                    <Badge variant="secondary" className="bg-slate-100 text-slate-600">
+                      {STATUS_LABELS[alert.status]}
+                    </Badge>
                   </div>
-                  <h4 className="mt-1 text-sm font-medium">{alert.title}</h4>
-                  <p className="text-xs text-muted-foreground">{alert.description}</p>
+                  <h4 className="mt-1 text-sm font-medium text-slate-900">{alert.title}</h4>
+                  <p className="text-xs text-slate-500">{alert.description}</p>
+                  <time className="mt-2 block text-xs tabular-nums text-slate-500">
+                    {alert.date}
+                  </time>
                 </div>
               </div>
-              <time className="mt-2 text-xs text-muted-foreground">{alert.date}</time>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
 
       {filtered.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground py-4">Aucune alerte</p>
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <BellRing className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <p className="text-sm text-slate-500">Aucune alerte</p>
+        </div>
       )}
 
-      <Button variant="outline" className="w-full" aria-label="Voir toutes les alertes">
+      <Button
+        variant="outline"
+        className="w-full border-slate-200 bg-white focus-visible:ring-indigo-600"
+        aria-label="Voir toutes les alertes"
+      >
         Voir toutes les alertes
       </Button>
     </div>
