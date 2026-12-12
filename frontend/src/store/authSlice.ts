@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import type { User } from '@/types/user';
 
-interface AuthState {
+export interface AuthState {
   user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
@@ -10,7 +10,7 @@ interface AuthState {
   isAuthenticated: boolean;
 }
 
-interface AuthActions {
+export interface AuthActions {
   setUser: (user: User | null) => void;
   setTokens: (access: string, refresh: string) => void;
   clearAuth: () => void;
@@ -62,6 +62,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           accessToken: state.accessToken,
           refreshToken: state.refreshToken,
           permissions: state.permissions,
+          isAuthenticated: state.isAuthenticated,
         }),
       },
     ),

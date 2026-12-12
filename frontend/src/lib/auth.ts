@@ -2,8 +2,8 @@ import { API_BASE_URL } from './constants';
 
 export function setTokens(access: string, refresh: string): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem('accessToken', access);
-    localStorage.setItem('refreshToken', refresh);
+    if (access) localStorage.setItem('accessToken', access);
+    if (refresh) localStorage.setItem('refreshToken', refresh);
   }
 }
 

@@ -1,24 +1,33 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { apiClient } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { useApiMutation } from "@/hooks/use-api";
-import { authLogin, authRegister } from "@/services/auth.service";
-
-interface User {
-  id: string;
-  email: string;
-  name?: string;
-  firstName?: string;
-  lastName?: string;
-}
+import {
+  authLogin,
+  authRegister,
+  authLogout,
+  authRefresh,
+  authVerifyTwoFactor,
+  authOAuth,
+  getAccessToken,
+  getCurrentUser,
+} from "@/services/auth.service";
+import { clearTokens, getUser } from "@/lib/auth";
+import { useAuthStore } from "@/store/authSlice";
+import type { User } from "@/types/user";
 
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
 }
+
+const ANONYMOUS: AuthState = {
+  user: null,
+  isAuthenticated: false,
+  isLoading: false,
+};
 
 export function useAuth() {
   const [state, setState] = useState<AuthState>({
@@ -28,57 +37,89 @@ export function useAuth() {
   });
   const router = useRouter();
 
-  const checkAuth = useCallback(async () => {
-    try {
-      const response = await apiClient.get<{ user: User }>("/auth/me");
-      if (response.data?.user) {
-        setState({
-          user: response.data.user,
-          isAuthenticated: true,
-          isLoading: false,
-        });
-      } else {
-        setState({ user: null, isAuthenticated: false, isLoading: false });
+  useEffect(() => {
+    let cancelled = false;
+
+    async function bootstrap() {
+      if (!getAccessToken()) {
+        if (!cancelled) setState(ANONYMOUS);
+        return;
       }
-    } catch {
-      setState({ user: null, isAuthenticated: false, isLoading: false });
+      try {
+        const user = await getCurrentUser();
+        if (!cancelled) {
+          setState({ user, isAuthenticated: true, isLoading: false });
+          useAuthStore.getState().setUser(user);
+        }
+      } catch {
+        try {
+          const session = await authRefresh();
+          if (!cancelled) {
+            setState({
+              user: session.user,
+              isAuthenticated: true,
+              isLoading: false,
+            });
+            useAuthStore.getState().setUser(session.user);
+            useAuthStore
+              .getState()
+              .setTokens(session.accessToken, session.refreshToken);
+          }
+        } catch {
+          clearTokens();
+          useAuthStore.getState().clearAuth();
+          if (!cancelled) setState(ANONYMOUS);
+        }
+      }
     }
+
+    bootstrap();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
-
-  const logout = useCallback(async () => {
-    try {
-      await apiClient.post("/auth/logout", {});
-    } catch {
-      // Ignore logout errors, still clear state
-    } finally {
-      setState({ user: null, isAuthenticated: false, isLoading: false });
-      router.push("/login");
-    }
-  }, [router]);
+  const onSession = useCallback((data: { user: User; accessToken: string; refreshToken: string }) => {
+    setState({ user: data.user, isAuthenticated: true, isLoading: false });
+    useAuthStore.getState().setUser(data.user);
+    useAuthStore.getState().setTokens(data.accessToken, data.refreshToken);
+  }, []);
 
   const login = useApiMutation(authLogin, {
-    onSuccess: (data) => {
-      setState({
-        user: data.user,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-    },
+    onSuccess: onSession,
   });
 
   const register = useApiMutation(authRegister, {
-    onSuccess: (data) => {
-      setState({
-        user: data.user,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-    },
+    onSuccess: onSession,
   });
+
+  const verifyTwoFactor = useApiMutation(
+    async (code: string) => {
+      const stored = getUser() as User | null;
+      const email = stored?.email;
+      if (!email) {
+        throw new Error("Email requis pour la vérification en deux étapes");
+      }
+      return authVerifyTwoFactor(email, code);
+    },
+    {
+      onSuccess: onSession,
+    }
+  );
+
+  const oauthCallback = useApiMutation(
+    async (token: string) => authOAuth("oauth", token),
+    {
+      onSuccess: onSession,
+    }
+  );
+
+  const logout = useCallback(async () => {
+    await authLogout();
+    useAuthStore.getState().clearAuth();
+    setState(ANONYMOUS);
+    router.push("/login");
+  }, [router]);
 
   return {
     user: state.user,
@@ -87,5 +128,7 @@ export function useAuth() {
     isLoading: state.isLoading,
     login,
     register,
+    verifyTwoFactor,
+    oauthCallback,
   };
 }

@@ -41,5 +41,5 @@ export const useStore = create<RootState>()(
     setMobileMenu: (open: boolean) => {
       useUIStore.getState().setMobileMenu(open);
     },
-  }), false, 'root-store');
+  }), { name: 'root-store' }),
 );
