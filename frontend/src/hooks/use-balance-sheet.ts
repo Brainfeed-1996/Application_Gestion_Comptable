@@ -58,8 +58,12 @@ export function useBalanceSheetDrafts() {
     queryKey: ["balance-sheet-drafts"],
     queryFn: () =>
       apiClient
-        .get<BalanceSheetDraft[]>("/balance-sheet/drafts")
-        .then((r) => r.data),
+        .get<{ data: BalanceSheetDraft[] } | BalanceSheetDraft[]>(
+          "/balance-sheet/drafts"
+        )
+        .then((r) =>
+          Array.isArray(r.data) ? r.data : (r.data.data ?? [])
+        ),
   });
 }
 
