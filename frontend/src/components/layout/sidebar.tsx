@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
-import { Calculator, LogOut } from "lucide-react";
+import { Calculator, BookOpen } from "lucide-react";
 
 const NAV_SECTIONS: {
   label: string;
-  links: { href: string; label: string }[];
+  links: { href: string; label: string; icon?: React.ComponentType<{ className?: string }> }[];
 }[] = [
   {
     label: "Principal",
@@ -19,13 +18,16 @@ const NAV_SECTIONS: {
     links: [
       { href: "/bilan", label: "Bilan" },
       { href: "/transactions", label: "Transactions" },
-      { href: "/invoices", label: "Invoices" },
+      { href: "/invoices", label: "Factures" },
       { href: "/notifications", label: "Notifications" },
     ],
   },
   {
     label: "Paramètres",
-    links: [{ href: "/settings", label: "Settings" }],
+    links: [
+      { href: "/settings", label: "Settings" },
+      { href: "/aide", label: "Guide d'utilisation", icon: BookOpen },
+    ],
   },
 ];
 
@@ -36,7 +38,7 @@ function getInitials(name?: string | null, email?: string | null): string {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase())
     .slice(0, 2)
-    .join("") || "U";
+    .join("") || "UL";
 }
 
 export interface SidebarProps {
@@ -46,27 +48,25 @@ export interface SidebarProps {
 export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
   const hookPathname = usePathname();
   const pathname = pathnameProp ?? hookPathname;
-  const { isLoading, user, logout } = useAuth();
+  const { user } = {
+    user: {
+      id: "local",
+      email: "utilisateur@local",
+      name: "Utilisateur local",
+      firstName: "Utilisateur",
+      lastName: "Local",
+      role: "admin",
+      isActive: true,
+      avatar: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  };
   const [collapsed, setCollapsed] = useState(false);
-
-  if (isLoading) {
-    return (
-      <aside className="hidden w-64 shrink-0 border-r border-slate-800/70 bg-slate-950 lg:block">
-        <div className="flex h-16 items-center px-6">
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-800" />
-        </div>
-        <div className="space-y-3 px-4">
-          <div className="h-8 animate-pulse rounded bg-slate-800" />
-          <div className="h-8 animate-pulse rounded bg-slate-800" />
-          <div className="h-8 animate-pulse rounded bg-slate-800" />
-        </div>
-      </aside>
-    );
-  }
 
   return (
     <aside
-      className={`hidden shrink-0 border-r border-slate-800/70 bg-gradient-to-b from-slate-950 to-slate-900 lg:block transition-all duration-300 ${
+      className={`hidden shrink-0 border-r border-[#0B4A38] bg-gradient-to-b from-[#052E24] to-[#0B4A38] lg:block transition-all duration-300 ${
         collapsed ? "w-16" : "w-64"
       }`}
     >
@@ -77,10 +77,10 @@ export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
       >
         {!collapsed && (
           <Link href="/dashboard" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C9973F] text-white shadow-md">
               <Calculator className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-lg font-bold tracking-tight text-slate-900">
+            <span className="text-lg font-display font-bold tracking-tight text-[#D8E8E0]">
               Comptable
             </span>
           </Link>
@@ -88,7 +88,7 @@ export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}
-          className="rounded-md p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-200"
+          className="rounded-md p-2 text-[#D8E8E0]/70 transition-colors hover:bg-white/10 hover:text-[#D8E8E0]"
           aria-label={collapsed ? "Développer le menu" : "Replier le menu"}
         >
           <svg
@@ -120,15 +120,15 @@ export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
           {NAV_SECTIONS.map((section) => (
             <li key={section.label}>
               {!collapsed && (
-                <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-[#D8E8E0]/50">
                   {section.label}
                 </p>
               )}
               <ul className="space-y-1">
                 {section.links.map((link) => {
                   const isActive =
-                    pathname === link.href ||
-                    pathname?.startsWith(link.href + "/");
+                    pathname === link.href || pathname?.startsWith(link.href + "/");
+                  const Icon = link.icon;
                   return (
                     <li key={link.href}>
                       <Link
@@ -136,15 +136,19 @@ export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
                         title={collapsed ? link.label : undefined}
                         className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                           isActive
-                            ? "bg-indigo-600 text-white shadow-sm"
-                            : "text-slate-300 hover:bg-white/5 hover:text-white"
+                            ? "bg-[#C9973F]/20 text-[#D8E8E0] shadow-sm"
+                            : "text-[#D8E8E0]/70 hover:bg-white/5 hover:text-[#D8E8E0]"
                         }`}
                       >
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-                          {isActive ? (
-                            <span className="h-2 w-2 rounded-full bg-white" />
+                          {Icon ? (
+                            <Icon className="h-5 w-5" aria-hidden="true" />
                           ) : (
-                            <span className="h-2 w-2 rounded-full" />
+                            isActive ? (
+                              <span className="h-2 w-2 rounded-full bg-[#C9973F]" />
+                            ) : (
+                              <span className="h-2 w-2 rounded-full" />
+                            )
                           )}
                         </span>
                         <span className={collapsed ? "sr-only" : ""}>
@@ -159,27 +163,19 @@ export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
           ))}
         </ul>
       </nav>
-      <div className="mt-auto border-t border-slate-800/60 px-4 py-3">
+      <div className="mt-auto border-t border-[#0B4A38] px-4 py-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600/20 text-sm font-semibold text-indigo-300">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-sm font-semibold text-[#C9973F]">
             {getInitials(user?.name, user?.email)}
           </span>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-slate-200">
+              <p className="truncate text-sm font-medium text-[#D8E8E0]">
                 {user?.name || user?.email || "Utilisateur"}
               </p>
-              <p className="truncate text-xs text-slate-500">{user?.email}</p>
+              <p className="truncate text-xs text-[#D8E8E0]/50">Mode local</p>
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="rounded-md p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-200"
-            aria-label="Déconnexion"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-          </button>
         </div>
       </div>
     </aside>

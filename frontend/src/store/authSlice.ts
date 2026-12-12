@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import type { User } from '@/types/user';
+import { LOCAL_USER } from '@/lib/local-user';
 
 export interface AuthState {
   user: User | null;
@@ -18,15 +19,19 @@ export interface AuthActions {
   updateUser: (data: Partial<User>) => void;
 }
 
+const initialState: AuthState = {
+  user: LOCAL_USER,
+  accessToken: "local-token",
+  refreshToken: "local-refresh",
+  permissions: ["*"],
+  isAuthenticated: true,
+};
+
 export const useAuthStore = create<AuthState & AuthActions>()(
   devtools(
     persist(
       (set, get) => ({
-        user: null,
-        accessToken: null,
-        refreshToken: null,
-        permissions: [],
-        isAuthenticated: false,
+        ...initialState,
 
         setUser: (user) => set({ user, isAuthenticated: !!user }, false, 'auth/setUser'),
 
@@ -36,11 +41,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         clearAuth: () =>
           set(
             {
-              user: null,
-              accessToken: null,
-              refreshToken: null,
-              permissions: [],
-              isAuthenticated: false,
+              user: LOCAL_USER,
+              accessToken: "local-token",
+              refreshToken: "local-refresh",
+              permissions: ["*"],
+              isAuthenticated: true,
             },
             false,
             'auth/clearAuth',
