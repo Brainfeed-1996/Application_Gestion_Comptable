@@ -1,7 +1,7 @@
 """Endpoints organisations (mono-organisation en mode desktop, multi supportée)."""
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
@@ -145,7 +145,7 @@ async def update_organization(
         org.currency = str(payload["currency"]).upper()[:3]
     if payload.get("fiscal_year_start"):
         org.fiscal_year_start = int(payload["fiscal_year_start"])
-    org.updated_at = datetime.now(timezone.utc)
+    org.updated_at = datetime.now(UTC)
     await db.flush()
     return await org_dict(db, org)
 
@@ -162,7 +162,7 @@ async def delete_organization(
     org = result.scalar_one_or_none()
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
-    org.deleted_at = datetime.now(timezone.utc)
-    org.updated_at = datetime.now(timezone.utc)
+    org.deleted_at = datetime.now(UTC)
+    org.updated_at = datetime.now(UTC)
     await db.flush()
     return await org_dict(db, org)

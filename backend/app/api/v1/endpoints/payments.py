@@ -1,16 +1,15 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
 from app.core.security import get_current_user
+from app.database import get_session
 from app.models.user import User
 from app.repositories.payment import PaymentRepository
 from app.schemas.payment import (
-    PaymentResponse,
     PaymentCreate,
+    PaymentResponse,
     PaymentStatusUpdate,
 )
 from app.services.audit_service import write_audit_log
@@ -20,16 +19,16 @@ router = APIRouter(prefix="/payments", tags=["payments"])
 
 @router.get("/", response_model=list[PaymentResponse])
 async def list_payments(
-    invoice_id: Optional[UUID] = Query(None),
-    status: Optional[str] = Query(None),
-    payment_type: Optional[str] = Query(None),
+    invoice_id: UUID | None = Query(None),
+    status: str | None = Query(None),
+    payment_type: str | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
     repo = PaymentRepository(db)
-    payments, total = await repo.list(
+    payments, _total = await repo.list(
         organization_id=current_user.organization_id,
         invoice_id=invoice_id,
         status=status,
@@ -52,7 +51,7 @@ async def create_payment(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        )
+        ) from exc
     await write_audit_log(
         db,
         user=current_user,
@@ -88,7 +87,7 @@ async def update_payment_status(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        )
+        ) from exc
     await write_audit_log(
         db,
         user=current_user,

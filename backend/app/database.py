@@ -1,9 +1,7 @@
-import asyncio
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from .config import settings
 from .models import Base
-
 
 engine = create_async_engine(
     settings.database_url,
@@ -41,7 +39,8 @@ def _adapt_metadata_for_sqlite() -> None:
       Python `uuid4` des colonnes id prend le relais).
     N'affecte que le mode SQLite (desktop) ; PostgreSQL garde toutes les contraintes.
     """
-    from sqlalchemy import CheckConstraint, DefaultClause, text as sa_text
+    from sqlalchemy import CheckConstraint, DefaultClause
+    from sqlalchemy import text as sa_text
 
     for table in Base.metadata.tables.values():
         for constraint in list(table.constraints):

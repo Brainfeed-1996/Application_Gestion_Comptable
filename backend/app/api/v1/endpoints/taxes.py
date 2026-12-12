@@ -1,8 +1,7 @@
 """Endpoints taxes (taux TVA configurables + rapport de déclaration)."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -102,9 +101,9 @@ async def create_tax(
 
 @router.get("/report")
 async def vat_report(
-    period: Optional[str] = Query(None, description="AAAA-MM"),
-    date_from: Optional[date] = Query(None),
-    date_to: Optional[date] = Query(None),
+    period: str | None = Query(None, description="AAAA-MM"),
+    date_from: date | None = Query(None),
+    date_to: date | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -113,8 +112,8 @@ async def vat_report(
     if period:
         try:
             start = date.fromisoformat(f"{period}-01")
-        except ValueError:
-            raise HTTPException(status_code=422, detail="periode au format AAAA-MM requis")
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="periode au format AAAA-MM requis") from exc
         end = date(start.year + (start.month // 12), (start.month % 12) + 1, 1)
     else:
         start = date_from or date(today.year, today.month, 1)
@@ -210,7 +209,7 @@ async def update_tax(
     for key in ("is_default", "is_active"):
         if key in payload:
             setattr(tax, key, bool(payload[key]))
-    tax.updated_at = datetime.now(timezone.utc)
+    tax.updated_at = datetime.now(UTC)
     await db.flush()
     return tax_dict(tax)
 
@@ -227,6 +226,6 @@ async def delete_tax(
     if not tax:
         raise HTTPException(status_code=404, detail="Tax not found")
     tax.is_active = False
-    tax.updated_at = datetime.now(timezone.utc)
+    tax.updated_at = datetime.now(UTC)
     await db.flush()
     return tax_dict(tax)

@@ -1,5 +1,4 @@
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,8 +22,8 @@ class NotificationService:
         await self.db.flush()
         return notification
 
-    async def check_bill_due(self, user_id: UUID, bill_name: str, due_date: datetime) -> Optional[Notification]:
-        now = datetime.now(timezone.utc)
+    async def check_bill_due(self, user_id: UUID, bill_name: str, due_date: datetime) -> Notification | None:
+        now = datetime.now(UTC)
         if due_date <= now:
             notification = await self.send_notification(
                 user_id,
@@ -38,7 +37,7 @@ class NotificationService:
             return notification
         return None
 
-    async def check_low_balance(self, user_id: UUID, balance: float, threshold: float = 100.0) -> Optional[Notification]:
+    async def check_low_balance(self, user_id: UUID, balance: float, threshold: float = 100.0) -> Notification | None:
         if balance < threshold:
             notification = await self.send_notification(
                 user_id,

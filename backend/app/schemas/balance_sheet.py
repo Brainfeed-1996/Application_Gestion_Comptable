@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -9,10 +9,10 @@ from app.schemas.base import BaseResponse
 
 
 class BalanceSheetTemplateResponse(BaseResponse):
-    organization_id: Optional[UUID] = None
+    organization_id: UUID | None = None
     name: str
-    description: Optional[str] = None
-    business_type: Optional[str] = None
+    description: str | None = None
+    business_type: str | None = None
     is_default: bool
     is_active: bool
     structure: dict[str, Any]
@@ -32,29 +32,29 @@ class BalanceSheetItemResponse(BaseModel):
 
 class BalanceSheetDraftResponse(BaseResponse):
     organization_id: UUID
-    template_id: Optional[UUID] = None
+    template_id: UUID | None = None
     name: str
     fiscal_year: int
     status: str
     data: dict[str, Any]
-    calculated_totals: Optional[dict[str, Any]] = None
-    finalized_at: Optional[datetime] = None
-    deleted_at: Optional[datetime] = None
-    items: Optional[list[BalanceSheetItemResponse]] = None
+    calculated_totals: dict[str, Any] | None = None
+    finalized_at: datetime | None = None
+    deleted_at: datetime | None = None
+    items: list[BalanceSheetItemResponse] | None = None
 
 
 class BalanceSheetDraftCreate(BaseModel):
-    template_id: Optional[UUID] = None
-    name: Optional[str] = None
-    fiscal_year: Optional[int] = None
+    template_id: UUID | None = None
+    name: str | None = None
+    fiscal_year: int | None = None
     data: dict[str, Any] = Field(default_factory=dict)
 
 
 class BalanceSheetDraftUpdate(BaseModel):
-    name: Optional[str] = None
-    fiscal_year: Optional[int] = None
-    status: Optional[str] = None
-    data: Optional[dict[str, Any]] = None
+    name: str | None = None
+    fiscal_year: int | None = None
+    status: str | None = None
+    data: dict[str, Any] | None = None
 
 
 class BalanceSheetDraftStatusUpdate(BaseModel):
@@ -62,18 +62,18 @@ class BalanceSheetDraftStatusUpdate(BaseModel):
 
 
 class BalanceSheetDuplicateRequest(BaseModel):
-    name: Optional[str] = None
+    name: str | None = None
 
 
 class BalanceSheetQuickCreate(BaseModel):
-    name: Optional[str] = None
-    fiscal_year: Optional[int] = None
+    name: str | None = None
+    fiscal_year: int | None = None
     data: dict[str, Any] = Field(default_factory=dict)
 
 
 class BalanceSheetCalculatedResponse(BaseModel):
     totals: dict[str, Any]
-    draft_id: Optional[UUID] = None
+    draft_id: UUID | None = None
 
 
 class BalanceSheetValidationResponse(BaseModel):
@@ -86,17 +86,17 @@ class BalanceSheetValidationResponse(BaseModel):
 
 class BalanceSheetTemplateCreate(BaseModel):
     name: str = Field(..., max_length=255)
-    description: Optional[str] = None
-    business_type: Optional[str] = Field(default=None, max_length=50)
+    description: str | None = None
+    business_type: str | None = Field(default=None, max_length=50)
     is_default: bool = False
     is_active: bool = True
     structure: dict[str, Any]
 
 
 class BalanceSheetTemplateUpdate(BaseModel):
-    name: Optional[str] = Field(default=None, max_length=255)
-    description: Optional[str] = None
-    business_type: Optional[str] = Field(default=None, max_length=50)
-    is_default: Optional[bool] = None
-    is_active: Optional[bool] = None
-    structure: Optional[dict[str, Any]] = None
+    name: str | None = Field(default=None, max_length=255)
+    description: str | None = None
+    business_type: str | None = Field(default=None, max_length=50)
+    is_default: bool | None = None
+    is_active: bool | None = None
+    structure: dict[str, Any] | None = None

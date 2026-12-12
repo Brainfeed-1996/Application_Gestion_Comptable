@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
-from typing import Any, AsyncIterator, Optional
+from datetime import UTC, datetime
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import UUID, uuid4
 
@@ -59,7 +59,7 @@ def user_id() -> UUID:
 def make_organization():
     """Factory for creating Organization instances."""
     def _make(
-        org_id: Optional[UUID] = None,
+        org_id: UUID | None = None,
         name: str = "Test Org",
         **kwargs: Any,
     ) -> Organization:
@@ -70,8 +70,8 @@ def make_organization():
             country=kwargs.pop("country", "FR"),
             currency=kwargs.pop("currency", "EUR"),
             fiscal_year_start=kwargs.pop("fiscal_year_start", 1),
-            created_at=kwargs.pop("created_at", datetime.now(timezone.utc)),
-            updated_at=kwargs.pop("updated_at", datetime.now(timezone.utc)),
+            created_at=kwargs.pop("created_at", datetime.now(UTC)),
+            updated_at=kwargs.pop("updated_at", datetime.now(UTC)),
         )
         return org
 
@@ -82,7 +82,7 @@ def make_organization():
 def make_user():
     """Factory for creating User instances."""
     def _make(
-        user_id: Optional[UUID] = None,
+        user_id: UUID | None = None,
         email: str = "user@example.com",
         password_hash: str = "$2b$12$hash",
         first_name: str = "John",
@@ -106,8 +106,8 @@ def make_user():
             two_factor_enabled=kwargs.pop("two_factor_enabled", False),
             mfa_method=kwargs.pop("mfa_method", "none"),
             failed_login_count=kwargs.pop("failed_login_count", 0),
-            created_at=kwargs.pop("created_at", datetime.now(timezone.utc)),
-            updated_at=kwargs.pop("updated_at", datetime.now(timezone.utc)),
+            created_at=kwargs.pop("created_at", datetime.now(UTC)),
+            updated_at=kwargs.pop("updated_at", datetime.now(UTC)),
             **kwargs,
         )
         return user

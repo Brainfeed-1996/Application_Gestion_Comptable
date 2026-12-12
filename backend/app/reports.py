@@ -1,16 +1,15 @@
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
-from sqlalchemy import select, func
+
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.transaction import Transaction
-from app.models.invoice import Invoice
 from app.models.account import Account
+from app.models.transaction import Transaction
 
 
-async def get_balance_sheet(org_id: UUID, as_of: Optional[date], db: AsyncSession):
+async def get_balance_sheet(org_id: UUID, as_of: date | None, db: AsyncSession):
     query = select(
         Account.name,
         func.sum(Transaction.amount).label("balance"),

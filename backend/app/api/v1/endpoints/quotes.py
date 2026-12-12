@@ -1,8 +1,7 @@
 """Endpoints devis (quotes) avec lignes, totaux HT/TVA/TTC et conversion facture."""
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
-from typing import Optional
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -88,7 +87,7 @@ def quote_dict(quote: Quote) -> dict:
     return data
 
 
-async def _load_quote(db: AsyncSession, quote_id: UUID, org_id) -> Optional[Quote]:
+async def _load_quote(db: AsyncSession, quote_id: UUID, org_id) -> Quote | None:
     result = await db.execute(
         select(Quote)
         .options(selectinload(Quote.items))
@@ -99,8 +98,8 @@ async def _load_quote(db: AsyncSession, quote_id: UUID, org_id) -> Optional[Quot
 
 @router.get("/")
 async def list_quotes(
-    status_filter: Optional[str] = Query(None, alias="status"),
-    search: Optional[str] = Query(None),
+    status_filter: str | None = Query(None, alias="status"),
+    search: str | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=200),
     current_user: User = Depends(get_current_user),
@@ -237,7 +236,7 @@ async def update_quote(
         quote.subtotal = subtotal
         quote.tax_amount = tax_amount
         quote.total = subtotal - (quote.discount_amount or Decimal("0")) + tax_amount
-    quote.updated_at = datetime.now(timezone.utc)
+    quote.updated_at = datetime.now(UTC)
     await db.flush()
     return quote_dict(quote)
 
@@ -252,8 +251,8 @@ async def delete_quote(
     quote = await _load_quote(db, quote_id, org_id)
     if not quote:
         raise HTTPException(status_code=404, detail="Quote not found")
-    quote.deleted_at = datetime.now(timezone.utc)
-    quote.updated_at = datetime.now(timezone.utc)
+    quote.deleted_at = datetime.now(UTC)
+    quote.updated_at = datetime.now(UTC)
     await db.flush()
     return quote_dict(quote)
 
@@ -306,7 +305,7 @@ async def convert_quote(
     await db.flush()
     quote.converted_to_invoice_id = invoice.id
     quote.status = "accepted"
-    quote.updated_at = datetime.now(timezone.utc)
+    quote.updated_at = datetime.now(UTC)
     await db.flush()
     data = serialize_model(invoice)
     data["number"] = invoice.invoice_number

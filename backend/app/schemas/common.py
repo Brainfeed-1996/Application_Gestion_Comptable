@@ -1,11 +1,9 @@
-from enum import Enum
-from typing import Optional
-from decimal import Decimal
+from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
-class Currency(str, Enum):
+class Currency(StrEnum):
     EUR = "EUR"
     USD = "USD"
     GBP = "GBP"
@@ -25,12 +23,12 @@ class Currency(str, Enum):
     HRK = "HRK"
 
 
-class TransactionDirection(str, Enum):
+class TransactionDirection(StrEnum):
     DEBIT = "debit"
     CREDIT = "credit"
 
 
-class InvoiceStatus(str, Enum):
+class InvoiceStatus(StrEnum):
     DRAFT = "draft"
     SENT = "sent"
     PAID = "paid"
@@ -40,7 +38,7 @@ class InvoiceStatus(str, Enum):
     REFUNDED = "refunded"
 
 
-class QuoteStatus(str, Enum):
+class QuoteStatus(StrEnum):
     DRAFT = "draft"
     SENT = "sent"
     ACCEPTED = "accepted"
@@ -48,7 +46,7 @@ class QuoteStatus(str, Enum):
     EXPIRED = "expired"
 
 
-class AccountType(str, Enum):
+class AccountType(StrEnum):
     BANK = "bank"
     CASH = "cash"
     CREDIT_CARD = "credit_card"
@@ -57,14 +55,14 @@ class AccountType(str, Enum):
     OTHER = "other"
 
 
-class PaymentType(str, Enum):
+class PaymentType(StrEnum):
     INVOICE = "invoice"
     SUBSCRIPTION = "subscription"
     ONE_TIME = "one_time"
     REFUND = "refund"
 
 
-class PaymentStatus(str, Enum):
+class PaymentStatus(StrEnum):
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETED = "completed"
@@ -73,14 +71,14 @@ class PaymentStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class TransactionStatus(str, Enum):
+class TransactionStatus(StrEnum):
     PENDING = "pending"
     POSTED = "posted"
     RECONCILED = "reconciled"
     CANCELLED = "cancelled"
 
 
-class TransactionSource(str, Enum):
+class TransactionSource(StrEnum):
     MANUAL = "manual"
     BANK_IMPORT = "bank_import"
     INVOICE = "invoice"
@@ -88,7 +86,7 @@ class TransactionSource(str, Enum):
     RECONCILIATION = "reconciliation"
 
 
-class BankConnectionStatus(str, Enum):
+class BankConnectionStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     ERROR = "error"
@@ -96,7 +94,7 @@ class BankConnectionStatus(str, Enum):
     REVOKED = "revoked"
 
 
-class SyncFrequency(str, Enum):
+class SyncFrequency(StrEnum):
     DAILY = "daily"
     HOURLY = "hourly"
     REALTIME = "realtime"
@@ -116,7 +114,7 @@ class ErrorResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     error: str
-    details: Optional[dict] = None
+    details: dict | None = None
     status_code: int
 
 

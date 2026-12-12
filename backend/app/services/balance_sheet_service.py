@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, ClassVar
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.balance_sheet import BalanceSheetTemplate, BalanceSheetDraft, BalanceSheetItem
 from app.core.exceptions import NotFoundException, ValidationException
+from app.models.balance_sheet import BalanceSheetDraft, BalanceSheetItem, BalanceSheetTemplate
 
 
 class BalanceSheetCalculationService:
@@ -17,21 +17,21 @@ class BalanceSheetCalculationService:
         self.db = db
         self.org_id = org_id
 
-    ACTIF_CATEGORIES = {
+    ACTIF_CATEGORIES: ClassVar[dict[str, list[str]]] = {
         "immobilisations": ["20", "21", "22", "23"],
         "stocks": ["31", "32", "33", "34", "35"],
         "creances": ["411", "416", "445", "46"],
         "tresorerie": ["512", "513", "514"],
     }
 
-    PASSIF_CATEGORIES = {
+    PASSIF_CATEGORIES: ClassVar[dict[str, list[str]]] = {
         "emprunts": ["161", "163", "164"],
         "dettes_fournisseurs": ["401", "408"],
         "dettes_fiscales": ["43", "44"],
         "provisions": ["151", "154"],
     }
 
-    EQUITE_CATEGORIES = {
+    EQUITE_CATEGORIES: ClassVar[dict[str, list[str]]] = {
         "capital": ["101", "106"],
         "reserves": ["11"],
         "resultat": ["12"],
@@ -229,7 +229,7 @@ class BalanceSheetTemplateService:
         self.org_id = org_id
 
     # Default PCG structure for French accounting
-    DEFAULT_PCG_STRUCTURE = {
+    DEFAULT_PCG_STRUCTURE: ClassVar[dict[str, Any]] = {
         "assets": {
             "label": "Actif",
             "categories": [
@@ -288,7 +288,7 @@ class BalanceSheetTemplateService:
         }
     }
 
-    BUSINESS_TYPE_DEFAULTS = {
+    BUSINESS_TYPE_DEFAULTS: ClassVar[dict[str, Any]] = {
         "SARL": {"capital_min": 1, "structure_mods": {}},
         "SAS": {"capital_min": 1, "structure_mods": {}},
         "EI": {"capital_min": 0, "structure_mods": {"remove": ["101", "106"]}},
@@ -302,7 +302,7 @@ class BalanceSheetTemplateService:
     async def list_templates(self, business_type: str | None = None) -> list[BalanceSheetTemplate]:
         query = select(BalanceSheetTemplate).where(
             BalanceSheetTemplate.organization_id.in_([self.org_id, None]),
-            BalanceSheetTemplate.is_active == True,
+            BalanceSheetTemplate.is_active.is_(True),
         )
         if business_type:
             query = query.where(BalanceSheetTemplate.business_type == business_type)
@@ -386,7 +386,7 @@ class BalanceSheetTemplateService:
     async def _unset_default_templates(self) -> None:
         query = select(BalanceSheetTemplate).where(
             BalanceSheetTemplate.organization_id.in_([self.org_id, None]),
-            BalanceSheetTemplate.is_default == True,
+            BalanceSheetTemplate.is_default.is_(True),
         )
         result = await self.db.execute(query)
         for t in result.scalars().all():
@@ -395,8 +395,8 @@ class BalanceSheetTemplateService:
     async def get_default_template(self) -> BalanceSheetTemplate | None:
         query = select(BalanceSheetTemplate).where(
             BalanceSheetTemplate.organization_id.in_([self.org_id, None]),
-            BalanceSheetTemplate.is_default == True,
-            BalanceSheetTemplate.is_active == True,
+            BalanceSheetTemplate.is_default.is_(True),
+            BalanceSheetTemplate.is_active.is_(True),
         )
         result = await self.db.execute(query)
         return result.scalar_one_or_none()
@@ -522,7 +522,7 @@ class BalanceSheetTemplateService:
             draft.data = {**draft.data, **data["data"]}
             draft.calculated_totals = await self.calculate_totals(draft.data)
 
-        draft.updated_at = datetime.now(timezone.utc)
+        draft.updated_at = datetime.now(UTC)
         await self.db.flush()
         return draft
 
@@ -603,27 +603,27 @@ class BalanceSheetTemplateService:
             )
         draft.status = "completed"
         draft.calculated_totals = totals
-        draft.finalized_at = datetime.now(timezone.utc)
+        draft.finalized_at = datetime.now(UTC)
         await self.db.flush()
         return draft
 
     async def delete_draft(self, draft_id: UUID) -> None:
         draft = await self.get_draft(draft_id)
-        draft.deleted_at = datetime.now(timezone.utc)
+        draft.deleted_at = datetime.now(UTC)
         draft.status = "archived"
         await self.db.flush()
 
     async def get_templates_by_org(self, org_id: UUID, db: AsyncSession) -> list[BalanceSheetTemplate]:
         query = select(BalanceSheetTemplate).where(
             BalanceSheetTemplate.organization_id.in_([org_id, None]),
-            BalanceSheetTemplate.is_active == True,
+            BalanceSheetTemplate.is_active.is_(True),
         ).order_by(BalanceSheetTemplate.is_default.desc(), BalanceSheetTemplate.name)
         result = await db.execute(query)
         return list(result.scalars().all())
 
     async def create_draft_from_template(self, template_id: UUID, org_id: UUID, name: str) -> BalanceSheetDraft:
         template = await self.get_template(template_id)
-        
+
         draft = BalanceSheetDraft(
             organization_id=org_id,
             template_id=template_id,
@@ -640,25 +640,25 @@ class BalanceSheetTemplateService:
 
     async def calculate_balance_sheet(self, draft: BalanceSheetDraft) -> dict[str, Any]:
         from sqlalchemy import select as sa_select
-        
+
         query = sa_select(BalanceSheetItem).where(BalanceSheetItem.draft_id == draft.id)
         result = await self.db.execute(query)
         items = list(result.scalars().all())
-        
+
         totals_by_category = {}
         for item in items:
             cat = item.category
             if cat not in totals_by_category:
                 totals_by_category[cat] = Decimal("0")
             totals_by_category[cat] += item.amount
-        
+
         total_actif = totals_by_category.get("asset", Decimal("0"))
         total_passif = totals_by_category.get("liability", Decimal("0"))
         total_equity = totals_by_category.get("equity", Decimal("0"))
         total_passif_equity = total_passif + total_equity
         difference = total_actif - total_passif_equity
         equilibre = abs(difference) < Decimal("0.01")
-        
+
         return {
             "total_actif": float(total_actif),
             "total_passif": float(total_passif),
@@ -681,7 +681,7 @@ class BalanceSheetTemplateService:
 
     async def duplicate_draft(self, draft_id: UUID, new_name: str | None = None) -> BalanceSheetDraft:
         original = await self.get_draft(draft_id)
-        
+
         new_draft = BalanceSheetDraft(
             organization_id=self.org_id,
             template_id=original.template_id,
@@ -692,11 +692,11 @@ class BalanceSheetTemplateService:
         )
         self.db.add(new_draft)
         await self.db.flush()
-        
+
         query = select(BalanceSheetItem).where(BalanceSheetItem.draft_id == original.id)
         result = await self.db.execute(query)
         items = list(result.scalars().all())
-        
+
         for item in items:
             new_item = BalanceSheetItem(
                 draft_id=new_draft.id,
@@ -707,7 +707,7 @@ class BalanceSheetTemplateService:
                 is_calculated=item.is_calculated,
             )
             self.db.add(new_item)
-        
+
         await self.db.flush()
         return new_draft
 
@@ -721,9 +721,9 @@ class BalanceSheetTemplateService:
                     f"Bilan déséquilibré: différence de {totals['difference']} (actif != passif + capitaux propres)"
                 )
         draft.status = status
-        draft.updated_at = datetime.now(timezone.utc)
+        draft.updated_at = datetime.now(UTC)
         if status == "completed":
-            draft.finalized_at = datetime.now(timezone.utc)
+            draft.finalized_at = datetime.now(UTC)
             draft.calculated_totals = totals
         await self.db.flush()
         return draft

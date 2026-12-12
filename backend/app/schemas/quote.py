@@ -1,6 +1,5 @@
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
@@ -13,15 +12,15 @@ class QuoteBase(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     customer_name: str = Field(max_length=255)
-    customer_email: Optional[EmailStr] = None
-    customer_address: Optional[str] = None
-    customer_vat_number: Optional[str] = Field(default=None, max_length=20)
+    customer_email: EmailStr | None = None
+    customer_address: str | None = None
+    customer_vat_number: str | None = Field(default=None, max_length=20)
     issue_date: date
     valid_until: date
     lines: list[InvoiceLineCreate] = Field(min_length=1)
     currency: str = Field(default="EUR", min_length=3, max_length=3)
-    notes: Optional[str] = None
-    terms: Optional[str] = None
+    notes: str | None = None
+    terms: str | None = None
 
     @field_validator("currency")
     @classmethod
@@ -42,13 +41,13 @@ class QuoteCreate(QuoteBase):
 class QuoteUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    status: Optional[str] = None
-    customer_name: Optional[str] = Field(default=None, max_length=255)
-    customer_email: Optional[EmailStr] = None
-    customer_address: Optional[str] = None
-    customer_vat_number: Optional[str] = Field(default=None, max_length=20)
-    notes: Optional[str] = None
-    terms: Optional[str] = None
+    status: str | None = None
+    customer_name: str | None = Field(default=None, max_length=255)
+    customer_email: EmailStr | None = None
+    customer_address: str | None = None
+    customer_vat_number: str | None = Field(default=None, max_length=20)
+    notes: str | None = None
+    terms: str | None = None
 
 
 class QuoteResponse(BaseSchema):
@@ -56,9 +55,9 @@ class QuoteResponse(BaseSchema):
     quote_number: str
     status: str
     customer_name: str
-    customer_email: Optional[str] = None
-    customer_address: Optional[str] = None
-    customer_vat_number: Optional[str] = None
+    customer_email: str | None = None
+    customer_address: str | None = None
+    customer_vat_number: str | None = None
     issue_date: date
     valid_until: date
     subtotal: Decimal
@@ -66,8 +65,8 @@ class QuoteResponse(BaseSchema):
     tax_amount: Decimal
     total: Decimal
     currency: str
-    notes: Optional[str] = None
-    terms: Optional[str] = None
-    pdf_url: Optional[str] = None
-    converted_to_invoice_id: Optional[UUID] = None
-    lines: list[InvoiceLineResponse] = []
+    notes: str | None = None
+    terms: str | None = None
+    pdf_url: str | None = None
+    converted_to_invoice_id: UUID | None = None
+    lines: list[InvoiceLineResponse] = Field(default_factory=list)

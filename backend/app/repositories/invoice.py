@@ -1,6 +1,6 @@
-from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Optional
+from datetime import UTC, date, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
+from typing import ClassVar
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
@@ -15,8 +15,8 @@ class InvoiceRepository:
         self.db = db
 
     async def get_by_id(
-        self, invoice_id: UUID, organization_id: Optional[UUID] = None
-    ) -> Optional[Invoice]:
+        self, invoice_id: UUID, organization_id: UUID | None = None
+    ) -> Invoice | None:
         query = select(Invoice).where(Invoice.id == invoice_id)
         if organization_id is not None:
             query = query.where(Invoice.organization_id == organization_id)
@@ -26,7 +26,7 @@ class InvoiceRepository:
     async def list(
         self,
         organization_id: UUID,
-        status: Optional[str] = None,
+        status: str | None = None,
         page: int = 1,
         limit: int = 20,
     ) -> tuple[list[Invoice], int]:
@@ -94,7 +94,7 @@ class InvoiceRepository:
         await self.db.flush()
         return invoice
 
-    ALLOWED_TRANSITIONS = {
+    ALLOWED_TRANSITIONS: ClassVar[dict[str, set[str]]] = {
         "draft": {"sent", "cancelled"},
         "sent": {"partially_paid", "paid", "overdue", "cancelled"},
         "partially_paid": {"paid", "cancelled"},
@@ -119,6 +119,6 @@ class InvoiceRepository:
                 raise ValueError("Statut partially_paid incohérent avec total_paid")
             invoice.status = status
             if status == "paid" and invoice.paid_at is None:
-                invoice.paid_at = datetime.now(timezone.utc)
+                invoice.paid_at = datetime.now(UTC)
         await self.db.flush()
         return invoice

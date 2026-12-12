@@ -1,16 +1,15 @@
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 from .user import UserLogin, UserResponse
 
 __all__ = [
+    "TokenData",
+    "TokenResponse",
     "UserBase",
-    "UserResponse",
     "UserLogin",
     "UserRegister",
-    "TokenResponse",
-    "TokenData",
+    "UserResponse",
 ]
 
 
@@ -35,5 +34,5 @@ class TokenResponse(BaseModel):
 
 
 class TokenData(BaseModel):
-    sub: Optional[str] = None
-    exp: Optional[int] = None
+    sub: str | None = None
+    exp: int | None = None

@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -11,8 +10,8 @@ class UserBase(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     email: EmailStr = Field(max_length=255, description="User email address")
-    first_name: Optional[str] = Field(default=None, max_length=100, description="First name")
-    last_name: Optional[str] = Field(default=None, max_length=100, description="Last name")
+    first_name: str | None = Field(default=None, max_length=100, description="First name")
+    last_name: str | None = Field(default=None, max_length=100, description="Last name")
 
 
 class UserCreate(UserBase):
@@ -29,14 +28,14 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    email: Optional[EmailStr] = Field(default=None, max_length=255)
-    first_name: Optional[str] = Field(default=None, max_length=100)
-    last_name: Optional[str] = Field(default=None, max_length=100)
-    password: Optional[str] = Field(default=None, min_length=8)
+    email: EmailStr | None = Field(default=None, max_length=255)
+    first_name: str | None = Field(default=None, max_length=100)
+    last_name: str | None = Field(default=None, max_length=100)
+    password: str | None = Field(default=None, min_length=8)
 
     @field_validator("password")
     @classmethod
-    def validate_password(cls, v: Optional[str]) -> Optional[str]:
+    def validate_password(cls, v: str | None) -> str | None:
         if v is not None and len(v) < 8:
             raise ValueError("Password must be at least 8 characters")
         return v
@@ -44,17 +43,17 @@ class UserUpdate(BaseModel):
 
 class UserResponse(BaseSchema):
     email: EmailStr
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    name: Optional[str] = Field(default=None, validation_alias=AliasChoices("name", "full_name"))
+    first_name: str | None = None
+    last_name: str | None = None
+    name: str | None = Field(default=None, validation_alias=AliasChoices("name", "full_name"))
     is_active: bool
     is_verified: bool = Field(default=False, validation_alias=AliasChoices("is_verified", "email_verified"))
     is_superadmin: bool = False
     is_superuser: bool = Field(default=False, validation_alias=AliasChoices("is_superuser", "is_superadmin"))
     role: str
     organization_ids: list[UUID] = Field(default_factory=list)
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class UserLogin(BaseModel):

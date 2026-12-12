@@ -22,10 +22,10 @@ Points d'attention constates sur le code existant:
 
 from __future__ import annotations
 
+import contextlib
 import re
 from datetime import date, timedelta
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -45,7 +45,6 @@ from app.models.recurring import RecurringExpense
 from app.models.transaction import Transaction, TransactionCategory
 from app.models.user import User
 from app.services.roadmap_service import (
-    FEC_HEADER,
     FREQUENCIES,
     PCG_PLAN,
     TVA_RATES_FR,
@@ -75,7 +74,7 @@ CA3_STATUSES = ("sent", "paid", "partially_paid", "overdue", "refunded")
 
 # ------------------------------------------------------------------ helpers
 
-def _org_id(current_user, organization_id: Optional[UUID] = None) -> UUID:
+def _org_id(current_user, organization_id: UUID | None = None) -> UUID:
     """Resout l'organisation de l'utilisateur connecte; ignore la query."""
     org_id = getattr(current_user, "organization_id", None)
     if org_id is None:
@@ -104,14 +103,12 @@ async def _safe_scalars(db: AsyncSession, query, warnings: list, label: str):
         return list(result.scalars().all())
     except SQLAlchemyError as exc:
         warnings.append(f"{label}: base indisponible ({type(exc).__name__})")
-        try:
+        with contextlib.suppress(Exception):
             await db.rollback()
-        except Exception:
-            pass
         return []
 
 
-def _parse_periode(periode: Optional[str]):
+def _parse_periode(periode: str | None):
     """'AAAA-MM' -> (debut, fin incluse, label). Defaut: mois courant."""
     if not periode:
         today = date.today()
@@ -213,10 +210,8 @@ async def _fetch_transactions(db, org_id, warnings, *, start=None, end=None,
         return [_tx_dict(tx, acc, chart, cat) for tx, acc, chart, cat in rows]
     except SQLAlchemyError as exc:
         warnings.append(f"transactions: base indisponible ({type(exc).__name__})")
-        try:
+        with contextlib.suppress(Exception):
             await db.rollback()
-        except Exception:
-            pass
         return []
 
 
@@ -275,7 +270,7 @@ def _mois_courant():
 @router.get("/fec")
 async def get_fec(
     exercice: int = Query(..., ge=1900, le=2100, description="Annee d'exercice (AAAA)"),
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -304,7 +299,7 @@ async def get_fec(
     headers = {
         "Content-Disposition": f'attachment; filename="FEC_{exercice}.txt"',
         "X-FEC-Source": source,
-        "X-FEC-Ecritures": str(len({l["EcritureNum"] for l in lignes})),
+        "X-FEC-Ecritures": str(len({row["EcritureNum"] for row in lignes})),
         "X-FEC-Lignes": str(len(lignes)),
     }
     if build_warnings:
@@ -324,9 +319,9 @@ async def get_tva_rates(current_user: User = Depends(get_current_user)):
 
 @router.get("/tva/ca3")
 async def get_tva_ca3(
-    periode: Optional[str] = Query(None, description="Periode AAAA-MM (defaut: mois courant)"),
+    periode: str | None = Query(None, description="Periode AAAA-MM (defaut: mois courant)"),
     taux_deductible_defaut: float = Query(20.0, ge=0, le=100, description="Taux suppose TTC pour la TVA deductible estimee"),
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -353,7 +348,7 @@ async def get_tva_ca3(
 
 @router.get("/tresorerie")
 async def get_tresorerie(
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -427,7 +422,7 @@ async def get_tresorerie(
 @router.get("/cashflow/projection")
 async def get_cashflow_projection(
     jours: int = Query(90, ge=1, le=366, description="Horizon max en jours (30/60/90/365)"),
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -476,14 +471,14 @@ async def get_cashflow_projection(
 # ------------------------------------------------------------------ Budgets (3.2)
 
 class BudgetEvalRequest(BaseModel):
-    periode: Optional[str] = Field(default=None, description="AAAA-MM (defaut: mois courant)")
+    periode: str | None = Field(default=None, description="AAAA-MM (defaut: mois courant)")
     budgets: dict[str, float] = Field(default_factory=dict, description="Categorie -> montant prevu")
 
 
 @router.get("/budgets")
 async def get_budgets(
-    periode: Optional[str] = Query(None),
-    organization_id: Optional[UUID] = Query(None),
+    periode: str | None = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -502,7 +497,7 @@ async def get_budgets(
         cat = t.get("category_name") or "Sans categorie"
         reel[cat] = reel.get(cat, Decimal("0")) + abs(dec(t["amount"]))
     lignes = compare_budgets(reel, {})
-    alertes = [l for l in lignes if l["alerte"] in ("vigilance", "depassement", "critique")]
+    alertes = [row for row in lignes if row["alerte"] in ("vigilance", "depassement", "critique")]
     return {
         "periode": label,
         "lignes": lignes,
@@ -516,7 +511,7 @@ async def get_budgets(
 @router.post("/budgets/evaluer")
 async def post_budgets_evaluer(
     data: BudgetEvalRequest,
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -537,7 +532,7 @@ async def post_budgets_evaluer(
     return {
         "periode": label,
         "lignes": lignes,
-        "alertes": [l for l in lignes if l["alerte"] in ("vigilance", "depassement", "critique")],
+        "alertes": [row for row in lignes if row["alerte"] in ("vigilance", "depassement", "critique")],
         "warnings": warnings,
     }
 
@@ -550,18 +545,18 @@ class RecurringCreateRequest(BaseModel):
     frequency: str = Field(description="daily|weekly|biweekly|monthly|quarterly|yearly")
     interval_count: int = Field(default=1, ge=1)
     next_run_date: date
-    end_date: Optional[date] = None
-    max_occurrences: Optional[int] = None
-    account_id: Optional[UUID] = None
-    category_id: Optional[UUID] = None
-    counterparty: Optional[str] = None
+    end_date: date | None = None
+    max_occurrences: int | None = None
+    account_id: UUID | None = None
+    category_id: UUID | None = None
+    counterparty: str | None = None
     is_active: bool = True
     auto_book: bool = False
 
 
 @router.get("/recurring")
 async def list_recurring(
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -575,7 +570,7 @@ async def list_recurring(
 @router.post("/recurring", status_code=status.HTTP_201_CREATED)
 async def create_recurring(
     data: RecurringCreateRequest,
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -615,8 +610,8 @@ async def create_recurring(
 @router.post("/recurring/{recurring_id}/generate", status_code=status.HTTP_201_CREATED)
 async def generate_recurring(
     recurring_id: UUID,
-    date_generation: Optional[date] = Query(None, description="Date de la transaction generee (defaut: next_run_date)"),
-    organization_id: Optional[UUID] = Query(None),
+    date_generation: date | None = Query(None, description="Date de la transaction generee (defaut: next_run_date)"),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -683,7 +678,7 @@ async def generate_recurring(
 async def get_alertes(
     seuil_solde: float = Query(1000.0, ge=0, description="Seuil d'alerte solde bas (EUR)"),
     seuil_gros_debit: float = Query(5000.0, gt=0, description="Seuil gros debit (EUR, 30 derniers jours)"),
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -751,9 +746,9 @@ async def get_alertes(
 
 @router.get("/produits")
 async def get_produits(
-    q: Optional[str] = Query(None, description="Filtre texte sur la description"),
+    q: str | None = Query(None, description="Filtre texte sur la description"),
     limit: int = Query(100, ge=1, le=500),
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -778,10 +773,8 @@ async def get_produits(
         rows = result.all()
     except SQLAlchemyError as exc:
         warnings.append(f"catalogue: base indisponible ({type(exc).__name__})")
-        try:
+        with contextlib.suppress(Exception):
             await db.rollback()
-        except Exception:
-            pass
         rows = []
 
     par_description: dict[str, dict] = {}
@@ -825,16 +818,16 @@ async def get_produits(
 # ------------------------------------------------------------------ Avoirs (2.4)
 
 class AvoirRequest(BaseModel):
-    motif: Optional[str] = Field(default=None, max_length=500)
-    montant_ht: Optional[float] = Field(default=None, gt=0, description="Montant HT a avoir (defaut: totalite de la facture)")
-    taux_tva: Optional[float] = Field(default=None, ge=0, le=100, description="Taux TVA % (defaut: taux infere de la facture d'origine)")
+    motif: str | None = Field(default=None, max_length=500)
+    montant_ht: float | None = Field(default=None, gt=0, description="Montant HT a avoir (defaut: totalite de la facture)")
+    taux_tva: float | None = Field(default=None, ge=0, le=100, description="Taux TVA % (defaut: taux infere de la facture d'origine)")
 
 
 @router.post("/invoices/{invoice_id}/avoir", status_code=status.HTTP_201_CREATED)
 async def create_avoir(
     invoice_id: UUID,
     data: AvoirRequest,
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -932,7 +925,7 @@ async def create_avoir(
 async def get_relances(
     taux_bce: float = Query(2.15, ge=0, le=100, description="Taux BCE de reference % (defaut 2.15)"),
     taux_legal: float = Query(3.71, ge=0, le=100, description="Taux legal % (defaut 3.71)"),
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -986,7 +979,7 @@ async def get_relances(
 
 class CategoriserRequest(BaseModel):
     description: str = Field(max_length=500)
-    montant: float = Field(default=0, description="Montant signe: negatif = depense (credit bancaire inverse)") 
+    montant: float = Field(default=0, description="Montant signe: negatif = depense (credit bancaire inverse)")
 
 
 @router.post("/categoriser")
@@ -1000,7 +993,7 @@ async def post_categoriser(data: CategoriserRequest, current_user: User = Depend
 
 @router.get("/pcg")
 async def get_pcg(
-    classe: Optional[str] = Query(None, description="Classe 0-9 (defaut: toutes)"),
+    classe: str | None = Query(None, description="Classe 0-9 (defaut: toutes)"),
     current_user: User = Depends(get_current_user),
 ):
     """Plan comptable PCG: 10 classes, comptes courants pre-charges."""
@@ -1013,7 +1006,7 @@ async def get_pcg(
         classes.append({
             "classe": num,
             "label": infos["label"],
-            "comptes": [{"numero": c, "libelle": l} for c, l in infos["comptes"]],
+            "comptes": [{"numero": c, "libelle": libelle} for c, libelle in infos["comptes"]],
         })
     return {"classes": classes, "nb_classes": len(classes)}
 
@@ -1022,7 +1015,7 @@ async def get_pcg(
 
 @router.get("/anomalies")
 async def get_anomalies(
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -1036,7 +1029,7 @@ async def get_anomalies(
 
 @router.get("/insights")
 async def get_insights(
-    organization_id: Optional[UUID] = Query(None),
+    organization_id: UUID | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):

@@ -1,9 +1,10 @@
 import logging
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from uuid import UUID
 
 from app.core.security import (
     blacklist_token,
@@ -173,12 +174,12 @@ async def refresh(
 ):
     try:
         payload = await decode_token(data.refresh_token)
-    except HTTPException:
+    except HTTPException as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token invalide ou expire",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from exc
     if payload.get("type") != "refresh":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

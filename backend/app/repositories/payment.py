@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Optional
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -16,8 +16,8 @@ class PaymentRepository:
         self.db = db
 
     async def get_by_id(
-        self, payment_id: UUID, organization_id: Optional[UUID] = None
-    ) -> Optional[Payment]:
+        self, payment_id: UUID, organization_id: UUID | None = None
+    ) -> Payment | None:
         query = select(Payment).where(Payment.id == payment_id)
         if organization_id is not None:
             query = query.where(Payment.organization_id == organization_id)
@@ -27,9 +27,9 @@ class PaymentRepository:
     async def list(
         self,
         organization_id: UUID,
-        invoice_id: Optional[UUID] = None,
-        status: Optional[str] = None,
-        payment_type: Optional[str] = None,
+        invoice_id: UUID | None = None,
+        status: str | None = None,
+        payment_type: str | None = None,
         page: int = 1,
         limit: int = 20,
     ) -> tuple[list[Payment], int]:
@@ -71,7 +71,7 @@ class PaymentRepository:
             await self._apply_to_invoice(organization_id, data.invoice_id, data.amount)
         return payment
 
-    ALLOWED_TRANSITIONS = {
+    ALLOWED_TRANSITIONS: ClassVar[dict[str, set[str]]] = {
         "pending": {"processing", "completed", "failed"},
         "processing": {"completed", "failed"},
         "completed": set(),
@@ -113,7 +113,7 @@ class PaymentRepository:
         if invoice.total_paid >= total:
             invoice.status = "paid"
             if invoice.paid_at is None:
-                invoice.paid_at = datetime.now(timezone.utc)
+                invoice.paid_at = datetime.now(UTC)
         elif invoice.total_paid > 0:
             invoice.status = "partially_paid"
         await self.db.flush()

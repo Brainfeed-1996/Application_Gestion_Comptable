@@ -1,4 +1,3 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -16,10 +15,10 @@ router = APIRouter(prefix="/audit-logs", tags=["audit-logs"])
 
 @router.get("/", response_model=list[AuditLogResponse])
 async def list_audit_logs(
-    user_id: Optional[UUID] = Query(None),
-    action: Optional[str] = Query(None),
-    resource_type: Optional[str] = Query(None),
-    resource_id: Optional[UUID] = Query(None),
+    user_id: UUID | None = Query(None),
+    action: str | None = Query(None),
+    resource_type: str | None = Query(None),
+    resource_id: UUID | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),

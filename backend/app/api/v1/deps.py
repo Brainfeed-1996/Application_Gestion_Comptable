@@ -7,7 +7,7 @@
 """
 
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -20,7 +20,7 @@ from app.models.organization import Organization
 from app.models.user import User
 
 
-def to_uuid(value) -> Optional[UUID]:
+def to_uuid(value) -> UUID | None:
     """Convertit une valeur (str ou UUID) en UUID, None si invalide/absente."""
     if value is None:
         return None
@@ -32,7 +32,7 @@ def to_uuid(value) -> Optional[UUID]:
         return None
 
 
-def serialize_model(obj: Any, extra: Optional[dict] = None) -> dict:
+def serialize_model(obj: Any, extra: dict | None = None) -> dict:
     """Convertit un modèle SQLAlchemy en dict JSON-sérialisable (clés = noms de colonnes)."""
     data: dict[str, Any] = {}
     table = getattr(obj, "__table__", None)
@@ -50,7 +50,7 @@ def serialize_model(obj: Any, extra: Optional[dict] = None) -> dict:
     return data
 
 
-async def resolve_org_id(db: AsyncSession, user: User) -> Optional[UUID]:
+async def resolve_org_id(db: AsyncSession, user: User) -> UUID | None:
     """Organisation de travail de l'utilisateur (créée en mode démo si besoin)."""
     org_id = getattr(user, "organization_id", None)
     if org_id:

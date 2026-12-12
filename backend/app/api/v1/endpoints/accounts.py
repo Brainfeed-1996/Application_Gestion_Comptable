@@ -1,16 +1,15 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
 from app.core.security import get_current_user
+from app.database import get_session
 from app.models.user import User
 from app.repositories.account import AccountRepository
 from app.schemas.account import (
-    AccountResponse,
     AccountCreate,
+    AccountResponse,
     AccountUpdate,
 )
 
@@ -19,15 +18,15 @@ router = APIRouter(prefix="/accounts", tags=["accounts"])
 
 @router.get("/", response_model=list[AccountResponse])
 async def list_accounts(
-    account_type: Optional[str] = Query(None),
-    is_active: Optional[bool] = Query(None),
+    account_type: str | None = Query(None),
+    is_active: bool | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
     repo = AccountRepository(db)
-    accounts, total = await repo.list(
+    accounts, _total = await repo.list(
         organization_id=current_user.organization_id,
         account_type=account_type,
         is_active=is_active,

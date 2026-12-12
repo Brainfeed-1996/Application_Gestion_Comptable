@@ -1,16 +1,15 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
 from app.core.security import get_current_user
+from app.database import get_session
 from app.models.user import User
 from app.repositories.invoice import InvoiceRepository
 from app.schemas.invoice import (
-    InvoiceResponse,
     InvoiceCreate,
+    InvoiceResponse,
     InvoiceStatusUpdate,
 )
 from app.services.audit_service import write_audit_log
@@ -20,14 +19,14 @@ router = APIRouter(prefix="/invoices", tags=["invoices"])
 
 @router.get("/", response_model=list[InvoiceResponse])
 async def list_invoices(
-    status: Optional[str] = Query(None),
+    status: str | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
     repo = InvoiceRepository(db)
-    invoices, total = await repo.list(
+    invoices, _total = await repo.list(
         organization_id=current_user.organization_id,
         status=status,
         page=page,
@@ -48,7 +47,7 @@ async def create_invoice(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        )
+        ) from exc
     return invoice
 
 
@@ -88,7 +87,7 @@ async def update_invoice_status(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        )
+        ) from exc
     await write_audit_log(
         db,
         user=current_user,

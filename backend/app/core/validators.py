@@ -1,9 +1,7 @@
-import re
 import html
-from typing import Optional
+import re
 
 from app.models.user import User
-
 
 EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
 IBAN_REGEX = re.compile(r"^FR\d{2}[A-Z0-9]{23}$")

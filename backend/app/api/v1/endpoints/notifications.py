@@ -1,17 +1,16 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
 
-from app.database import get_session
 from app.core.security import get_current_user
-from app.models.user import User
+from app.database import get_session
 from app.models.notification import Notification
+from app.models.user import User
 from app.schemas.notification import (
-    NotificationResponse,
     NotificationCreate,
+    NotificationResponse,
 )
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
@@ -19,8 +18,8 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 @router.get("/", response_model=list[NotificationResponse])
 async def list_notifications(
-    is_read: Optional[bool] = Query(None),
-    type: Optional[str] = Query(None),
+    is_read: bool | None = Query(None),
+    type: str | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),
@@ -32,11 +31,6 @@ async def list_notifications(
         query = query.where(Notification.is_read == is_read)
     if type:
         query = query.where(Notification.type == type)
-
-    count_result = await db.execute(
-        query.with_only_columns(func.count(Notification.id)).order_by(None)
-    )
-    total = count_result.scalar() or 0
 
     notifications = await db.execute(
         query.order_by(Notification.created_at.desc())

@@ -506,7 +506,7 @@ def detect_anomalies(transactions):
         if moyenne <= 0:
             continue
         seuil = moyenne * D("3")
-        for tx, montant in zip(lignes, montants):
+        for tx, montant in zip(lignes, montants, strict=False):
             if montant > seuil:
                 anomalies.append({
                     "transaction_id": str(tx.get("id") or ""),

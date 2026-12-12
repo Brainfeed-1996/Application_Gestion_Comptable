@@ -1,6 +1,5 @@
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -12,16 +11,16 @@ class TransactionBase(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     account_id: UUID
-    category_id: Optional[UUID] = None
-    counterparty: Optional[str] = Field(default=None, max_length=255)
-    reference: Optional[str] = Field(default=None, max_length=255)
+    category_id: UUID | None = None
+    counterparty: str | None = Field(default=None, max_length=255)
+    reference: str | None = Field(default=None, max_length=255)
     label: str = Field(max_length=500, description="Transaction label")
-    description: Optional[str] = None
+    description: str | None = None
     amount: Decimal = Field(gt=0, description="Transaction amount (positive)")
     currency: str = Field(default="EUR", min_length=3, max_length=3)
     direction: str = Field(description="debit or credit")
     transaction_date: date
-    value_date: Optional[date] = None
+    value_date: date | None = None
 
     @field_validator("direction")
     @classmethod
@@ -49,33 +48,33 @@ class TransactionCreate(TransactionBase):
 class TransactionUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    label: Optional[str] = Field(default=None, max_length=500)
-    description: Optional[str] = None
-    amount: Optional[Decimal] = Field(default=None, gt=0)
-    category_id: Optional[UUID] = None
-    reference: Optional[str] = Field(default=None, max_length=255)
+    label: str | None = Field(default=None, max_length=500)
+    description: str | None = None
+    amount: Decimal | None = Field(default=None, gt=0)
+    category_id: UUID | None = None
+    reference: str | None = Field(default=None, max_length=255)
 
 
 class TransactionResponse(BaseSchema):
     organization_id: UUID
     account_id: UUID
-    category_id: Optional[UUID] = None
-    counterparty: Optional[str] = None
-    reference: Optional[str] = None
+    category_id: UUID | None = None
+    counterparty: str | None = None
+    reference: str | None = None
     label: str
-    description: Optional[str] = None
+    description: str | None = None
     amount: Decimal
     currency: str
     exchange_rate: Decimal
     direction: str
     transaction_date: date
-    value_date: Optional[date] = None
+    value_date: date | None = None
     booking_date: date
     status: str
     source: str
-    external_id: Optional[str] = None
-    metadata: Optional[dict] = None
-    created_by: Optional[UUID] = None
+    external_id: str | None = None
+    metadata: dict | None = None
+    created_by: UUID | None = None
 
 
 class TransactionBulkImport(BaseModel):

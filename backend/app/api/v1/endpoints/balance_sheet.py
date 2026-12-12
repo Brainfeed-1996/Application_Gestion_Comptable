@@ -1,34 +1,32 @@
-from datetime import date
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
 from app.core.security import get_current_user
+from app.database import get_session
 from app.models.user import User
-from app.services.balance_sheet_service import BalanceSheetTemplateService
 from app.schemas.balance_sheet import (
-    BalanceSheetTemplateResponse,
-    BalanceSheetTemplateCreate,
-    BalanceSheetTemplateUpdate,
-    BalanceSheetDraftResponse,
+    BalanceSheetCalculatedResponse,
     BalanceSheetDraftCreate,
-    BalanceSheetDraftUpdate,
+    BalanceSheetDraftResponse,
     BalanceSheetDraftStatusUpdate,
+    BalanceSheetDraftUpdate,
     BalanceSheetDuplicateRequest,
     BalanceSheetQuickCreate,
-    BalanceSheetCalculatedResponse,
+    BalanceSheetTemplateCreate,
+    BalanceSheetTemplateResponse,
+    BalanceSheetTemplateUpdate,
     BalanceSheetValidationResponse,
 )
+from app.services.balance_sheet_service import BalanceSheetTemplateService
 
 router = APIRouter(prefix="/balance-sheet", tags=["balance-sheet"])
 
 
 @router.get("/templates", response_model=list[BalanceSheetTemplateResponse])
 async def list_templates(
-    business_type: Optional[str] = Query(None),
+    business_type: str | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -116,7 +114,7 @@ async def create_default_templates(
 async def list_drafts(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
-    status: Optional[str] = Query(None),
+    status: str | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):

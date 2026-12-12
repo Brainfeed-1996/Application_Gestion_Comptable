@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
-
-import pytest
 
 from app.models.user import User
 
@@ -69,7 +67,7 @@ class TestUserModelBasics:
 
     def test_user_with_soft_delete(self, make_user):
         user = make_user()
-        user.deleted_at = datetime.now(timezone.utc)
+        user.deleted_at = datetime.now(UTC)
         assert user.deleted_at is not None
 
     def test_user_id_is_uuid(self, make_user):
@@ -83,13 +81,13 @@ class TestUserModelBasics:
 
     def test_user_locked_until_can_be_set(self, make_user):
         user = make_user()
-        lock_time = datetime.now(timezone.utc)
+        lock_time = datetime.now(UTC)
         user.locked_until = lock_time
         assert user.locked_until == lock_time
 
     def test_user_last_login_tracking(self, make_user):
         user = make_user()
-        login_time = datetime.now(timezone.utc)
+        login_time = datetime.now(UTC)
         user.last_login_at = login_time
         user.last_login_ip = "192.168.1.10"
         assert user.last_login_at == login_time

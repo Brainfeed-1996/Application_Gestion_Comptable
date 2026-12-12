@@ -1,12 +1,11 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
 from app.core.security import get_current_user
+from app.database import get_session
 from app.models.client import Client
 from app.models.user import User
 from app.schemas.client import ClientCreate, ClientResponse, ClientUpdate
@@ -16,8 +15,8 @@ router = APIRouter(prefix="/clients", tags=["clients"])
 
 @router.get("/", response_model=list[ClientResponse])
 async def list_clients(
-    is_active: Optional[bool] = Query(None),
-    is_supplier: Optional[bool] = Query(None),
+    is_active: bool | None = Query(None),
+    is_supplier: bool | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),

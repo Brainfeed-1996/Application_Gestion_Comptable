@@ -1,6 +1,6 @@
 """Endpoints utilisateurs (profils, compat alias historiques)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -186,7 +186,7 @@ async def update_user(
         if len(str(payload["password"])) < 8:
             raise HTTPException(status_code=422, detail="Password must be at least 8 characters")
         user.password_hash = get_password_hash(str(payload["password"]))
-    user.updated_at = datetime.now(timezone.utc)
+    user.updated_at = datetime.now(UTC)
     await db.flush()
     await write_audit_log(
         db,
@@ -214,9 +214,9 @@ async def delete_user(
         raise HTTPException(status_code=400, detail="Cannot delete your own account")
     if not _is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin privileges required to delete users")
-    user.deleted_at = datetime.now(timezone.utc)
+    user.deleted_at = datetime.now(UTC)
     user.is_active = False
-    user.updated_at = datetime.now(timezone.utc)
+    user.updated_at = datetime.now(UTC)
     await db.flush()
     await write_audit_log(
         db,

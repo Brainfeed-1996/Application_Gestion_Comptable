@@ -1,9 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from app.schemas.base import BaseResponse
 
@@ -16,9 +16,9 @@ class PaymentResponse(BaseResponse):
     currency: str
     payment_type: str
     status: str
-    reference: Optional[str] = None
-    payment_date: Optional[datetime] = None
-    metadata_: Optional[dict[str, Any]] = None
+    reference: str | None = None
+    payment_date: datetime | None = None
+    metadata_: dict[str, Any] | None = None
 
 
 class PaymentCreate(BaseModel):
@@ -28,13 +28,13 @@ class PaymentCreate(BaseModel):
     currency: str = "EUR"
     payment_type: str = "invoice"
     status: Literal["pending", "processing", "completed", "failed"] = "pending"
-    reference: Optional[str] = None
-    metadata_: Optional[dict[str, Any]] = None
+    reference: str | None = None
+    metadata_: dict[str, Any] | None = None
 
 
 class PaymentUpdate(BaseModel):
-    reference: Optional[str] = None
-    metadata_: Optional[dict[str, Any]] = None
+    reference: str | None = None
+    metadata_: dict[str, Any] | None = None
 
 
 class PaymentStatusUpdate(BaseModel):

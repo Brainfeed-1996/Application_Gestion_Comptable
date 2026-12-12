@@ -5,9 +5,8 @@ Payloads souples (dict) pour tolérer les variantes du frontend
 Le solde du compte est ajusté pour les écritures `posted`.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -210,13 +209,13 @@ async def delete_category(
 # --- Transactions -------------------------------------------------------------
 @router.get("/")
 async def list_transactions(
-    account_id: Optional[UUID] = Query(None),
-    category_id: Optional[UUID] = Query(None),
-    direction: Optional[str] = Query(None),
-    status_filter: Optional[str] = Query(None, alias="status"),
-    search: Optional[str] = Query(None),
-    date_from: Optional[date] = Query(None),
-    date_to: Optional[date] = Query(None),
+    account_id: UUID | None = Query(None),
+    category_id: UUID | None = Query(None),
+    direction: str | None = Query(None),
+    status_filter: str | None = Query(None, alias="status"),
+    search: str | None = Query(None),
+    date_from: date | None = Query(None),
+    date_to: date | None = Query(None),
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=500),
     current_user: User = Depends(get_current_user),
@@ -318,7 +317,7 @@ async def update_transaction(
     was_posted = tx.status == "posted"
     if was_posted:
         await _apply_balance(db, tx.account_id, tx.direction, tx.amount, -1)
-    if "account_id" in payload and payload["account_id"]:
+    if payload.get("account_id"):
         new_account_id = to_uuid(payload["account_id"])
         if new_account_id:
             account = await db.get(Account, new_account_id)
@@ -350,7 +349,7 @@ async def update_transaction(
     if tx.status not in ("pending", "posted", "cancelled", "reconciled"):
         tx.status = "posted"
     tx.updated_by = current_user.id
-    tx.updated_at = datetime.now(timezone.utc)
+    tx.updated_at = datetime.now(UTC)
     await db.flush()
     if tx.status == "posted":
         await _apply_balance(db, tx.account_id, tx.direction, tx.amount, +1)
@@ -376,7 +375,7 @@ async def delete_transaction(
         raise HTTPException(status_code=404, detail="Transaction not found")
     if tx.status == "posted":
         await _apply_balance(db, tx.account_id, tx.direction, tx.amount, -1)
-    tx.deleted_at = datetime.now(timezone.utc)
+    tx.deleted_at = datetime.now(UTC)
     tx.updated_by = current_user.id
     await db.flush()
     return _tx_dict(tx)

@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import text
@@ -26,14 +26,14 @@ async def check_database_health(
         return {
             "status": "ok",
             "database": "connected",
-            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "checked_at": datetime.now(UTC).isoformat(),
         }
-    except Exception:
+    except Exception as exc:
         logger.exception("Database health check failed")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database unavailable",
-        )
+        ) from exc
 
 
 @router.get("/health/redis")
@@ -46,14 +46,14 @@ async def check_redis_health(
         return {
             "status": "ok" if pong else "error",
             "redis": "connected" if pong else "disconnected",
-            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "checked_at": datetime.now(UTC).isoformat(),
         }
-    except Exception:
+    except Exception as exc:
         logger.exception("Redis health check failed")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Redis unavailable",
-        )
+        ) from exc
 
 
 @router.get("/stats")
@@ -76,7 +76,7 @@ async def get_application_stats(
         "environment": settings.environment,
         "database": "connected",
         "tables": counts,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
 
 
@@ -88,12 +88,12 @@ async def clear_cache(
         client = await get_redis_client()
         await client.flushdb()
         return {"status": "ok", "message": "Cache cleared"}
-    except Exception:
+    except Exception as exc:
         logger.exception("Failed to clear cache")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Failed to clear cache",
-        )
+        ) from exc
 
 
 @router.get("/version")

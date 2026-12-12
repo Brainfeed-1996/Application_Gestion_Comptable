@@ -1,4 +1,3 @@
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
@@ -6,10 +5,10 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
 from app.core.security import get_current_user
-from app.models.user import User
+from app.database import get_session
 from app.models.bilan_history import BilanHistory
+from app.models.user import User
 
 router = APIRouter(prefix="/balance-history", tags=["balance-history"])
 

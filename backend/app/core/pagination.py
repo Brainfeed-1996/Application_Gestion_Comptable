@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,8 +10,8 @@ async def paginate_query(
     query: Selectable,
     page: int,
     limit: int,
-    search: Optional[str] = None,
-    search_fields: Optional[list[str]] = None
+    search: str | None = None,
+    search_fields: list[str] | None = None
 ) -> tuple[Selectable, int]:
     if page < 1:
         page = 1

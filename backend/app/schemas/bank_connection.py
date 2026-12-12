@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -30,13 +29,13 @@ class BankConnectionCreate(BankConnectionBase):
 class BankConnectionUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    status: Optional[str] = None
-    sync_frequency: Optional[str] = None
-    auto_import: Optional[bool] = None
+    status: str | None = None
+    sync_frequency: str | None = None
+    auto_import: bool | None = None
 
     @field_validator("sync_frequency")
     @classmethod
-    def validate_sync_frequency(cls, v: Optional[str]) -> Optional[str]:
+    def validate_sync_frequency(cls, v: str | None) -> str | None:
         if v is not None:
             allowed = {"daily", "hourly", "realtime", "weekly"}
             if v not in allowed:
@@ -49,8 +48,8 @@ class BankConnectionResponse(BaseSchema):
     provider: str
     provider_connection_id: str
     status: str
-    last_sync_at: Optional[datetime] = None
+    last_sync_at: datetime | None = None
     sync_frequency: str
     auto_import: bool
     encrypted_token: str
-    expires_at: Optional[datetime] = None
+    expires_at: datetime | None = None

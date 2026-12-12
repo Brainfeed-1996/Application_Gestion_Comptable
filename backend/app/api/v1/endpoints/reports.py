@@ -7,7 +7,6 @@ Le bilan détaillé PCG reste servi par /balance-sheet (existant).
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
@@ -156,7 +155,7 @@ async def dashboard(
 
 @router.get("/income-statement")
 async def income_statement(
-    period: Optional[str] = Query(None, description="AAAA-MM"),
+    period: str | None = Query(None, description="AAAA-MM"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
@@ -165,10 +164,10 @@ async def income_statement(
     if period:
         try:
             start = date.fromisoformat(f"{period}-01")
-        except ValueError:
+        except ValueError as exc:
             raise HTTPException(
                 status_code=422, detail="Période invalide, format attendu AAAA-MM"
-            )
+            ) from exc
     else:
         start, _ = _month_bounds(today)
     end = _add_months(start, 1)

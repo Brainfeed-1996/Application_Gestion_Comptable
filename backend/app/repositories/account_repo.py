@@ -1,6 +1,4 @@
-from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Optional
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -15,8 +13,8 @@ class AccountRepository:
         self.db = db
 
     async def get_by_id(
-        self, account_id: UUID, organization_id: Optional[UUID] = None
-    ) -> Optional[Account]:
+        self, account_id: UUID, organization_id: UUID | None = None
+    ) -> Account | None:
         query = select(Account).where(
             Account.id == account_id,
             Account.deleted_at.is_(None),
@@ -29,8 +27,8 @@ class AccountRepository:
     async def list(
         self,
         organization_id: UUID,
-        account_type: Optional[str] = None,
-        is_active: Optional[bool] = None,
+        account_type: str | None = None,
+        is_active: bool | None = None,
         page: int = 1,
         limit: int = 20,
     ) -> tuple[list[Account], int]:
@@ -81,8 +79,8 @@ class AccountRepository:
         await self.db.flush()
         return account
 
-    async def soft_delete(self, account: Account, deleted_at: Optional[datetime] = None) -> Account:
+    async def soft_delete(self, account: Account, deleted_at: datetime | None = None) -> Account:
         account.is_active = False
-        account.deleted_at = deleted_at or datetime.now(timezone.utc)
+        account.deleted_at = deleted_at or datetime.now(UTC)
         await self.db.flush()
         return account

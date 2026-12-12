@@ -1,16 +1,16 @@
 """Main entry point for FastAPI application."""
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.database import engine, create_tables, close_database
-from app.core.exceptions import AppException
 from app.api.v1.router import api_router
+from app.config import settings
+from app.core.exceptions import AppException
+from app.database import close_database, create_tables
 from app.middleware.error_handler import setup_error_handlers
 
 
