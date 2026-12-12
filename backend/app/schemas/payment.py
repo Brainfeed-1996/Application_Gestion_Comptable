@@ -35,3 +35,7 @@ class PaymentCreate(BaseModel):
 class PaymentUpdate(BaseModel):
     reference: Optional[str] = None
     metadata_: Optional[dict[str, Any]] = None
+
+
+class PaymentStatusUpdate(BaseModel):
+    status: Literal["pending", "processing", "completed", "failed"]

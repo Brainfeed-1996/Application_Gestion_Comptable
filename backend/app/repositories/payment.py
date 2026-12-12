@@ -15,10 +15,13 @@ class PaymentRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_by_id(self, payment_id: UUID) -> Optional[Payment]:
-        result = await self.db.execute(
-            select(Payment).where(Payment.id == payment_id)
-        )
+    async def get_by_id(
+        self, payment_id: UUID, organization_id: Optional[UUID] = None
+    ) -> Optional[Payment]:
+        query = select(Payment).where(Payment.id == payment_id)
+        if organization_id is not None:
+            query = query.where(Payment.organization_id == organization_id)
+        result = await self.db.execute(query)
         return result.scalar_one_or_none()
 
     async def list(
@@ -66,6 +69,27 @@ class PaymentRepository:
         await self.db.flush()
         if data.status == "completed" and data.invoice_id:
             await self._apply_to_invoice(organization_id, data.invoice_id, data.amount)
+        return payment
+
+    ALLOWED_TRANSITIONS = {
+        "pending": {"processing", "completed", "failed"},
+        "processing": {"completed", "failed"},
+        "completed": set(),
+        "failed": set(),
+    }
+
+    async def update_status(self, payment: Payment, status: str) -> Payment:
+        allowed = self.ALLOWED_TRANSITIONS.get(payment.status, set())
+        if status not in allowed:
+            raise ValueError(
+                f"Transition de statut invalide: {payment.status} -> {status}"
+            )
+        if status == "completed" and payment.invoice_id:
+            await self._apply_to_invoice(
+                payment.organization_id, payment.invoice_id, payment.amount
+            )
+        payment.status = status
+        await self.db.flush()
         return payment
 
     async def _apply_to_invoice(

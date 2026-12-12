@@ -11,6 +11,7 @@ from app.repositories.payment import PaymentRepository
 from app.schemas.payment import (
     PaymentResponse,
     PaymentCreate,
+    PaymentStatusUpdate,
 )
 from app.services.audit_service import write_audit_log
 
@@ -62,6 +63,48 @@ async def create_payment(
             "amount": payment.amount,
             "status": payment.status,
             "currency": payment.currency,
+        },
+    )
+    return payment
+
+
+@router.put("/{payment_id}/status", response_model=PaymentResponse)
+async def update_payment_status(
+    payment_id: UUID,
+    data: PaymentStatusUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    repo = PaymentRepository(db)
+    payment = await repo.get_by_id(payment_id, current_user.organization_id)
+    if not payment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment not found",
+        )
+    old_status = payment.status
+    try:
+        payment = await repo.update_status(payment, data.status)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        )
+    await write_audit_log(
+        db,
+        user=current_user,
+        action=(
+            "payment.complete"
+            if payment.status == "completed"
+            else "payment.status_change"
+        ),
+        resource_type="payments",
+        resource_id=payment.id,
+        old_value={"status": old_status},
+        new_value={
+            "status": payment.status,
+            "amount": payment.amount,
+            "currency": payment.currency,
+            "invoice_id": payment.invoice_id,
         },
     )
     return payment
