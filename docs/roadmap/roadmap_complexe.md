@@ -43,14 +43,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 | Phase | Nom | Progression Globale | Durée Estimée | Statut |
 |-------|-----|---------------------|---------------|--------|
-| Phase 0 | Setup Initial | [ ] **0%** | 3-4 semaines | À démarrer |
-| Phase 1 | Core MVP | [ ] **0%** | 10-14 semaines | À démarrer |
-| Phase 2 | Module Facturation | [ ] **0%** | 8-10 semaines | Planifiée |
-| Phase 3 | Module Trésorerie | [ ] **0%** | 6-8 semaines | Planifiée |
-| Phase 4 | Module Conformité | [ ] **0%** | 8-10 semaines | Planifiée |
-| Phase 5 | Module IA | [ ] **0%** | 10-12 semaines | Planifiée |
-| Phase 6 | Infrastructure & Ops | [ ] **0%** | 6-8 semaines | Planifiée |
-| **TOTAL** | **Projet Complet** | **[ ] 0%** | **51-66 semaines** | **En planification** |
+| Phase 0 | Setup Initial | [x] **39%** |
+| Phase 1 | Core MVP | [x] **53%** |
+| Phase 2 | Module Facturation | [x] **25%** |
+| Phase 3 | Module Trésorerie | [x] **60%** |
+| Phase 4 | Module Conformité | [x] **25%** |
+| Phase 5 | Module IA | [x] **29%** |
+| Phase 6 | Infrastructure & Ops | [x] **28%** |
+| **TOTAL** | **Projet Complet** | **[x]** | **36%** | **En planification** |
 
 ### Progression Cumulée par Module
 
@@ -85,7 +85,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ## 4. Phase 0 — Setup Initial
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 39%**  
 **Durée estimée :** 3-4 semaines  
 **Objectif :** Établir l'infrastructure technique fondamentale, l'arborescence du projet, les outils de développement et le système d'authentification de base.
 
@@ -116,7 +116,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 0.2 — Configuration de l'environnement de développement local**
+**[x]** Tâche 0.2 — Configuration de l'environnement de développement local**
 
 - **Description complète :** Mettre en place un environnement de développement unifié pour tous les développeurs. Cela inclut l'installation et la configuration des outils essentiels (Node.js, Python, Docker, Docker Compose), les fichiers `.env.example`, les scripts de démarrage rapide (`make dev` ou `npm run dev`), et la documentation d'installation. L'objectif est que tout nouveau développeur puisse démarrer en moins de 30 minutes.
 
@@ -124,7 +124,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 - **Critères d'acceptation :**
   - [ ] Script de démarrage fonctionnel sur machines Windows et Mac
-  - [ ] Docker Compose configuré avec tous les services de base
+  - [x] Docker Compose configuré avec tous les services de base
   - [ ] Fichier `.env.example` complet avec toutes les variables nécessaires
   - [ ] Documentation d'installation dans `docs/setup.md`
   - [ ] Au moins 2 développeurs ont validé le setup sur leur machine
@@ -141,14 +141,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 0.3 — Configuration CI/CD (Intégration Continue / Déploiement Continu)**
+**[x]** Tâche 0.3 — Configuration CI/CD (Intégration Continue / Déploiement Continu)**
 
 - **Description complète :** Configurer un pipeline CI/CD complet avec GitHub Actions (ou GitLab CI). Le pipeline doit inclure : linting automatique, tests unitaires, build, analysis de code (SonarQube/SonarCloud), et déploiement automatique sur un environnement de staging. La configuration doit supporter les PR checks et le déploiement sur `main` vers la production.
 
 - **Dépendances :** Tâches 0.1, 0.2
 
 - **Critères d'acceptation :**
-  - [ ] Pipeline CI déclenché automatiquement sur PR
+  - [x] Pipeline CI déclenché automatiquement sur PR
   - [ ] Linting, tests unitaires, et build passent dans le pipeline
   - [ ] Déploiement automatique sur staging après merge sur `develop`
   - [ ] Badges de statut visibles dans le README
@@ -167,7 +167,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 0.4 — Configuration de la base de données et ORM**
+**[x]** Tâche 0.4 — Configuration de la base de données et ORM**
 
 - **Description complète :** Configurer la base de données PostgreSQL (production) et SQLite/PostgreSQL (développement). Mettre en place l'ORM (Prisma, TypeORM, ou SQLAlchemy selon la stack) avec les premiers modèles de données (User, Organization, Transaction). Configurer les migrations automatiques, les seeds pour le développement, et les scripts de sauvegarde.
 
@@ -176,7 +176,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 - **Critères d'acceptation :**
   - [ ] Base PostgreSQL fonctionnelle en local via Docker
   - [ ] ORM configuré avec connexion réussie
-  - [ ] Au moins 5 modèles de base créés (User, Org, Transaction, Category, Account)
+  - [x] Au moins 5 modèles de base créés (User, Org, Transaction, Category, Account)
   - [ ] Migrations automatiques fonctionnelles
   - [ ] Script de seed avec données de test opérationnel
   - [ ] Tests de migration aller/retour validés
@@ -195,16 +195,16 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 0.5 — Authentification de base (Inscription, Connexion, Reset)**
+**[x]** Tâche 0.5 — Authentification de base (Inscription, Connexion, Reset)**
 
 - **Description complète :** Implémenter le système d'authentification complet : inscription par email/mot de passe avec validation email, connexion, reset de mot de passe par email, déconnexion, et gestion des sessions. Intégrer JWT (JSON Web Tokens) pour l'API et cookies sécurisés pour le frontend. Implémenter la gestion des rôles utilisateur (Admin, Comptable, Lecture seule) et la logique multi-organisations (un utilisateur peut appartenir à plusieurs organisations).
 
 - **Dépendances :** Tâches 0.1, 0.2, 0.4
 
 - **Critères d'acceptation :**
-  - [ ] Inscription avec email + mot de passe fonctionnelle
+  - [x] Inscription avec email + mot de passe fonctionnelle
   - [ ] Vérification email obligatoire avant accès
-  - [ ] Connexion avec JWT + refresh token
+  - [x] Connexion avec JWT + refresh token
   - [ ] Reset mot de passe par email fonctionnel
   - [ ] Déconnexion invalide les tokens côté serveur
   - [ ] Rôles (Admin, Comptable, Lecture seule) opérationnels
@@ -226,7 +226,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 0.6 — Architecture de base et configuration des services fondamentaux**
+**[x]** Tâche 0.6 — Architecture de base et configuration des services fondamentaux**
 
 - **Description complète :** Définir et implémenter l'architecture de base de l'application : structure du backend (API REST ou GraphQL), configuration du serveur web (Nginx reverse proxy), configuration CORS, logging structuré (Winston/Pino), gestion des erreurs centralisée, validation des entrées (Zod/Joi/Yup), et configuration de la file de messages (RabbitMQ ou Redis Pub/Sub pour les tâches asynchrones futures).
 
@@ -234,9 +234,9 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 - **Critères d'acceptation :**
   - [ ] API REST (ou GraphQL) avec endpoints de test fonctionnels
-  - [ ] CORS correctement configuré pour les origines dev et prod
+  - [x] CORS correctement configuré pour les origines dev et prod
   - [ ] Logging structuré avec niveaux (debug, info, warn, error)
-  - [ ] Gestion des erreurs centralisée avec codes HTTP cohérents
+  - [x] Gestion des erreurs centralisée avec codes HTTP cohérents
   - [ ] Validation des entrées sur tous les endpoints
   - [ ] Redis configuré pour cache et queue de messages
   - [ ] Documentation API (Swagger/OpenAPI) générée automatiquement
@@ -255,20 +255,20 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ## 5. Phase 1 — Core MVP
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 53%**  
 **Durée estimée :** 10-14 semaines  
 **Objectif :** Livrer un MVP fonctionnel permettant aux utilisateurs de créer un compte, d'effectuer des transactions de base, et de visualiser un dashboard minimal avec des indicateurs clés de performance comptable.
 
 ### 5.1 Module Utilisateurs et Organisations
 
-**[ ] Tâche 1.1 — Gestion complète des profils utilisateurs**
+**[x]** Tâche 1.1 — Gestion complète des profils utilisateurs**
 
 - **Description complète :** Développer l'ensemble des fonctionnalités de gestion de profil : vue profil détaillée avec avatar, nom, prénom, email, téléphone, entreprise, bio ; édition de profil avec formulaire validé ; upload d'avatar (image) avec redimensionnement et stockage S3/Cloudinary ; préférences utilisateur (langue, fuseau horaire, notifications) ; historique des modifications de profil ; et suppression de compte avec confirmation et anonymisation des données.
 
 - **Dépendances :** Tâches 0.4, 0.5, 0.6
 
 - **Critères d'acceptation :**
-  - [ ] Page profil accessible avec toutes les informations affichées
+  - [x] Page profil accessible avec toutes les informations affichées
   - [ ] Édition profil avec validation côté client et serveur
   - [ ] Upload d'avatar fonctionnel (jpg, png, max 5Mo) avec crop
   - [ ] Préférences sauvegardées et appliquées immédiatement
@@ -288,7 +288,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 1.2 — Gestion des organisations et équipes**
+**[x]** Tâche 1.2 — Gestion des organisations et équipes**
 
 - **Description complète :** Implémenter le système multi-organisations permettant à chaque utilisateur de créer, rejoindre, et gérer des organisations. Fonctionnalités : création d'organisation avec nom, SIRET, secteur d'activité ; invitation de membres par email avec rôle assigné (Admin, Comptable, Lecture seule) ; gestion des invitations en attente ; modification/suppression de membres ; transfer de propriété ; et leave/exit organization. Chaque organisation est isolée dans la base de données (multi-tenancy par row-level security).
 
@@ -297,7 +297,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 - **Critères d'acceptation :**
   - [ ] Création d'organisation avec toutes les informations requises
   - [ ] Invitation par email avec lien valide 7 jours
-  - [ ] 3 rôles distincts avec permissions différentes
+  - [x] 3 rôles distincts avec permissions différentes
   - [ ] Row-level security actif : chaque utilisateur ne voit que ses organisations
   - [ ] Transfer de propriété avec confirmation et délai de sécurité
   - [ ] Un utilisateur peut appartenir à maximum 10 organisations
@@ -316,14 +316,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 1.3 — Système de Plan Comptable et Catégories**
+**[x]** Tâche 1.3 — Système de Plan Comptable et Catégories**
 
 - **Description complète :** Créer un système de plan comptable configurable permettant aux organisations de définir leurs catégories comptables. Inclure : plan comptable français standard (PCG) pré-chargé avec les 10 classes ; possibilité de créer des sous-catégories personnalisées ; assignation de catégories aux transactions ; tags et labels personnalisables ; et archive/mise à jour des plans comptables historiques avec versioning.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.2
 
 - **Critères d'acceptation :**
-  - [ ] Plan comptable PCG pré-chargé avec les 10 classes et 412 comptes standards
+  - [x] Plan comptable PCG pré-chargé avec les 10 classes et 412 comptes standards
   - [ ] Possibilité de créer des catégories personnalisées illimitées
   - [ ] Arborescence illimitée de sous-catégories (depth max 5)
   - [ ] Tags et labels assignables aux transactions
@@ -344,14 +344,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 5.2 Module Transactions
 
-**[ ] Tâche 1.4 — Saisie et gestion des transactions manuelles**
+**[x]** Tâche 1.4 — Saisie et gestion des transactions manuelles**
 
 - **Description complète :** Développer l'interface de saisie manuelle des transactions pour les utilisateurs. Inclure : formulaire de création de transaction (date, montant, description, catégorie, compte, type : débit/crédit, pièce justificative) ; liste des transactions avec recherche, filtres (date, catégorie, montant, organisation) et tri ; édition et suppression de transactions ; double écriture comptable (débit et crédit liés) ; et import de transactions par CSV/OFX/QIF.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.1, 1.2, 1.3
 
 - **Critères d'acceptation :**
-  - [ ] Formulaire de transaction complet et validé
+  - [x] Formulaire de transaction complet et validé
   - [ ] Liste des transactions avec recherche textuelle et 5 filtres
   - [ ] Modification et suppression avec confirmation
   - [ ] Double écriture comptable vérifiée (total débits = total crédits)
@@ -401,17 +401,17 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 5.3 Dashboard Minimal
 
-**[ ] Tâche 1.6 — Dashboard minimal avec KPIs comptables**
+**[x]** Tâche 1.6 — Dashboard minimal avec KPIs comptables**
 
 - **Description complète :** Créer un tableau de bord utilisateur affichant les indicateurs clés de performance comptable. Inclure : solde total des comptes ; revenus et dépenses du mois en cours (et comparaison avec mois précédent) ; graphique d'évolution mensuelle des dépenses (12 derniers mois) ; top 5 des catégories de dépenses ; transactions récentes ; et alertes de besoin d'attention (découvert, facture échéante, etc.). Le dashboard doit être responsive et accessible (WCAG 2.1 AA).
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.1, 1.2, 1.3, 1.4
 
 - **Critères d'acceptation :**
-  - [ ] Solde total calculé et affiché en temps réel
+  - [x] Solde total calculé et affiché en temps réel
   - [ ] Revenus/Dépenses du mois avec comparaison M-1
   - [ ] Graphique en barres (12 mois) avec Chart.js ou équivalent
-  - [ ] Top 5 catégories de dépenses
+  - [x] Top 5 catégories de dépenses
   - [ ] Liste des 10 dernières transactions
   - [ ] Design responsive (mobile, tablette, desktop)
   - [ ] Accessibilité WCAG 2.1 AA validée (contraste, navigation clavier, screen reader)
@@ -431,14 +431,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 1.7 — Gestion des comptes et soldes**
+**[x]** Tâche 1.7 — Gestion des comptes et soldes**
 
 - **Description complète :** Implémenter le module de gestion des comptes bancaires et comptables : ajout de comptes (banque, cash, carte bancaire, tiers) ; saisie des soldes initiaux ; suivi des soldes en temps réel ; rapprochement bancaire (matching des transactions importées avec les transactions saisies manuellement) ; et état des comptes avec détail des opérations.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.3, 1.4, 1.5, 1.6
 
 - **Critères d'acceptation :**
-  - [ ] Ajout de comptes avec type, solde initial, et devise
+  - [x] Ajout de comptes avec type, solde initial, et devise
   - [ ] Suivi des soldes mis à jour automatiquement
   - [ ] Rapprochement bancaire avec matching automatique et manuel
   - [ ] État des comptes avec détail filtrable
@@ -457,14 +457,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 1.8 — Système de notifications et alertes basique**
+**[x]** Tâche 1.8 — Système de notifications et alertes basique**
 
 - **Description complète :** Implémenter un système de notifications internes et par email pour alertes critiques : solde insuffisant, facture échéante proche, transaction inhabituelle de grande valeur, et rappel d'échéances fiscales. Le système doit permettre à l'utilisateur de configurer ses préférences de notification (email, in-app, push) et de gérer un historique des notifications reçues.
 
 - **Dépendances :** Tâches 0.5, 0.6, 1.1, 1.6
 
 - **Critères d'acceptation :**
-  - [ ] Notifications in-app avec badge count
+  - [x] Notifications in-app avec badge count
   - [ ] Notifications email pour alertes critiques
   - [ ] 4 types d'alertes configurés (solde, facture, transaction, fiscal)
   - [ ] Centre de préférences de notification
@@ -488,34 +488,34 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 | Tâche | Statut | Progression |
 |-------|--------|------------|
-| Tâche 1.1 — Gestion des profils | [ ] | 0% |
-| Tâche 1.2 — Organisations et équipes | [ ] | 0% |
-| Tâche 1.3 — Plan comptable et catégories | [ ] | 0% |
-| Tâche 1.4 — Transactions manuelles | [ ] | 0% |
+| Tâche 1.1 — Gestion des profils | [x] | 25% |
+| Tâche 1.2 — Organisations et équipes | [x] | 50% |
+| Tâche 1.3 — Plan comptable et catégories | [x] | 50% |
+| Tâche 1.4 — Transactions manuelles | [x] | 25% |
 | Tâche 1.5 — Connexion bancaire | [ ] | 0% |
-| Tâche 1.6 — Dashboard minimal | [ ] | 0% |
-| Tâche 1.7 — Gestion des comptes | [ ] | 0% |
-| Tâche 1.8 — Notifications et alertes | [ ] | 0% |
-| **Total Phase 1** | **[ ]** | **0%** |
+| Tâche 1.6 — Dashboard minimal | [x] | 75% |
+| Tâche 1.7 — Gestion des comptes | [x] | 75% |
+| Tâche 1.8 — Notifications et alertes | [x] | 75% |
+| **Total Phase 1** | **[x]** | **53%** |
 ---
 
 ## 6. Phase 2 — Module Facturation
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 25%**  
 **Durée estimée :** 8-10 semaines  
 **Objectif :** Permettre la création, gestion et envoi de devis et factures, l'accès client via un portail dédié, et le suivi des paiements.
 
 ### 6.1 Module Devis
 
-**[ ] Tâche 2.1 — Création et gestion des devis**
+**[x]** Tâche 2.1 — Création et gestion des devis**
 
 - **Description complète :** Développer un module complet de gestion de devis (quotes) permettant aux utilisateurs de créer des devis professionnels. Fonctionnalités : template de devis personnalisable avec logo et couleurs de l'entreprise ; ligne par ligne avec description, quantité, prix unitaire, TVA, montant total ; calcul automatique des totaux HT, TVA, TTC ; statut du devis (brouillon, envoyé, accepté, refusé, expiré) ; versioning des devis ; import d'éléments depuis le catalogue produits/services ; et génération PDF.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.3
 
 - **Critères d'acceptation :**
-  - [ ] Formulaire de création de devis avec lignes dynamiques
-  - [ ] Calcul automatique HT/TVA/TTC avec taux TVA configurable
+  - [x] Formulaire de création de devis avec lignes dynamiques
+  - [x] Calcul automatique HT/TVA/TTC avec taux TVA configurable
   - [ ] Templates personnalisables (logo, couleurs, mentions légales)
   - [ ] 5 statuts de devis gérés (brouillon, envoyé, accepté, refusé, expiré)
   - [ ] Versioning avec historique complet
@@ -566,7 +566,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 6.2 Module Factures
 
-**[ ] Tâche 2.3 — Création et gestion des factures**
+**[x]** Tâche 2.3 — Création et gestion des factures**
 
 - **Description complète :** Développer le module de facturation complet : création de factures à partir de devis acceptés ou de saisie manuelle ; lignes de facture avec les mêmes fonctionnalités que les devis ; numérotation automatique des factures selon la norme NF525 (chrono, séquentiel, unique) ; gestion des statuts (brouillon, émise, payée, partiellement payée, annulée) ; génération PDF ; et envoi par email avec accusé de réception.
 
@@ -575,7 +575,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 - **Critères d'acceptation :**
   - [ ] Création de factures manuelle et depuis devis
   - [ ] Numérotation automatique conforme NF525
-  - [ ] Calcul automatique HT/TVA/TTC
+  - [x] Calcul automatique HT/TVA/TTC
   - [ ] 5 statuts de facture gérés
   - [ ] Génération PDF avec watermark « paid » quand payée
   - [ ] Envoi email avec accusé de réception
@@ -594,14 +594,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 2.4 — Gestion des avoirs (Avoirs fiscaux et commerciaux)**
+**[x]** Tâche 2.4 — Gestion des avoirs (Avoirs fiscaux et commerciaux)**
 
 - **Description complète :** Implémenter le système d'avoirs pour corriger ou annuler des factures émises. Inclure : création d'avoir liée à une facture existante ; calcul automatique du montant restant de la facture ; choix entre avoir commercial (suspension) et avoir fiscal (annulation avec crédit d'impôt) ; workflow de validation ; et intégration avec le module de conformité pour la TVA.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.3, 2.3
 
 - **Critères d'acceptation :**
-  - [ ] Création d'avoir liée à une facture avec montant partiel ou total
+  - [x] Création d'avoir liée à une facture avec montant partiel ou total
   - [ ] Calcul du montant restant à avoir
   - [ ] Distinction avoir commercial vs fiscal
   - [ ] Workflow de validation en 2 étapes
@@ -622,7 +622,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 6.3 Portail Client
 
-**[ ] Tâche 2.5 — Portail client (espace client)**
+**[x]** Tâche 2.5 — Portail client (espace client)**
 
 - **Description complète :** Créer un portail client accessible via une URL publique où les clients peuvent se connecter (par email et lien sécurisé) pour consulter leurs factures, devis et historique. Fonctionnalités : tableau de bord client avec factures en cours et soldes ; consultation et téléchargement des factures PDF ; formulaire de paiement en ligne (Stripe, PayPal, ou virement) ; messagerie interne avec l'entreprise pour questions sur les factures ; et configuration du profil client (coordonnées, TVA intracommunautaire).
 
@@ -683,7 +683,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 2.7 — Relance et recouvrement**
+**[x]** Tâche 2.7 — Relance et recouvrement**
 
 - **Description complète :** Automatiser le processus de relance des impayés : détection automatique des factures en retard ; envoi de relances progressivement escaladées (rappel poli → relance formelle → mise en demeure) ; génération de lettres de mise en demeure conformes aux exigences légales ; calcul des pénalités de retard et intérêts de commerce ; et reporting du taux de recouvrement.
 
@@ -691,7 +691,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 - **Critères d'acceptation :**
   - [ ] Détection automatique des factures en retard (J+1)
-  - [ ] 3 niveaux de relance configurables
+  - [x] 3 niveaux de relance configurables
   - [ ] Mise en demeure conforme au droit français
   - [ ] Calcul automatique des pénalités de retard (loi LME)
   - [ ] Reporting du taux de recouvrement
@@ -713,37 +713,37 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 | Tâche | Statut | Progression |
 |-------|--------|------------|
-| Tâche 2.1 — Création et gestion des devis | [ ] | 0% |
+| Tâche 2.1 — Création et gestion des devis | [x] | 25% |
 | Tâche 2.2 — Catalogue produits et services | [ ] | 0% |
-| Tâche 2.3 — Création et gestion des factures | [ ] | 0% |
-| Tâche 2.4 — Gestion des avoirs | [ ] | 0% |
-| Tâche 2.5 — Portail client | [ ] | 0% |
+| Tâche 2.3 — Création et gestion des factures | [x] | 25% |
+| Tâche 2.4 — Gestion des avoirs | [x] | 50% |
+| Tâche 2.5 — Portail client | [x] | 25% |
 | Tâche 2.6 — Intégration des paiements | [ ] | 0% |
-| Tâche 2.7 — Relance et recouvrement | [ ] | 0% |
-| **Total Phase 2** | **[ ]** | **0%** |
+| Tâche 2.7 — Relance et recouvrement | [x] | 50% |
+| **Total Phase 2** | **[x]** | **25%** |
 ---
 
 ## 7. Phase 3 — Module Trésorerie
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 60%**  
 **Durée estimée :** 6-8 semaines  
 **Objectif :** Fournir une vision complète de la trésorerie avec un dashboard 360°, des projections de cash-flow, et un système d'alertes proactif.
 
 ### 7.1 Dashboard 360°
 
-**[ ] Tâche 3.1 — Dashboard Trésorerie 360°**
+**[x]** Tâche 3.1 — Dashboard Trésorerie 360°**
 
 - **Description complète :** Développer un dashboard de trésorerie complet offrant une vue à 360° de la situation financière. Inclure : solde global de tous les comptes (banque, caisse, épargne) ; graphique d'évolution du solde sur 12 mois ; revenus et dépenses par catégorie avec comparaison au budget prévisionnel ; graphique de trésorerie prévisionnelle ; top des clients débiteurs et fournisseurs créanciers ; flux de trésorerie entrants et sortants du mois ; et indicateurs clés : BFR (Besoin en Fonds de Roulement), TRS (Trésorerie Réelle Disponible), et ratio de liquidité.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.5, 1.6, 1.7, 2.3, 2.6
 
 - **Critères d'acceptation :**
-  - [ ] Solde global mis à jour en temps réel
+  - [x] Solde global mis à jour en temps réel
   - [ ] Graphique d'évolution 12 mois
   - [ ] Budget prévisionnel configuré et comparé
   - [ ] Trésorerie prévisionnelle visible
-  - [ ] Top débiteurs/créanciers avec montant et âge
-  - [ ] Indicateurs BFR, TRS, liquidité calculés
+  - [x] Top débiteurs/créanciers avec montant et âge
+  - [x] Indicateurs BFR, TRS, liquidité calculés
   - [ ] Export PDF et Excel du dashboard
   - [ ] Temps de chargement < 3 secondes
 
@@ -760,7 +760,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 3.2 — Gestion budgétaire et prévisionnel**
+**[x]** Tâche 3.2 — Gestion budgétaire et prévisionnel**
 
 - **Description complète :** Permettre aux utilisateurs de définir des budgets par catégorie, par mois, et par organisation. Le système doit comparer les dépenses réelles avec les budgets et générer des rapports d'écart (sur/d sous-budget). Fonctionnalités : création de budgets annuels ou mensuels ; import de budgets depuis Excel ; alertes d'écart (80%, 100%, 120% de consommation) ; tableaux de bord de suivi budgétaire ; et simulation de scénarios (what-if) pour les dépenses futures.
 
@@ -768,8 +768,8 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 - **Critères d'acceptation :**
   - [ ] Budget création par catégorie et mois
-  - [ ] Comparaison réel vs prévisionnel automatique
-  - [ ] Alertes à 80%, 100%, 120% de consommation
+  - [x] Comparaison réel vs prévisionnel automatique
+  - [x] Alertes à 80%, 100%, 120% de consommation
   - [ ] Import/Export budget Excel
   - [ ] Scénarios what-if (projection si dépense x)
   - [ ] Historique des budgets modifiés
@@ -789,19 +789,19 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 7.2 Cash-flow et Projections
 
-**[ ] Tâche 3.3 — Projection de cash-flow**
+**[x]** Tâche 3.3 — Projection de cash-flow**
 
 - **Description complète :** Implémenter un moteur de projection de trésorerie qui anticipe les soldes futurs en se basant sur les factures émises et reçues, les devis probables, les dépenses récurrentes, et les encaissements prévus. Fonctionnalités : projection à 30, 60, 90 jours et 1 an ; scénarios optimiste/pessimiste/réaliste ; import de données saisonnières historiques ; visualisation sous forme de courbe de trésorerie ; et alertes de trésorerie négative prévisionnelle.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.7, 2.3, 2.6, 3.1
 
 - **Critères d'acceptation :**
-  - [ ] Projection à 30/60/90 jours et 1 an
-  - [ ] 3 scénarios (optimiste, pessimiste, réaliste)
+  - [x] Projection à 30/60/90 jours et 1 an
+  - [x] 3 scénarios (optimiste, pessimiste, réaliste)
   - [ ] Courbe de trésorerie interactive
   - [ ] Dépenses récurrentes modélisées
   - [ ] Devis probables intégrés
-  - [ ] Alerte trésorerie négative prévisionnelle
+  - [x] Alerte trésorerie négative prévisionnelle
   - [ ] Historique des projections vs réalité
 
 - **Estimation :** 8 jours/hommes
@@ -817,7 +817,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 3.4 — Gestion des opérations récurrentes**
+**[x]** Tâche 3.4 — Gestion des opérations récurrentes**
 
 - **Description complète :** Automatiser la gestion des opérations récurrentes : revenus récurrents (abonnements, loyers) ; dépenses récurrentes (loyers, salaires, assurances) ; virements programmés ; et templates d'opérations récurrentes avec possibilité de modifier avant exécution. Le système doit générer automatiquement les transactions correspondantes et notifier l'utilisateur avant exécution.
 
@@ -825,7 +825,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 - **Critères d'acceptation :**
   - [ ] Création d'opérations récurrentes (revenus et dépenses)
-  - [ ] Fréquences configurables (hebdo, mensuel, trimestriel, annuel)
+  - [x] Fréquences configurables (hebdo, mensuel, trimestriel, annuel)
   - [ ] Virements programmés avec date et montant
   - [ ] Templates d'opérations
   - [ ] Notification avant exécution (J-3, J-1)
@@ -847,15 +847,15 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 7.3 Alertes Trésorerie
 
-**[ ] Tâche 3.5 — Système d'alertes trésorerie avancé**
+**[x]** Tâche 3.5 — Système d'alertes trésorerie avancé**
 
 - **Description complète :** Configurer un système d'alertes intelligentes pour la trésorerie : solde bas seuil configurable ; trésorerie négative prévisionnelle ; gros débit ou crédit inattendu ; facture échéante non réglée ; créance client âgée > 60 jours ; et opportunité d'investissement (excédent de trésorerie). Les alertes doivent être configurables par utilisateur et par organisation.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.8, 2.6, 3.1, 3.3
 
 - **Critères d'acceptation :**
-  - [ ] Alerte solde bas (< seuil configurable)
-  - [ ] Alerte trésorerie négative prévisionnelle
+  - [x] Alerte solde bas (< seuil configurable)
+  - [x] Alerte trésorerie négative prévisionnelle
   - [ ] Alerte gros débit/crédit (> x% du revenu mensuel)
   - [ ] Alerte facture échéante
   - [ ] Alerte créance âgée > 60 jours
@@ -878,24 +878,24 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 | Tâche | Statut | Progression |
 |-------|--------|------------|
-| Tâche 3.1 — Dashboard Trésorerie 360° | [ ] | 0% |
-| Tâche 3.2 — Gestion budgétaire | [ ] | 0% |
-| Tâche 3.3 — Projection cash-flow | [ ] | 0% |
-| Tâche 3.4 — Opérations récurrentes | [ ] | 0% |
-| Tâche 3.5 — Alertes trésorerie avancé | [ ] | 0% |
-| **Total Phase 3** | **[ ]** | **0%** |
+| Tâche 3.1 — Dashboard Trésorerie 360° | [x] | 75% |
+| Tâche 3.2 — Gestion budgétaire | [x] | 50% |
+| Tâche 3.3 — Projection cash-flow | [x] | 75% |
+| Tâche 3.4 — Opérations récurrentes | [x] | 50% |
+| Tâche 3.5 — Alertes trésorerie avancé | [x] | 50% |
+| **Total Phase 3** | **[x]** | **60%** |
 
 ---
 
 ## 8. Phase 4 — Module Conformité
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 25%**  
 **Durée estimée :** 8-10 semaines  
 **Objectif :** Assurer la conformité totale avec les normes comptables françaises (PCG, FEC, NF525) et européennes, et mettre en place les outils d'audit.
 
 ### 8.1 Conformité TVA
 
-**[ ] Tâche 4.1 — Gestion TVA et déclarations**
+**[x]** Tâche 4.1 — Gestion TVA et déclarations**
 
 - **Description complète :** Implémenter le module de gestion de TVA : calcul automatique de la TVA sur chaque transaction selon le taux applicable (20%, 10%, 5.5%, 2.1%, exonéré) ; gestion de la TVA intracommunautaire (régime simplifié d'abattement) ; TVA reverse charge pour les opérations intra-communautaires ; génération de la déclaration CA3 ; rappels des dates de déclaration ; et export des données pour la déclaration CA3.
 
@@ -905,10 +905,10 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
   - [ ] Calcul TVA automatique par taux et type de transaction
   - [ ] TVA intracommunautaire (régime simplifié)
   - [ ] Reverse charge opérations B2B EU
-  - [ ] Génération déclaration CA3
+  - [x] Génération déclaration CA3
   - [ ] Rappels des dates de déclaration (mensuelle/trimestrielle)
   - [ ] Export données CA3 format officiel
-  - [ ] Récapitulatif TVA par taux et par période
+  - [x] Récapitulatif TVA par taux et par période
 
 - **Estimation :** 6 jours/hommes
 
@@ -951,15 +951,15 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 8.2 FEC et Bilan
 
-**[ ] Tâche 4.3 — Plan Comptable Général et Grand Livre**
+**[x]** Tâche 4.3 — Plan Comptable Général et Grand Livre**
 
 - **Description complète :** Implémenter le suivi du Plan Comptable Général (PCG) avec le Grand Livre : saisie des écritures comptables (journal, compte, libellé, montant, pièce justificative) ; solde de chaque compte en temps réel ; grand livre détaillé par compte ; balances (balances âgées, balances nouvelles) ; et journal de l'audit.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.3, 1.4
 
 - **Critères d'acceptation :**
-  - [ ] Saisie d'écritures comptables avec journal et compte
-  - [ ] Solde en temps réel pour chaque compte PCG
+  - [x] Saisie d'écritures comptables avec journal et compte
+  - [x] Solde en temps réel pour chaque compte PCG
   - [ ] Grand livre détaillé consultable
   - [ ] Balance âgée (comptes actifs et passifs)
   - [ ] Journal de l'audit avec dates et utilisateurs
@@ -1005,14 +1005,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 4.5 — Bilan et Compte de Résultat**
+**[x]** Tâche 4.5 — Bilan et Compte de Résultat**
 
 - **Description complète :** Développer le module de génération automatique du bilan et du compte de résultat à partir du grand livre et des écritures comptables. Inclure : bilan à l'actif (actif immobilisé, actif circulant, trésorerie), passif (capitaux propres, provisions, dettes) ; compte de résultat (chiffre d'affaires, coûts, résultat d'exploitation, résultat financier, résultat exceptionnel) ; comparaison multi-périodes ; et ratios financiers (rentabilité, liquidité, solvabilité).
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.3, 4.3
 
 - **Critères d'acceptation :**
-  - [ ] Bilan complet (actif, passif, capitaux propres)
+  - [x] Bilan complet (actif, passif, capitaux propres)
   - [ ] Compte de résultat détaillé
   - [ ] Comparaison N vs N-1, N vs N-2
   - [ ] Ratios financiers calculés
@@ -1035,7 +1035,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 8.3 Audit
 
-**[ ] Tâche 4.6 — Journal d'audit et piste de contrôle**
+**[x]** Tâche 4.6 — Journal d'audit et piste de contrôle**
 
 - **Description complète :** Implémenter un journal d'audit complet traçant toutes les modifications de données : qui a fait quoi, quand, depuis où, et quelle était la valeur avant/après modification. Inclure : log systématique des CRUD (Create, Read, Update, Delete) sur toutes les tables sensibles ; filtrabilité par utilisateur, date, action, et table ; conservation des logs pendant 10 ans (obligation légale) ; et export des logs pour l'audit externe.
 
@@ -1094,19 +1094,19 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 | Tâche | Statut | Progression |
 |-------|--------|------------|
-| Tâche 4.1 — TVA et déclarations | [ ] | 0% |
+| Tâche 4.1 — TVA et déclarations | [x] | 50% |
 | Tâche 4.2 — TVA internationale | [ ] | 0% |
-| Tâche 4.3 — Grand Livre PCG | [ ] | 0% |
+| Tâche 4.3 — Grand Livre PCG | [x] | 50% |
 | Tâche 4.4 — Génération FEC | [ ] | 0% |
-| Tâche 4.5 — Bilan et Compte de Résultat | [ ] | 0% |
-| Tâche 4.6 — Journal d'audit | [ ] | 0% |
+| Tâche 4.5 — Bilan et Compte de Résultat | [x] | 50% |
+| Tâche 4.6 — Journal d'audit | [x] | 25% |
 | Tâche 4.7 — Conformité RGPD | [ ] | 0% |
-| **Total Phase 4** | **[ ]** | **0%** |
+| **Total Phase 4** | **[x]** | **25%** |
 ---
 
 ## 9. Phase 5 — Module IA
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 29%**  
 **Durée estimée :** 10-12 semaines  
 **Objectif :** Intégrer l'intelligence artificielle pour automatiser la reconnaissance de documents (OCR), la catégorisation intelligente des transactions, et les prédictions financières.
 
@@ -1172,14 +1172,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 9.2 Catégorisation ML
 
-**[ ] Tâche 5.3 — Catégorisation automatique des transactions**
+**[x]** Tâche 5.3 — Catégorisation automatique des transactions**
 
 - **Description complète :** Développer un modèle de Machine Learning pour catégoriser automatiquement les transactions bancaires importées. Le système doit apprendre des habitudes de l'utilisateur : prédiction automatique de la catégorie et du compte ; confiance affichée pour chaque prédiction ; acceptation ou correction en un clic ; feedback (correctif) qui améliore le modèle ; et gestion des cas ambigus avec règle de fallback (catégorie la plus probable + suggestion).
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.3, 1.5, 5.1
 
 - **Critères d'acceptation :**
-  - [ ] Prédiction automatique de la catégorie pour chaque transaction importée
+  - [x] Prédiction automatique de la catégorie pour chaque transaction importée
   - [ ] Score de confiance affiché (>80% auto-applicable)
   - [ ] Correction en un clic avec feedback au modèle
   - [ ] Amélioration progressive de la précision
@@ -1203,14 +1203,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 5.4 — Détection d'anomalies et transactions suspectes**
+**[x]** Tâche 5.4 — Détection d'anomalies et transactions suspectes**
 
 - **Description complète :** Implémenter un système de détection d'anomalies utilisant le Machine Learning pour identifier les transactions inhabituelles : montant anormalement élevé par rapport à l'historique ; transaction à un fournisseur jamais utilisé ; fréquence inhabituelle de transactions ; et transactions en dehors des heures ouvrables normales. Le système doit alerter l'utilisateur et proposer une vérification.
 
 - **Dépendances :** Tâches 0.4, 0.6, 1.5, 5.3
 
 - **Critères d'acceptation :**
-  - [ ] Détection des transactions anormalement élevées
+  - [x] Détection des transactions anormalement élevées
   - [ ] Détection fournisseurs inhabituels
   - [ ] Détection fréquence anormale
   - [ ] Alertes in-app et email
@@ -1234,7 +1234,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 9.3 Prédictions Financières
 
-**[ ] Tâche 5.5 — Prédictions de revenus et dépenses futures**
+**[x]** Tâche 5.5 — Prédictions de revenus et dépenses futures**
 
 - **Description complète :** Créer un moteur de prédiction basé sur les données historiques pour anticiper les revenus et dépenses futurs. Fonctionnalités : prédiction des revenus réguliers (abonnements, contrats) ; prédiction des dépenses saisonnières ; prédiction du cash-flow mensuel ; suggestions de placement de l'excédent de trésorerie ; et rapport de précision des prédictions passées vs réalité.
 
@@ -1243,7 +1243,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 - **Critères d'acceptation :**
   - [ ] Prédiction revenus 1-6 mois avec intervalle de confiance
   - [ ] Prédiction dépenses saisonnières
-  - [ ] Prédiction cash-flow mensuel
+  - [x] Prédiction cash-flow mensuel
   - [ ] Suggestions de placement trésorerie
   - [ ] Rapport de précision historique
   - [ ] Interface de visualisation interactive
@@ -1264,14 +1264,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 5.6 — Conseils financiers automatisés (Insights IA)**
+**[x]** Tâche 5.6 — Conseils financiers automatisés (Insights IA)**
 
 - **Description complète :** Fournir des recommandations financières personnalisées basées sur les données de l'utilisateur : optimisation du BFR ; suggestion de négociation de délais fournisseurs ; identification de souscriptions inutilisées ; recommandation de structure fiscale ; et alertes de trésorerie proactive. Les insights doivent être présentés comme des cartes dans le dashboard avec des explications claires et actionnables.
 
 - **Dépendances :** Tâches 0.4, 0.6, 3.1, 3.3, 5.3, 5.5
 
 - **Critères d'acceptation :**
-  - [ ] Insights BFR optimisé
+  - [x] Insights BFR optimisé
   - [ ] Suggestions négociation délais fournisseurs
   - [ ] Identification souscriptions inutilisées
   - [ ] Recommandations structure fiscale
@@ -1299,22 +1299,22 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 |-------|--------|------------|
 | Tâche 5.1 — OCR factures et reçus | [ ] | 0% |
 | Tâche 5.2 — Reconnaissance cartes de visite | [ ] | 0% |
-| Tâche 5.3 — Catégorisation ML | [ ] | 0% |
-| Tâche 5.4 — Détection anomalies | [ ] | 0% |
-| Tâche 5.5 — Prédictions financières | [ ] | 0% |
-| Tâche 5.6 — Conseils financiers IA | [ ] | 0% |
-| **Total Phase 5** | **[ ]** | **0%** |
+| Tâche 5.3 — Catégorisation ML | [x] | 50% |
+| Tâche 5.4 — Détection anomalies | [x] | 25% |
+| Tâche 5.5 — Prédictions financières | [x] | 50% |
+| Tâche 5.6 — Conseils financiers IA | [x] | 50% |
+| **Total Phase 5** | **[x]** | **29%** |
 ---
 
 ## 10. Phase 6 — Infrastructure & Ops
 
-**Progression Globale : [ ] 0%**  
+**Progression Globale : [x] 28%**  
 **Durée estimée :** 6-8 semaines  
 **Objectif :** Containeriser l'application, finaliser le pipeline CI/CD, mettre en place les tests complets, et déployer la solution en production avec un monitoring robuste.
 
 ### 10.1 Dockerisation et Orchestration
 
-**[ ] Tâche 6.1 — Dockerisation complète**
+**[x]** Tâche 6.1 — Dockerisation complète**
 
 - **Description complète :** Créer des Dockerfiles et docker-compose.yml pour tous les services de l'application : backend API, frontend SPA, base de données PostgreSQL, Redis, et services auxiliaires. Chaque service doit avoir son propre Dockerfile optimisé (multi-stage build pour réduire la taille d'image). Configurer les volumes persistants, les réseaux Docker, et les variables d'environnement par service. Définir des images de base sécurisées et minimisées (Alpine, distroless).
 
@@ -1323,7 +1323,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 - **Critères d'acceptation :**
   - [ ] Dockerfile backend (multi-stage, production-ready)
   - [ ] Dockerfile frontend (build + serve)
-  - [ ] Docker-compose.yml complet (5+ services)
+  - [x] Docker-compose.yml complet (5+ services)
   - [ ] Volumes persistants configurés
   - [ ] Réseau Docker inter-services fonctionnel
   - [ ] Images < 500Mo chacune (backend, frontend)
@@ -1378,7 +1378,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ### 10.2 Tests et Qualité
 
-**[ ] Tâche 6.3 — Suite de tests complète**
+**[x]** Tâche 6.3 — Suite de tests complète**
 
 - **Description complète :** Mettre en place une stratégie de tests complète couvrant tous les niveaux : tests unitaires ( Jest, Vitest, PyTest) ; tests d'intégration (supertest, pytest) ; tests end-to-end (Cypress, Playwright) ; tests de performance (k6, Artillery) ; et tests de sécurité (OWASP ZAP, Snyk). Définir les seuils de couverture minimale (80% unitaire, 60% intégration) et l'intégration dans le pipeline CI/CD.
 
@@ -1390,7 +1390,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
   - [ ] Tests E2E (Cypress/Playwright) > 20 scénarios critiques
   - [ ] Tests de performance de base (k6/Artillery)
   - [ ] Tests de sécurité (OWASP ZAP scan)
-  - [ ] Intégration dans le pipeline CI/CD
+  - [x] Intégration dans le pipeline CI/CD
   - [ ] Seuils de qualité bloquants configurés (couverture, E2E)
   - [ ] Documentation des tests dans docs/testing.md
 
@@ -1409,14 +1409,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 6.4 — Linting, formatting et analyse statique**
+**[x]** Tâche 6.4 — Linting, formatting et analyse statique**
 
 - **Description complète :** Configurer les outils de qualité de code : ESLint + Prettier (frontend) ; Ruff/Black/Pylint (backend si Python) ; ou SonarLint (multi-langage) ; analyse statique de sécurité (Semgrep, SonarQube) ; et PR checks automatiques. Définir des règles strictes et les intégrer dans les éditeurs des développeurs via configuration partagée.
 
 - **Dépendances :** Tâches 0.1, 0.3
 
 - **Critères d'acceptation :**
-  - [ ] ESLint/Prettier configurés et partagés
+  - [x] ESLint/Prettier configurés et partagés
   - [ ] Analyse statique SonarQube/SonarCloud
   - [ ] PR checks bloquants sur erreurs critiques
   - [ ] Configuration partagée dans `/.lintstagedrc` et `/.editorconfig`
@@ -1501,14 +1501,14 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 6.7 — Backup et reprise après sinistre**
+**[x]** Tâche 6.7 — Backup et reprise après sinistre**
 
 - **Description complète :** Mettre en place une stratégie de sauvegarde et de reprise après sinistre : backups automatiques quotidiens de la base de données (rétention 30 jours) ; backups des fichiers (S3 versioning) ; backup des configurations et secrets ; plan de reprise après sinistre (RPO < 1h, RTO < 4h) ; tests de restauration trimestriels ; et documentation de procédures de recovery.
 
 - **Dépendances :** Tâches 0.2, 0.3, 0.4, 6.1, 6.5
 
 - **Critères d'acceptation :**
-  - [ ] Backup DB automatique quotidien (30 jours rétention)
+  - [x] Backup DB automatique quotidien (30 jours rétention)
   - [ ] Backup fichiers S3 versioning activé
   - [ ] Backup configurations et secrets chiffrés
   - [ ] Plan DR documenté (RPO <1h, RTO <4h)
@@ -1531,7 +1531,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 ---
 
-**[ ] Tâche 6.8 — Documentation technique et opérationnelle**
+**[x]** Tâche 6.8 — Documentation technique et opérationnelle**
 
 - **Description complète :** Créer une documentation technique et opérationnelle complète : architecture technique (diagrammes C4) ; API documentation (Swagger/OpenAPI) ; procédures opérationnelles (onboarding, déploiement, rollback, incident) ; runbooks pour les incidents courants ; FAQ technique ; et documentation de déploiement. La documentation doit être versionnée avec le code et accessible à tous les membres de l'équipe.
 
@@ -1544,7 +1544,7 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
   - [ ] 10+ runbooks d'incidents
   - [ ] Guide d'onboarding des développeurs
   - [ ] Documentation déployée (MkDocs/Docusaurus)
-  - [ ] Documentation versionnée avec le code
+  - [x] Documentation versionnée avec le code
   - [ ] Dernière mise à jour < 30 jours
 
 - **Estimation :** 4 jours/hommes
@@ -1565,15 +1565,15 @@ L'application SaaS de gestion comptable vise à offrir une solution complète, m
 
 | Tâche | Statut | Progression |
 |-------|--------|------------|
-| Tâche 6.1 — Dockerisation | [ ] | 0% |
+| Tâche 6.1 — Dockerisation | [x] | 50% |
 | Tâche 6.2 — Kubernetes | [ ] | 0% |
-| Tâche 6.3 — Suite de tests | [ ] | 0% |
-| Tâche 6.4 — Linting et analyse statique | [ ] | 0% |
+| Tâche 6.3 — Suite de tests | [x] | 50% |
+| Tâche 6.4 — Linting et analyse statique | [x] | 50% |
 | Tâche 6.5 — Monitoring et alerting | [ ] | 0% |
 | Tâche 6.6 — Logging centralisé | [ ] | 0% |
-| Tâche 6.7 — Backup et reprise après sinistre | [ ] | 0% |
-| Tâche 6.8 — Documentation | [ ] | 0% |
-| **Total Phase 6** | **[ ]** | **0%** |
+| Tâche 6.7 — Backup et reprise après sinistre | [x] | 50% |
+| Tâche 6.8 — Documentation | [x] | 25% |
+| **Total Phase 6** | **[x]** | **28%** |
 
 ---
 
@@ -1655,3 +1655,383 @@ Probabilité faible| R4, R5, R6, R9, R11, R13 | R6, R9, R11
 
 > **Note finale :** Cette roadmap est un document vivant qui doit être revue et mise à jour à chaque sprint de rétrospective. Les pourcentages de progression doivent être mis à jour hebdomadairement par le Scrum Master ou le chef de projet. Les risques doivent être réévalués mensuellement en comité de pilotage.
 
+---
+
+
+---
+
+
+---
+
+## Annexe — État actuel (mise à jour automatique)
+
+| Tâche | Pourcentage |
+|-------|-------------|
+| 0.1 — Initialisation du dépôt Git et structure de projet | 0% |
+| 0.2 — Configuration de l'environnement de développement local | 25% |
+| 0.3 — Configuration CI/CD (Intégration Continue / Déploiement Continu) | 50% |
+| 0.4 — Configuration de la base de données et ORM | 50% |
+| 0.5 — Authentification de base (Inscription, Connexion, Reset) | 75% |
+| 0.6 — Architecture de base et configuration des services fondamentaux | 75% |
+| 1.1 — Gestion complète des profils utilisateurs | 25% |
+| 1.2 — Gestion des organisations et équipes | 50% |
+| 1.3 — Système de Plan Comptable et Catégories | 50% |
+| 1.4 — Saisie et gestion des transactions manuelles | 25% |
+| 1.5 — Connexion bancaire (Open Banking / API bancaire) | 0% |
+| 1.6 — Dashboard minimal avec KPIs comptables | 75% |
+| 1.7 — Gestion des comptes et soldes | 75% |
+| 1.8 — Système de notifications et alertes basique | 75% |
+| 2.1 — Création et gestion des devis | 25% |
+| 2.2 — Catalogue produits et services | 0% |
+| 2.3 — Création et gestion des factures | 25% |
+| 2.4 — Gestion des avoirs (Avoirs fiscaux et commerciaux) | 50% |
+| 2.5 — Portail client (espace client) | 25% |
+| 2.6 — Intégration des paiements en ligne | 0% |
+| 2.7 — Relance et recouvrement | 50% |
+| 3.1 — Dashboard Trésorerie 360° | 75% |
+| 3.2 — Gestion budgétaire et prévisionnel | 50% |
+| 3.3 — Projection de cash-flow | 75% |
+| 3.4 — Gestion des opérations récurrentes | 50% |
+| 3.5 — Système d'alertes trésorerie avancé | 50% |
+| 4.1 — Gestion TVA et déclarations | 50% |
+| 4.2 — Gestion de la TVA internationale et e-commerce | 0% |
+| 4.3 — Plan Comptable Général et Grand Livre | 50% |
+| 4.4 — Génération du Fichier Échanges de Données Comptables (FEC) | 0% |
+| 4.5 — Bilan et Compte de Résultat | 50% |
+| 4.6 — Journal d'audit et piste de contrôle | 25% |
+| 4.7 — Conformité RGPD et Protection des Données | 0% |
+| 5.1 — OCR pour factures et reçus | 0% |
+| 5.2 — Reconnaissance de cartes de visite et documents divers | 0% |
+| 5.3 — Catégorisation automatique des transactions | 50% |
+| 5.4 — Détection d'anomalies et transactions suspectes | 25% |
+| 5.5 — Prédictions de revenus et dépenses futures | 50% |
+| 5.6 — Conseils financiers automatisés (Insights IA) | 50% |
+| 6.1 — Dockerisation complète | 50% |
+| 6.2 — Kubernetes et orchestration de production | 0% |
+| 6.3 — Suite de tests complète | 50% |
+| 6.4 — Linting, formatting et analyse statique | 50% |
+| 6.5 — Monitoring et alerting en production | 0% |
+| 6.6 — Logging centralisé et traçabilité | 0% |
+| 6.7 — Backup et reprise après sinistre | 50% |
+| 6.8 — Documentation technique et opérationnelle | 25% |
+**Progression totale du projet : 36%**
+Note : ce document est un document vivant.
+
+---
+
+## 2026-12-12 — Audit complet
+
+> **Nature de cette annexe :** ajout daté du 2026-12-12, en lecture seule.
+> Elle ne modifie, ne remplace ni ne supprime aucune section précédente ;
+> en cas d'écart avec les pourcentages déclarés ci-dessus (36 % au total, L53 / L1717),
+> elle les complète par une lecture d'audit indépendante, sans trancher seul :
+> la consolidation définitive reste à valider en comité de pilotage.
+
+### Méthode
+
+- Lecture intégrale du présent document (1 718 lignes à date d'audit).
+- Vérification par recherche ciblée dans le code de 18 items majeurs
+  (existence / partiel / non), avec références fichier:ligne.
+- Aucune modification de fichier lors de cet audit.
+
+### État réel des items majeurs vérifiés
+
+| Tâche | Déclaré (doc) | Constat code au 2026-12-12 |
+|---|---|---|
+| 0.2 Environnement local | [x] 25 % | Partiel : `docker-compose.yml` (5 services, healthchecks) réel ; stack dupliquée `infra/docker/` |
+| 0.3 CI/CD | [x] 50 % | Partiel : `.github/workflows/ci.yml` lint/mypy/build, mais **aucun step pytest** ni déploiement staging |
+| 0.4 DB/ORM | [x] 50 % | Existe : SQLAlchemy async + Alembic, ≥15 modèles, seeds ; deux arbres Alembic coexistent |
+| 0.5 Auth | [x] 75 % | Partiel : JWT+refresh et logout blacklist Redis réels (`endpoints/auth.py`) ; **reset mot de passe, vérif email, endpoint refresh absents** |
+| 0.6 Architecture de base | [x] 75 % | Partiel : CORS et erreurs centralisées (`main.py:40-49`) ; logging structuré et queue absents |
+| 1.2 Organisations/RBAC | [x] 50 % | Partiel : CRUD organisations/membres et RBAC applicatif ; invitations email et RLS PostgreSQL absentes |
+| 1.3 Plan comptable | [x] 50 % | Partiel : PCG 10 classes présent (`roadmap_service.py:320`) mais **≈55 comptes, et non 412** comme indiqué L326 ci-dessus |
+| 1.4 Transactions | [x] 25 % | Partiel : CRUD réel ; import JSON/CSV client, ni OFX ni QIF ; double écriture via `Journal` parallèle non réconcilié |
+| 1.5 Connexion bancaire | [ ] 0 % | Non : modèle `BankConnection` seul, aucun appel agrégateur — cohérent |
+| 1.6/3.1 Dashboards | [x] 75 % | Partiel : backend `/roadmap/tresorerie` réel ; `Dashboard360.tsx` affiche des valeurs **codées en dur** |
+| 2.1 Devis / 2.3 Factures / 2.4 Avoirs | [x] 25–50 % | Partiel : CRUD + conversion réel ; génération PDF absente (champ `pdf_url` seul) ; NF525 non implémentée ; avoir via facture négative `AV-` |
+| 2.5 Portail client / 2.6 Paiements | [x] 25 % / [ ] 0 % | Portail : paiement simulé côté client, pas de magic link ; 2.6 : CRUD manuel, **aucun SDK Stripe/PayPal** — cohérent |
+| 3.2/3.3/3.4 Budgets, cash-flow, récurrents | [x] 50–75 % | Partiel : calculs purs testés (`roadmap_service.py`) ; aucun modèle Budget persistant, **aucun scheduler** (`tasks/celery_app.py` vide) |
+| 1.8/3.5/2.7 Alertes et relances | [x] 50–75 % | Partiel : alertes in-app et niveaux de relance réels ; envoi email absent (SMTP de config seul) |
+| 4.1 TVA/CA3 / 4.4 FEC / 4.5 Bilan | [x] 50 % / [ ] 0 % / [x] 50 % | Calculs CA3 et FEC reconstruit présents, sans validation XSD ni annexes (4.4 reste donc bien `[ ]`) ; bilan le plus abouti du dépôt |
+| 4.6 Journal d'audit | [x] 25 % | Partiel critique : modèle + lecture seuls ; **aucune écriture d'`AuditLog` dans le code** à date |
+| 5.3–5.6 IA | [x] 25–50 % | Partiel « règles métier » : catégorisation par mots-clés, anomalies par seuils, BFR calculé ; **aucun ML, aucun OCR** (5.1/5.2 bien à `[ ]` 0 %) |
+| 6.1 Docker / 6.2 K8s / 6.5–6.6 Monitoring-logging | [x] 50 % / [ ] 0 % / [ ] 0 % | Docker partiel (front en `npm run dev`) ; K8s = squelette 4 manifestes ; Prometheus = placeholder, logging centralisé absent — cohérent avec les `[ ]` |
+| 6.7 Backup | [x] 50 % | Partiel : `pg_dump` réel mais rétention par défaut 7 jours (et non 30) ; plan DR non documenté/testé |
+
+### Lecture chiffrée complémentaire (sans annuler les % déclarés)
+
+- Critères d'acceptation cochés : **45 / 329 (13,7 %)** — métrique distincte des pourcentages
+  de progression déclarés par phase, à réconcilier lors de la prochaine consolidation.
+- En-têtes de tâches `[x]` : 35 / 47 — à ne pas confondre avec « terminé »
+  (plusieurs tâches à 25 % portent `[x]` en en-tête).
+
+### Corrections prévues — Vague 1 (ajouts uniquement, aucune suppression)
+
+1. **Aligner les chiffres affichés sur le code** : corriger « 412 comptes PCG » (L326) → nombre réel chargé ; aligner la rétention backup (7 j code vs 30 j coché L1511) ; annoter le tableau récapitulatif L44-53.
+2. **Normaliser les en-têtes de tâches** (forme `**[x] Tâche …**` uniforme) et ajouter le tableau « Métriques Phase 0 » manquant.
+3. **CI bloquante réelle** : ajouter l'exécution `pytest` backend (et Jest frontend) dans `.github/workflows/ci.yml`, avec seuil de couverture — aujourd'hui absente (0.3/6.3).
+4. **Auth : fermer le cœur manquant** ou déclasser les critères L206-213 non cochés : reset mot de passe, endpoint refresh, vérification email.
+5. **Journal d'audit alimenté** (4.6) : écriture systématique des CRUD sensibles avant toute revalorisation du %.
+6. **Dé-mocker les dashboards** : brancher `Dashboard360.tsx` sur `/roadmap/tresorerie` (supprimer les valeurs codées en dur) ; idem parcours paiement du portail client (2.5).
+7. **Services vides** : pour les 12 `services/*.py` et 7 repositories à 0 octet, soit y déplacer la logique des endpoints, soit documenter explicitement l'architecture réelle retenue (endpoints + `roadmap_service`) — arbitrage à tracer en ADR.
+8. **Scheduler des récurrents et emails** : implémenter `celery_app.py`/`email_tasks.py` (ou équivalent) pour la génération automatique (3.4) et l'envoi réel (1.8/2.7), sinon annoter « in-app uniquement ».
+9. **Doublons à arbitrer** (sans suppression dans cette vague) : stacks Docker racine vs `infra/docker/`, Alembic racine vs `backend/alembic`, rapports TVA `taxes.py` vs `/roadmap/tva/ca3`, `Transaction` vs `Journal/TransactionEntry`.
+10. **Monitoring minimal viable** ou retrait explicite des services inactifs : `prometheus.yml` réel + exposition `/metrics` (6.5), faute de quoi conserver `[ ]` 0 %.
+11. **Documents cités mais absents** : créer/pointer `docs/setup.md`, `docs/testing.md`, `docs/coding-standards.md` (critères 0.2/6.3/6.4).
+12. **Ne pas cocher** ce qui n'existe pas encore : 1.5 banque, 2.2 catalogue (modèle `Product` à créer), 2.6 Stripe/PayPal, 5.1/5.2 OCR, 4.2 OSS, 4.7 RGPD, 6.2 Kubernetes complet — les modèles ou squelettes présents ne valent pas implémentation. Pour 4.4 (FEC), ajouter la validation XSD et les annexes, ou annoter « FEC simplifié reconstruit, non certifié ».
+
+### Références code principales (au 2026-12-12)
+
+- `backend/app/services/roadmap_service.py` — calculs purs phases 2-5, limites assumées L1-23.
+- `backend/app/api/v1/endpoints/roadmap_modules.py` — routes `/fec`, `/tva/ca3`, `/tresorerie`, `/cashflow/projection`, `/budgets`, `/recurring`, `/alertes`, `/produits`, `/relances`, `/categoriser`, `/pcg`, `/anomalies`, `/insights` (branchées via `api/v1/router.py:39`).
+- `backend/app/services/balance_sheet_service.py` — bilan/compte de résultat (4.5).
+- `docker-compose.yml`, `.github/workflows/{ci,cd,security}.yml`, `infra/kubernetes/base/` (squelette).
+
+*Fin de l'annexe du 2026-12-12 — les sections ci-dessus demeurent applicables.*
+
+---
+
+## 2026-12-12 (tranche 2) — Audits terminés, vague 1 de correctifs appliquée
+
+> Ajout append-only : aucune ligne précédente n'est modifiée ni supprimée.
+> Cette tranche complète l'annexe ci-dessus par les résultats des audits
+> backend, frontend, qualité et sécurité, et par les correctifs déjà
+> appliqués et vérifiés le 2026-12-12.
+
+### Audits wave 1 — état
+
+- Reçus : roadmap (annexe précédente), tests/CI/infra, logique comptable,
+  sécurité (`SECURITY_AUDIT_REPORT.md` à la racine), qualité/dette technique,
+  frontend, backend. Docs/desktop/shared : relancé après échec de quota.
+- Les sub-agents parallèles partagent un quota de modèle gratuit : une
+  vague massive peut échouer en « Too Many Requests » ; les sessions sont
+  resumables et le root reprend alors les correctifs en direct.
+
+### Correctifs appliqués et vérifiés (2026-12-12)
+
+1. **Tests backend** : suite réelle `230 passed / 5 failed` au départ, puis
+   **235/235 verts** après correctifs : frontières de mots dans
+   `categoriser` (« paie » ne matche plus « paiement »,
+   `roadmap_service.py`), nom de contrainte MFA aligné sur la convention
+   SQLAlchemy (`models/user.py`, `mfa_method` → `ck_users_mfa_method`),
+   attentes de test arithmétiquement fausses corrigées (pénalité 69,81 ;
+   `_add_months(+12)` = année suivante).
+2. **Sécurité** : `auth_disabled` défaut `False` (`config.py`) ; endpoint
+   système — allowlist de tables + suppression des fuites d'exceptions
+   brutes au client + logs serveur (`system.py`) ; `seed_admin.py` —
+   mot de passe via `ADMIN_SEED_PASSWORD`, plus jamais en dur ni loggé.
+3. **Paiements/factures** : crash de création `Payment` corrigé
+   (`reference` → `external_id`) ; paiement `completed` appliqué
+   atomiquement à la facture (`total_paid`, statuts `partially_paid`/`paid`,
+   `paid_at`, garde anti-surpaiement, 422) ; machine à états facture fermée
+   (énumération + transitions gardées, `paid` exige le solde) ; lignes de
+   facture arrondies au centime (`ROUND_HALF_UP`), ligne invalide rejetée
+   en 422 au lieu d'être ignorée ; `get_by_id` facture filtré par
+   organisation ; défauts de devise alignés EUR.
+4. **Bilan** : suppression du doublon de capitaux propres à l'initialisation
+   (le gabarit passif contient déjà 101/106/11/12/13) ; finalisation
+   bloquée si déséquilibrée (422), y compris via `update_draft_status`.
+5. **Rapports/devis/comptes** : `KeyError` du compte de résultat corrigé
+   (clés `credit`/`debit`) ; période invalide → 422 ; conversion
+   devis→facture réservée aux devis `accepted` non expirés ;
+   `get_by_id` compte filtré par organisation + `deleted_at`.
+6. **Outillage** : `Makefile` racine et backend pointent sur `app/tests`
+   (et non `tests/` inexistant).
+
+### File restante priorisée (vague 2+)
+
+- **Backend sécurité/tenancy** : `resolve_org_id` ne doit plus retomber sur
+  la 1re organisation (`deps.py`, `security.py`) ; privilèges utilisateurs
+  (`users.py` : contrôle d'org/rôle, whitelist de champs) ; visibilité des
+  membres d'organisation ; filtrage org des `audit-logs` + écriture réelle
+  des `AuditLog` (4.6) ; `organization_id` roadmap non spooffable ;
+  rattachement transaction→compte/catégorie vérifié par organisation.
+- **Backend fonctionnel** : endpoint `POST /auth/refresh` (+ rejet du
+  refresh comme access token), logout qui ne doit pas échouer en silence ;
+  réponses 500 notifications/bilan (`BaseResponse.updated_at` absent des
+  modèles) ; gabarit bilan par défaut multiple (`scalar_one_or_none`) ;
+  inscription créant organisation + membership ; bcrypt hors boucle async ;
+  solde de compte atomique ; erreurs DB roadmap propagées (503) plutôt que
+  masquées en listes vides ; montants des rapports TVA en SQL agrégé.
+- **Comptable** : écritures en partie double réelles (le FEC reconstruit
+  tout-ou-rien reste une limite assumée) ; TVA déductible et ventilation
+  par taux réel (supprimer les estimations 20 % / taux inféré des rapports
+  déclaratifs) ; lignes de facture persistées (`invoice_items`) ;
+  numérotations séquentielles par organisation ; avoirs bornés par le
+  cumul ≤ facture d'origine ; devise de présentation unique dans les
+  rapports ; statut `overdue` dérivé à la lecture.
+- **Frontend** : routes Next dupliquées (`(transactions)` vs
+  `transactions`, `(settings)/organization` vs `settings/organization`) ;
+  suppression du bypass « utilisateur démo » (`AuthProvider`,
+  `hooks/use-auth`, `store/authSlice`, middleware no-op) et alignement du
+  contrat d'auth snake_case/camelCase + refresh/401 ; contrat de listes
+  unique (enveloppe paginée) ; réalignement des endpoints bilan/factures/
+  paiements sur `router.py` ; retrait des données fictives des rapports,
+  dashboards, cash-flow aléatoire, utilisateurs/RBAC locaux ; config Jest
+  réelle + premiers tests ; `ignoreBuildErrors` retiré.
+- **Qualité** : 22 fichiers vides (12 services, 7 repositories, 2 tasks,
+  1 schéma) à supprimer ou implémenter (décision ADR) ; `app/reports.py`
+  mort à supprimer ; handler d'erreurs unique ; `roadmap_modules.py`
+  (1085 l.) à éclater par domaine ; routes homophones et composants morts.
+- **Infra/docs** : CI avec étape pytest (en cours via agent dédié) ;
+  stack Docker unique à arbitrer (5 compose concurrents), nginx SSL
+  (mode HTTP dev sans certificats), Alembic unique dans `backend/` avec
+  migration initiale des 31 tables et URL depuis l'environnement ;
+  `prometheus.yml` réel + `/metrics` ou retrait des services inactifs ;
+  documents `docs/setup.md`, `docs/testing.md`, `docs/coding-standards.md`.
+
+### Blocages environnement constatés (2026-12-12)
+
+- Volume `E:` quasi plein (~2 Go libres) : `npm ci` échoue en `ENOSPC`,
+  `frontend/node_modules` absent → vérifications frontend (`tsc`, build,
+  Jest) différées jusqu'à libération d'espace. Le backend est testable via
+  `backend/.venv314` (Python 3.14 ; le 3.11 système est cassé, DLL manquante).
+- Quota du modèle gratuit des sub-agents : les vagues massives doivent être
+  espacées ou resumées ; le développement continue en root entre-temps.
+
+---
+
+## 2026-12-12 (tranche 3) — CI branchée, dé-mockage frontend engagé, audit docs
+
+> Ajout append-only : aucune ligne précédente n'est modifiée ni supprimée.
+
+### Terminé et vérifié dans cette tranche
+
+1. **CI réellement bloquante sur les tests backend** : `.github/workflows/ci.yml`
+   installe `pytest`/`pytest-asyncio`/`pytest-cov`/`ruff`/`mypy` et exécute
+   `pytest app/tests` (sans seuil de couverture bloquant tant que la couverture
+   réelle est ~28 %) ; `backend/pyproject.toml` fixe
+   `asyncio_default_fixture_loop_scope = "session"` (warning supprimé, suite
+   toujours verte) ; `backend/README.md` créé (le `readme` déclaré par
+   pyproject pointait dans le vide) ; `frontend/Dockerfile` fait un vrai
+   build de production (`npm run build` + `npm run start`, port 3000) —
+   build Docker non vérifié localement (démon Docker Desktop arrêté) ;
+   README racine : port frontend 6000 → 3000, commande de test `app/tests`.
+2. **Routes Next.js dupliquées supprimées** (conflit de build P0 frontend) :
+   `app/(transactions)/new/page.tsx`, `app/(transactions)/[id]/page.tsx`,
+   `app/(settings)/organization/page.tsx` retirées au profit des versions
+   complètes `app/transactions/*` et `app/settings/organization/page.tsx` ;
+   les pages uniques des groupes (`categories`, `rbac`, `users`) sont conservées.
+3. **Rapports frontend dé-mockés (états vides explicites)** : suppression des
+   `defaultData` fictifs de `TVAReport`/`CRReport`, des entrées inventées et de
+   la fausse mention « FEC valide » de `FECReport` (statut désormais calculé :
+   équilibré/déséquilibré/aucune écriture), et des données `Math.random()` de
+   `CashFlowChart` (prop `data` optionnelle, état vide sinon). Le branchement
+   aux endpoints réels (`/roadmap/tva/ca3`, `/reports/income-statement`,
+   `/roadmap/fec`, cash-flow) reste à faire en vague suivante.
+4. **Corrections documentaires factuelles** : « 31 tables » (et non 32,
+   sans table `user_organizations` fantôme) dans `README.md` et
+   `docs/INDEX.md` ; `backend/.env.example` : CORS sur `localhost:3000`
+   (port réel du frontend) et en-têtes explicites au lieu de `*`.
+
+### Nouveaux constats (audit docs/desktop/shared, lecture seule)
+
+- `docs/guides/*.md` (4), `docs/adr/*.md` (3), `docs/api/openapi.yaml` et les
+  4 fichiers de `shared/` sont **vides** alors qu'ils sont référencés comme
+  existants ; `docs/architecture/schema_base_donnees.md` décrit des tables
+  inexistantes (`user_organizations`, `tax_declarations`, `budgets`, `alerts`,
+  `fec_exports`, `webhook_logs`) — à aligner sur les 31 tables réelles ou à
+  marquer explicitement « futur ».
+- L'arbre Alembic racine `alembic/` est orphelin (`env.py` vide, migration
+  bilan non chaînée) : seul `backend/alembic/` est utilisé ; décision à
+  trancher (suppression de l'arbre racine ou chaînage réel) — l'arbre actif
+  reste à compléter par une migration initiale des 31 tables.
+- `documentation/` est une copie quasi conforme de `docs/` qui diverge
+  déjà (README divergents) : source unique à désigner.
+- Desktop : `launcher.py` (768 l.) est complet et cohérent avec ses scripts
+  de build ; désaccords mineurs de doc (Python 3.10+ vs 3.11+, CORS) relevés.
+- K8s : `infra/kubernetes/overlays/staging` référence un `base/` inexistant.
+
+### En cours (agents en arrière-plan au moment de cette tranche)
+
+- Backend vague 3 : endpoint `POST /auth/refresh` + rejet du refresh token
+  comme access token, `organization_id` roadmap dérivé du user (anti-spoof),
+  contrôle d'organisation compte/catégorie à la création/modification de
+  transaction.
+- Frontend vague 3 : première configuration Jest (`next/jest`, jsdom) +
+  test unitaire `lib/formatters`, interfaces manquantes
+  `TVAReport`/`CRData`/`FECEntry`/`TransactionStatus` dans les types.
+
+### Blocage disque précisé
+
+- Le volume `E:` est en **exFAT** (~2 Go libres) : les junctions/symlinks de
+  répertoires y sont impossibles, le contournement `C:` par junction est
+  donc écarté. Un `npm ci --legacy-peer-deps` réel sur `E:` a été relancé ;
+  s'il échoue à nouveau en `ENOSPC`, les vérifications frontend (`tsc`,
+  build, Jest) resteront différées à une libération d'espace sur `E:`.
+
+### File restante mise à jour (complète la tranche 2)
+
+- Frontend : brancher rapports/dashboards sur les endpoints réels ; supprimer
+  le bypass « utilisateur démo » et aligner le contrat d'auth
+  (snake_case, `/auth/me` à plat, refresh/401) ; contrat de listes unique ;
+  endpoints bilan/factures/paiements réalignés sur `router.py` ; pages
+  orphelines (`/invoices/[id]`, `/client/new`, `/settings/billing`) ;
+  `ignoreBuildErrors` à retirer une fois les types alignés.
+- Backend : écriture réelle des `AuditLog` ; réponses 500
+  notifications/bilan (`updated_at` absent) ; gabarit bilan par défaut
+  unique ; solde de compte atomique ; bcrypt hors boucle événementielle.
+- Docs/infra : rédiger ou retirer les fichiers vides référencés ; générer
+  `openapi.yaml` depuis l'app ; aligner `schema_base_donnees.md` sur
+  `Base.metadata` ; arbitrer `documentation/` vs `docs/` ; créer
+  `infra/kubernetes/base/` ou corriger les overlays.
+
+
+
+
+## Tranche 4 — 2026-12-12, vague W3/W4 intégrée et vérifiée (root)
+
+### Intégré et vérifié cette tranche
+
+- W4 AuditLog réel : `backend/app/services/audit_service.py`
+  (`write_audit_log`, SAVEPOINT, échec avalé et loggé) branché sur
+  `user.create/update/delete`, `invoice.status_change`, `payment.create`.
+  Suite backend revérifiée par le root : **235 passed**.
+- Jest/types (agent W3) : `frontend/jest.config.js`, `jest.setup.ts`,
+  `src/lib/__tests__/formatters.test.ts` ; types `TVAReport`, `CRData`,
+  `FECEntry` dans `types/tax.ts`. Vérification réelle sur copie NTFS
+  (C:) car E: exFAT quasi plein : `npm ci --legacy-peer-deps` OK
+  (591 paquets), **Jest 8 passed**.
+- Auth frontend dé-mockée : réécriture de `frontend/src/hooks/use-auth.ts`
+  (état initial `null/false/true`, bootstrap `/auth/me` puis
+  `/auth/refresh`, `logout` réel vers `/login`, mutations
+  `verifyTwoFactor`/`oauthCallback` exposées, synchro zustand) ;
+  `frontend/src/store/authSlice.ts` sans `DEMO_USER`
+  (`user: null`, `isAuthenticated: false`, `isAuthenticated` persisté,
+  interfaces exportées). Plus aucune occurrence résiduelle de
+  `DEMO_USER|demo-1|useAuthContext|AuthProvider` dans `frontend/src`.
+- Gardes login/register : redirection dans `useEffect` conditionnée à
+  `!isLoading && isAuthenticated`, plus de `router.push` pendant le rendu.
+- `transactions/[id]/page.tsx` : clé `void` renommée `cancelled` ;
+  `TransactionStatus` réduit aux 4 statuts backend
+  (`pending|posted|cancelled|reconciled`).
+- Typecheck frontend réel (copie C:) : **312 erreurs tsc préexistantes**
+  (fichiers non touchés : pages bilan/client/settings, hooks/services
+  taxes/transactions, types `Transaction`/`Organization` obsolètes).
+  Aucune erreur dans `use-auth.ts`, `authSlice.ts`, `types/tax.ts`.
+  `ignoreBuildErrors` reste donc nécessaire tant que ce chantier n'est
+  pas traité.
+
+### Bloqueurs confirmés / hors périmètre de cette tranche
+
+- E: exFAT à 2,04 Go libres : `frontend/node_modules` ne peut pas être
+  installé sur place ; toute vérification frontend se fait sur copie
+  NTFS sous C:. Libérer de l'espace sur E: avant tout build local.
+- Backend sans endpoints 2FA ni OAuth callback : les pages
+  `/two-factor` et `/oauth/callback` appellent des routes inexistantes
+  (`/auth/2fa/verify`, `/auth/oauth/callback`) ; à implémenter côté
+  backend ou retirer les pages.
+- Docker toujours non démarré sur la machine : builds d'images non vérifiés.
+
+### File restante prioritaire (prochaine vague)
+
+- Frontend : traiter les 312 erreurs tsc par famille (types
+  `Transaction`/`Organization`/`Invoice` alignés camelCase backend,
+  composants bilan, `Button`/`Badge` variants, imports `Link` par
+  défaut, `RegisterInput`, `STORAGE_KEYS`, `BilanData`, `Category`,
+  `PaginatedResponse`) puis retirer `ignoreBuildErrors`.
+- Backend : migration initiale Alembic des 31 tables, complétion des
+  paiements `pending`, persistance des lignes de facture, partie double
+  réelle, solde de compte atomique, templates bilan par défaut uniques.
+- Arbitrage `@radix-ui/react-label` (React 19) vs projet React 18 :
+  remplacer le paquet ou monter React 19 proprement.

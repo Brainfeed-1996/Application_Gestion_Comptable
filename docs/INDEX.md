@@ -58,8 +58,8 @@
 - **Cases à cocher dans roadmap** : 438
 - **Pourcentages de progression** : 94
 - **Endpoints API documentés** : 100+
-- **Tables de base de données** : 32
-- **Modèles SQLAlchemy** : 32
+- **Tables de base de données** : 31
+- **Modèles SQLAlchemy** : 31
 - **Risques identifiés** : 15
 - **Tâches dans roadmap** : 48
 

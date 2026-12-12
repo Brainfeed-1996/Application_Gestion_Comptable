@@ -44,7 +44,7 @@ make dev
 ```
 
 > **Backend** : http://localhost:8000  
-> **Frontend** : http://localhost:6000  
+> **Frontend** : http://localhost:3000  
 > **API Docs (Swagger)** : http://localhost:8000/docs  
 > **API Docs (ReDoc)** : http://localhost:8000/redoc  
 > **MailHog** : http://localhost:8025  
@@ -178,7 +178,7 @@ Application_Comptable/
 │   │   │   ├── endpoints/     # Route handlers
 │   │   │   └── schemas/       # Pydantic schemas
 │   │   ├── core/             # Security, exceptions, validators, pagination
-│   │   ├── models/           # SQLAlchemy models (32 tables)
+│   │   ├── models/           # SQLAlchemy models (31 tables)
 │   │   ├── repositories/     # Data access layer (Repository pattern)
 │   │   ├── services/         # Business logic layer
 │   │   ├── tasks/            # Celery async tasks
@@ -333,7 +333,7 @@ Voir le [guide de développement](docs/guides/development.md) pour plus de déta
 
 ```bash
 # Backend tests
-cd backend && pytest tests/ -v --cov=app --cov-report=html
+cd backend && pytest app/tests -v --cov=app --cov-report=html
 
 # Frontend tests
 cd frontend && npm test -- --coverage
@@ -388,11 +388,11 @@ Voir la [documentation API complète](docs/api/openapi.yaml) pour les schémas d
 
 ### Schéma
 
-La base de données PostgreSQL contient **32 tables** organisées en modules :
+La base de données PostgreSQL contient **31 tables** organisées en modules :
 
 | Module | Tables | Description |
 |--------|--------|-------------|
-| Core | `users`, `organizations`, `user_organizations` | Authentification, multi-tenancy |
+| Core | `users`, `organizations` | Authentification, multi-tenancy |
 | Accounts | `accounts`, `account_categories`, `chart_of_accounts` | Plan comptable, comptes bancaires |
 | Transactions | `transactions`, `transaction_categories`, `ocr_jobs` | Mouvements, catégorisation, OCR |
 | Commerce | `invoices`, `invoice_items`, `quotes`, `quote_items` | Facturation, devis |
