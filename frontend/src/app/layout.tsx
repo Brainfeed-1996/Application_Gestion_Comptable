@@ -6,7 +6,7 @@ import { ThemeProvider } from "@/providers/theme-provider";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata = {
-  title: "Comptable - Application comptable",
+  title: "Comptable — Gestion comptable pour PME",
   description: "Application de comptabilité moderne pour les professionnels",
 };
 
@@ -17,7 +17,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={inter.variable}>
-      <body className="min-h-screen bg-background font-sans">
+      <body className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 font-sans antialiased">
         <ThemeProvider>
           <Providers>
             {children}
