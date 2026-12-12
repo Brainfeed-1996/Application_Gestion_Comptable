@@ -1,14 +1,19 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, ForeignKey, String, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, utc_now
+
+if TYPE_CHECKING:
+    from .organization import Organization
+    from .user import User
 
 
 class AuditLog(Base):
@@ -37,5 +42,5 @@ class AuditLog(Base):
         DateTime(timezone=True), nullable=False, default=utc_now, server_default=text("now()")
     )
 
-    user: Mapped["User | None"] = relationship(back_populates="audit_logs")
-    organization: Mapped["Organization | None"] = relationship(back_populates="audit_logs")
+    user: Mapped[User | None] = relationship(back_populates="audit_logs")
+    organization: Mapped[Organization | None] = relationship(back_populates="audit_logs")

@@ -1,12 +1,19 @@
+from __future__ import annotations
+
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, String, func
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, utc_now
+
+if TYPE_CHECKING:
+    from .balance_sheet import BalanceSheetDraft
+    from .user import User
 
 
 class BilanHistory(Base):
@@ -32,5 +39,5 @@ class BilanHistory(Base):
         DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now()
     )
 
-    draft: Mapped["BalanceSheetDraft"] = relationship(back_populates="history")
-    user: Mapped["User | None"] = relationship(back_populates="bilan_history")
+    draft: Mapped[BalanceSheetDraft] = relationship(back_populates="history")
+    user: Mapped[User | None] = relationship(back_populates="bilan_history")

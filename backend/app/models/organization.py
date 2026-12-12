@@ -1,13 +1,39 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, CHAR, CheckConstraint, DateTime, Index, Integer, String, Text, func, text
+from sqlalchemy import (
+    CHAR,
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, utc_now
+
+if TYPE_CHECKING:
+    from .account import Account, AccountCategory, ChartOfAccount
+    from .audit_log import AuditLog
+    from .bank_connection import BankConnection
+    from .dashboard import CashFlowProjection, DashboardMetric, FinancialStatement
+    from .invoice import Invoice
+    from .journal import Journal, TransactionEntry
+    from .notification import Notification
+    from .payment import Payment, PaymentMethod
+    from .quote import Quote
+    from .recurring import RecurringExpense
+    from .subscription import Subscription
+    from .tax import Tax
+    from .transaction import OCRJob, Transaction, TransactionCategory
 
 
 class Organization(Base):
