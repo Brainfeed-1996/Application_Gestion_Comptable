@@ -78,8 +78,8 @@ function TabsDataDriven({ tabs, activeId, onChange, className, ariaLabel = 'Ongl
               onClick={() => !tab.disabled && onChange(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={cn(
-                'whitespace-nowrap border-b-2 border-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                isSelected && 'border-primary text-foreground',
+                'whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-50/70 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:hover:bg-brand-900/40 dark:hover:text-brand-100',
+                isSelected && 'border-primary bg-brand-50/70 font-semibold text-primary dark:bg-brand-900/30',
                 tab.disabled && 'cursor-not-allowed opacity-50',
               )}
             >
@@ -165,8 +165,8 @@ export function TabsTrigger({
       disabled={disabled}
       onClick={() => context?.setValue(value)}
       className={cn(
-        'whitespace-nowrap border-b-2 border-transparent px-4 py-2 text-sm font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        isSelected && 'border-primary text-foreground',
+        'whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-50/70 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-brand-900/40 dark:hover:text-brand-100',
+        isSelected && 'border-primary bg-brand-50/70 font-semibold text-primary dark:bg-brand-900/30',
         disabled && 'cursor-not-allowed opacity-50',
         className
       )}

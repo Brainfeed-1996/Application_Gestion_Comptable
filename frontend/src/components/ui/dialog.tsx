@@ -29,18 +29,18 @@ export function Dialog({ open, onClose, title, children, footer, className = "" 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-brand-950/50 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
-        className={`relative max-h-[90vh] w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-xl ${className}`}
+        className={`relative max-h-[90vh] w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-warm ${className}`}
       >
         {title && (
-          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+            <h2 className="font-display text-lg font-semibold text-foreground">{title}</h2>
             <button
               onClick={onClose}
-              className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-brand-50 hover:text-brand-800 dark:hover:bg-brand-900/60 dark:hover:text-brand-100"
               aria-label="Close"
             >
               <svg
@@ -62,7 +62,7 @@ export function Dialog({ open, onClose, title, children, footer, className = "" 
           {children}
         </div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-end gap-2 border-t border-border bg-[#FBF9F4] px-6 py-4 dark:bg-muted/30">
             {footer}
           </div>
         )}

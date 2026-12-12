@@ -15,14 +15,14 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm',
-  default: 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm',
-  secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200',
-  outline: 'border border-slate-300 text-slate-700 hover:bg-slate-50',
-  ghost: 'text-slate-700 hover:bg-slate-100',
-  danger: 'bg-rose-600 text-white hover:bg-rose-500 shadow-sm',
-  destructive: 'bg-rose-600 text-white hover:bg-rose-500 shadow-sm',
-  link: 'text-indigo-600 underline-offset-4 hover:underline',
+  primary: 'bg-brand-600 text-white shadow-warm hover:bg-brand-700 active:bg-brand-800',
+  default: 'bg-brand-600 text-white shadow-warm hover:bg-brand-700 active:bg-brand-800',
+  secondary: 'bg-brand-50 text-brand-900 hover:bg-brand-100 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800',
+  outline: 'border border-border bg-card text-foreground hover:bg-brand-50 hover:text-brand-800 dark:hover:bg-brand-900/50 dark:hover:text-brand-100',
+  ghost: 'text-foreground hover:bg-brand-50 hover:text-brand-800 dark:hover:bg-brand-900/50 dark:hover:text-brand-100',
+  danger: 'bg-destructive text-destructive-foreground shadow-warm hover:bg-destructive/90 active:bg-destructive/80',
+  destructive: 'bg-destructive text-destructive-foreground shadow-warm hover:bg-destructive/90 active:bg-destructive/80',
+  link: 'text-primary underline-offset-4 hover:underline hover:text-brand-800 dark:hover:text-brand-300',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -42,7 +42,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading || undefined}
         aria-disabled={disabled ?? isLoading}
         className={cn(
-          'inline-flex items-center justify-center rounded-xl h-10 px-4 font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed',
+          'inline-flex items-center justify-center rounded-xl h-10 px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
           variantClasses[variant],
           sizeClasses[size],
           showIcon && children ? 'gap-2' : '',

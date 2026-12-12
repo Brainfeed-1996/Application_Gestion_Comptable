@@ -29,24 +29,24 @@ const typeStyles: Record<
   { border: string; icon: string; iconBg: string }
 > = {
   success: {
-    border: "border-l-green-500",
+    border: "border-l-success",
     icon: "✓",
-    iconBg: "bg-green-100 text-green-600",
+    iconBg: "bg-success/10 text-success",
   },
   error: {
-    border: "border-l-red-500",
+    border: "border-l-destructive",
     icon: "✕",
-    iconBg: "bg-red-100 text-red-600",
+    iconBg: "bg-destructive/10 text-destructive",
   },
   warning: {
-    border: "border-l-amber-500",
+    border: "border-l-warning",
     icon: "⚠",
-    iconBg: "bg-amber-100 text-amber-600",
+    iconBg: "bg-warning/10 text-warning",
   },
   info: {
-    border: "border-l-blue-500",
+    border: "border-l-brand-600",
     icon: "ℹ",
-    iconBg: "bg-blue-100 text-blue-600",
+    iconBg: "bg-brand-50 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200",
   },
 };
 
@@ -71,7 +71,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
   return (
     <div
       className={cn(
-        "pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-lg transition-all duration-300",
+        "pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-border border-l-4 bg-card p-4 text-card-foreground shadow-warm transition-all duration-300",
         style.border,
         isExiting ? "translate-x-full opacity-0" : "translate-x-0 opacity-100",
       )}
@@ -86,12 +86,12 @@ export function Toast({ toast, onDismiss }: ToastProps) {
         {style.icon}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-gray-900">{title}</p>
-        <p className="mt-0.5 text-sm text-gray-600 leading-relaxed">{message}</p>
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground leading-relaxed">{message}</p>
       </div>
       <button
         onClick={handleDismiss}
-        className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+        className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-brand-50 hover:text-brand-800 transition-colors dark:hover:bg-brand-900/60 dark:hover:text-brand-100"
         aria-label="Close notification"
       >
         <svg

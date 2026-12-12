@@ -27,8 +27,8 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         className={cn(
           'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           checked
-            ? 'bg-blue-600'
-            : 'bg-gray-300',
+            ? 'bg-brand-600 shadow-warm'
+            : 'bg-input',
           className
         )}
         {...props}

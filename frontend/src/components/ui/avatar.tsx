@@ -20,7 +20,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
       <div
         ref={ref}
         className={cn(
-          'relative flex shrink-0 overflow-hidden rounded-full bg-muted',
+          'relative flex shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border',
           sizeClasses[size],
           className
         )}
@@ -30,7 +30,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
           <img src={src} alt={fallback || 'Avatar'} className="aspect-square h-full w-full object-cover" />
         )}
         {!src && fallback && (
-          <div className="flex h-full w-full items-center justify-center bg-primary text-primary-foreground font-medium">
+          <div className="flex h-full w-full items-center justify-center bg-brand-600 font-medium text-white">
             {fallback}
           </div>
         )}

@@ -13,11 +13,11 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       className={cn(
-        "relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
-        "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600",
+        "relative inline-flex h-9 w-9 items-center justify-center rounded-xl border shadow-warm transition-colors",
+        "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring focus:ring-offset-background",
         theme === "dark"
-          ? "border-gray-700 bg-gray-800 text-yellow-400 hover:bg-gray-700"
-          : "border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
+          ? "border-brand-800 bg-brand-950 text-gold-400 hover:bg-brand-900"
+          : "border-border bg-card text-brand-800 hover:bg-brand-50"
       )}
     >
       {theme === "dark" ? (

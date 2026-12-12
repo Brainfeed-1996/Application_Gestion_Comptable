@@ -14,7 +14,7 @@ export function LoadingSpinner({ size = "md", className = "" }: LoadingSpinnerPr
 
   return (
     <div
-      className={`animate-spin rounded-full border-2 border-gray-300 border-t-blue-600 ${sizeClasses[size]} ${className}`}
+      className={`animate-spin rounded-full border-2 border-brand-600/25 border-t-brand-600 dark:border-brand-400/25 dark:border-t-brand-400 ${sizeClasses[size]} ${className}`}
       role="status"
       aria-label="Loading"
     >

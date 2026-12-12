@@ -13,6 +13,24 @@ export default {
   theme: {
     extend: {
       colors: {
+        brand: {
+          50: '#EEF7F2',
+          100: '#D7EEE3',
+          200: '#B2DDCB',
+          300: '#84C6AB',
+          400: '#54AB8B',
+          500: '#2E8F70',
+          600: '#0E7A5F',
+          700: '#0B6550',
+          800: '#084C3C',
+          900: '#052E24',
+          950: '#031F18',
+        },
+        gold: {
+          400: '#D9B36A',
+          500: '#C9973F',
+          600: '#B07F2A',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -39,7 +57,7 @@ export default {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans', 'system-ui', 'sans-serif'],
-        display: ['Inter', 'var(--font-sans)', 'ui-sans', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
       },
       borderRadius: {
         xl: 'var(--radius)',
@@ -48,8 +66,9 @@ export default {
         sm: 'calc(var(--radius) - 0.125rem)',
       },
       boxShadow: {
-        soft: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06)',
-        lifted: '0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -1px rgb(15 23 42 / 0.04)',
+        warm: '0 1px 2px rgba(20,35,28,.05), 0 8px 30px rgba(20,35,28,.08)',
+        soft: '0 1px 2px rgba(20,35,28,.05), 0 8px 30px rgba(20,35,28,.08)',
+        lifted: '0 2px 4px rgba(20,35,28,.06), 0 12px 32px rgba(20,35,28,.12)',
       },
       keyframes: {
         'fade-in': {

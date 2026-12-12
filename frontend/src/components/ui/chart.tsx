@@ -40,11 +40,11 @@ export function Chart({ type, data, loading = false, height = 320, className, ar
       ? dataset.backgroundColor
       : typeof dataset?.borderColor === 'string'
         ? dataset.borderColor
-        : '#2563eb';
+        : '#0E7A5F';
 
   return (
     <div
-      className={cn('relative w-full rounded-lg bg-card p-2', className)}
+      className={cn('relative w-full rounded-xl border border-border bg-card p-2 shadow-warm', className)}
       aria-busy={loading || undefined}
       aria-label={ariaLabel}
       role="img"
@@ -53,7 +53,7 @@ export function Chart({ type, data, loading = false, height = 320, className, ar
         <div
           role="status"
           aria-label="Chargement du graphique"
-          className="flex h-full min-h-[12rem] items-center justify-center rounded-md bg-muted"
+          className="flex h-full min-h-[12rem] items-center justify-center rounded-lg bg-muted"
         >
           <span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent text-primary" />
         </div>
