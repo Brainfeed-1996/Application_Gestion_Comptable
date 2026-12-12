@@ -55,7 +55,7 @@ async def get_account(
     db: AsyncSession = Depends(get_session),
 ):
     repo = AccountRepository(db)
-    account = await repo.get_by_id(account_id)
+    account = await repo.get_by_id(account_id, current_user.organization_id)
     if not account:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -72,7 +72,7 @@ async def update_account(
     db: AsyncSession = Depends(get_session),
 ):
     repo = AccountRepository(db)
-    account = await repo.get_by_id(account_id)
+    account = await repo.get_by_id(account_id, current_user.organization_id)
     if not account:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -89,7 +89,7 @@ async def delete_account(
     db: AsyncSession = Depends(get_session),
 ):
     repo = AccountRepository(db)
-    account = await repo.get_by_id(account_id)
+    account = await repo.get_by_id(account_id, current_user.organization_id)
     if not account:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

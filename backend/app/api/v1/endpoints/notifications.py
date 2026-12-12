@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.database import get_session
 from app.core.security import get_current_user
@@ -34,7 +34,7 @@ async def list_notifications(
         query = query.where(Notification.type == type)
 
     count_result = await db.execute(
-        query.with_only_columns(select(Notification.id).count()).order_by(None)
+        query.with_only_columns(func.count(Notification.id)).order_by(None)
     )
     total = count_result.scalar() or 0
 
