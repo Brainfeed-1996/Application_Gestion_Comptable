@@ -20,21 +20,12 @@ jobs:
           - environment: dev
             compose_file: infra/docker/docker-compose.yml
             env_file: .env.dev
-            host: ${{ secrets.DEV_HOST }}
-            user: ${{ secrets.DEV_USER }}
-            ssh_key: ${{ secrets.DEV_SSH_KEY }}
           - environment: staging
             compose_file: infra/docker/docker-compose.prod.yml
             env_file: .env.staging
-            host: ${{ secrets.STAGING_HOST }}
-            user: ${{ secrets.STAGING_USER }}
-            ssh_key: ${{ secrets.STAGING_SSH_KEY }}
           - environment: prod
             compose_file: infra/docker/docker-compose.prod.yml
             env_file: .env.prod
-            host: ${{ secrets.PROD_HOST }}
-            user: ${{ secrets.PROD_USER }}
-            ssh_key: ${{ secrets.PROD_SSH_KEY }}
     environment: ${{ matrix.environment }}
     steps:
       - name: Checkout repository
@@ -92,12 +83,55 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Deploy via SSH
+      # Secrets cannot be referenced from strategy.matrix include (invalid
+      # workflow); resolve host/user/key per environment in dedicated steps.
+      - name: Deploy via SSH (dev)
+        if: matrix.environment == 'dev'
         uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_HOST: ${{ secrets.DEV_HOST }}
+          DEPLOY_USER: ${{ secrets.DEV_USER }}
+          DEPLOY_KEY: ${{ secrets.DEV_SSH_KEY }}
         with:
-          host: ${{ matrix.host }}
-          username: ${{ matrix.user }}
-          key: ${{ matrix.ssh_key }}
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
+          script: |
+            cd /opt/app
+            docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} pull
+            docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} run --rm backend alembic upgrade head
+            docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} up -d --remove-orphans
+            docker image prune -f
+
+      - name: Deploy via SSH (staging)
+        if: matrix.environment == 'staging'
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_HOST: ${{ secrets.STAGING_HOST }}
+          DEPLOY_USER: ${{ secrets.STAGING_USER }}
+          DEPLOY_KEY: ${{ secrets.STAGING_SSH_KEY }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
+          script: |
+            cd /opt/app
+            docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} pull
+            docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} run --rm backend alembic upgrade head
+            docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} up -d --remove-orphans
+            docker image prune -f
+
+      - name: Deploy via SSH (prod)
+        if: matrix.environment == 'prod'
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_HOST: ${{ secrets.PROD_HOST }}
+          DEPLOY_USER: ${{ secrets.PROD_USER }}
+          DEPLOY_KEY: ${{ secrets.PROD_SSH_KEY }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
           script: |
             cd /opt/app
             docker compose -f ${{ matrix.compose_file }} --env-file ${{ matrix.env_file }} pull
@@ -106,11 +140,50 @@ jobs:
             docker image prune -f
 
       - name: Health check
+        if: matrix.environment == 'dev'
         uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_HOST: ${{ secrets.DEV_HOST }}
+          DEPLOY_USER: ${{ secrets.DEV_USER }}
+          DEPLOY_KEY: ${{ secrets.DEV_SSH_KEY }}
         with:
-          host: ${{ matrix.host }}
-          username: ${{ matrix.user }}
-          key: ${{ matrix.ssh_key }}
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
+          script: |
+            sleep 15
+            curl -f http://localhost/health || exit 1
+            curl -f http://localhost:8000/health || exit 1
+            curl -f http://localhost:3000 || exit 1
+
+      - name: Health check (staging)
+        if: matrix.environment == 'staging'
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_HOST: ${{ secrets.STAGING_HOST }}
+          DEPLOY_USER: ${{ secrets.STAGING_USER }}
+          DEPLOY_KEY: ${{ secrets.STAGING_SSH_KEY }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
+          script: |
+            sleep 15
+            curl -f http://localhost/health || exit 1
+            curl -f http://localhost:8000/health || exit 1
+            curl -f http://localhost:3000 || exit 1
+
+      - name: Health check (prod)
+        if: matrix.environment == 'prod'
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_HOST: ${{ secrets.PROD_HOST }}
+          DEPLOY_USER: ${{ secrets.PROD_USER }}
+          DEPLOY_KEY: ${{ secrets.PROD_SSH_KEY }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
           script: |
             sleep 15
             curl -f http://localhost/health || exit 1
