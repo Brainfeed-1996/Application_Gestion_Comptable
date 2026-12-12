@@ -1,10 +1,12 @@
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.invoice import Invoice
 from app.models.payment import Payment
 from app.schemas.payment import PaymentCreate
 
@@ -37,7 +39,7 @@ class PaymentRepository:
             query = query.where(Payment.payment_type == payment_type)
 
         count_result = await self.db.execute(
-            query.with_only_columns(select(Payment.id).count()).order_by(None)
+            query.with_only_columns(func.count(Payment.id)).order_by(None)
         )
         total = count_result.scalar() or 0
 
@@ -56,10 +58,38 @@ class PaymentRepository:
             amount=data.amount,
             currency=data.currency,
             payment_type=data.payment_type,
-            status="pending",
-            reference=data.reference,
+            status=data.status,
+            external_id=data.reference,
             metadata_=data.metadata_ or {},
         )
         self.db.add(payment)
         await self.db.flush()
+        if data.status == "completed" and data.invoice_id:
+            await self._apply_to_invoice(organization_id, data.invoice_id, data.amount)
         return payment
+
+    async def _apply_to_invoice(
+        self, organization_id: UUID, invoice_id: UUID, amount: Decimal
+    ) -> None:
+        result = await self.db.execute(
+            select(Invoice).where(
+                Invoice.id == invoice_id,
+                Invoice.organization_id == organization_id,
+            )
+        )
+        invoice = result.scalar_one_or_none()
+        if invoice is None:
+            raise ValueError("Facture introuvable pour ce paiement")
+        total = Decimal(invoice.total)
+        total_paid = Decimal(invoice.total_paid or 0)
+        applied = Decimal(str(amount))
+        if applied > total - total_paid:
+            raise ValueError("Montant du paiement supérieur au reste dû de la facture")
+        invoice.total_paid = total_paid + applied
+        if invoice.total_paid >= total:
+            invoice.status = "paid"
+            if invoice.paid_at is None:
+                invoice.paid_at = datetime.now(timezone.utc)
+        elif invoice.total_paid > 0:
+            invoice.status = "partially_paid"
+        await self.db.flush()

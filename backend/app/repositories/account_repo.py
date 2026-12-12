@@ -1,9 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.account import Account
@@ -14,10 +14,16 @@ class AccountRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_by_id(self, account_id: UUID) -> Optional[Account]:
-        result = await self.db.execute(
-            select(Account).where(Account.id == account_id)
+    async def get_by_id(
+        self, account_id: UUID, organization_id: Optional[UUID] = None
+    ) -> Optional[Account]:
+        query = select(Account).where(
+            Account.id == account_id,
+            Account.deleted_at.is_(None),
         )
+        if organization_id is not None:
+            query = query.where(Account.organization_id == organization_id)
+        result = await self.db.execute(query)
         return result.scalar_one_or_none()
 
     async def list(
@@ -38,7 +44,7 @@ class AccountRepository:
             query = query.where(Account.is_active == is_active)
 
         count_result = await self.db.execute(
-            query.with_only_columns(select(Account.id).count()).order_by(None)
+            query.with_only_columns(func.count(Account.id)).order_by(None)
         )
         total = count_result.scalar() or 0
 
@@ -77,6 +83,6 @@ class AccountRepository:
 
     async def soft_delete(self, account: Account, deleted_at: Optional[datetime] = None) -> Account:
         account.is_active = False
-        account.deleted_at = deleted_at or datetime.utcnow()
+        account.deleted_at = deleted_at or datetime.now(timezone.utc)
         await self.db.flush()
         return account
