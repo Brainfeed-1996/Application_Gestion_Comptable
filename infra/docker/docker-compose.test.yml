@@ -24,14 +24,14 @@ services:
   redis:
     image: redis:7-alpine
     container_name: app_redis_test
-    command: redis-server /usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf --requirepass test_password
     volumes:
       - redis_test_data:/data
       - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
     ports:
       - "6380:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "test_password", "ping"]
       interval: 5s
       timeout: 3s
       retries: 3
@@ -45,7 +45,7 @@ services:
     container_name: app_backend_test
     environment:
       DATABASE_URL: postgresql+asyncpg://test_user:test_password@postgres:5432/test_db
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://:${REDIS_PASSWORD:-test_password}@redis:6379/0
       SECRET_KEY: test-secret-key-for-testing-only
       DEBUG: "true"
       ENVIRONMENT: test
@@ -90,7 +90,7 @@ services:
     container_name: app_test_runner
     environment:
       DATABASE_URL: postgresql+asyncpg://test_user:test_password@postgres:5432/test_db
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://:${REDIS_PASSWORD:-test_password}@redis:6379/0
       SECRET_KEY: test-secret-key-for-testing-only
       DEBUG: "true"
       ENVIRONMENT: test
