@@ -19,6 +19,7 @@ const transactionSchema = z.object({
   type: z.enum(["debit", "credit"]),
   category: z.string().optional(),
   account: z.string().min(1, "Le compte est requis"),
+  counterparty: z.string().optional(),
   description: z.string().optional(),
   reference: z.string().optional(),
 });
@@ -39,6 +40,7 @@ const DEFAULT_VALUES: TransactionFormData = {
   type: "debit",
   category: "",
   account: "",
+  counterparty: "",
   description: "",
   reference: "",
 };
@@ -106,7 +108,7 @@ export function TransactionForm({
         setErrors(newErrors);
         setTouched({
           date: true, label: true, amount: true, type: true,
-          category: true, account: true, description: true, reference: true,
+          category: true, account: true, counterparty: true, description: true, reference: true,
         });
         return;
       }
@@ -233,6 +235,17 @@ export function TransactionForm({
                 disabled={isLoading}
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="counterparty">Contrepartie (optionnel)</Label>
+            <Input
+              id="counterparty"
+              value={formData.counterparty || ""}
+              onChange={(e) => handleChange("counterparty", e.target.value)}
+              placeholder="Nom du tiers (optionnel)"
+              disabled={isLoading}
+            />
           </div>
 
           <div className="space-y-2">

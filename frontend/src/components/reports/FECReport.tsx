@@ -16,15 +16,7 @@ export function FECReport({ entries }: FECReportProps) {
   const [dateFrom, setDateFrom] = useState('2026-01-01');
   const [dateTo, setDateTo] = useState('2026-09-30');
 
-  const defaultEntries: FECEntry[] = [
-    { id: '1', date: '2026-01-15', document: 'FACT-001', libelle: 'Prestation client A', debit: 0, credit: 5000, solde: 5000, codeComptable: '411' },
-    { id: '2', date: '2026-01-20', document: 'FACT-002', libelle: 'Fournitures bureau', debit: 350, credit: 0, solde: 4650, codeComptable: '604' },
-    { id: '3', date: '2026-02-01', document: 'FACT-003', libelle: 'Loyer mensuel', debit: 850, credit: 0, solde: 3800, codeComptable: '606' },
-    { id: '4', date: '2026-02-15', document: 'FACT-004', libelle: 'Client B paiement', debit: 3200, credit: 0, solde: 7000, codeComptable: '511' },
-    { id: '5', date: '2026-03-01', document: 'FACT-005', libelle: 'Salaires Mars', debit: 12000, credit: 0, solde: 19000, codeComptable: '640' },
-  ];
-
-  const data = entries || defaultEntries;
+  const data = entries ?? [];
   const totalDebit = data.reduce((s, e) => s + e.debit, 0);
   const totalCredit = data.reduce((s, e) => s + e.credit, 0);
 
@@ -107,7 +99,12 @@ export function FECReport({ entries }: FECReportProps) {
 
           <div className="mt-4 p-3 rounded-lg bg-muted">
             <p className="text-sm">
-              <strong>Statut validation:</strong> ✅ Fichier FEC valide - Conforme normes AGCPF
+              <strong>Statut validation:</strong>{' '}
+              {data.length === 0
+                ? 'Aucune écriture chargée (branchement à l’export FEC backend en cours)'
+                : totalDebit === totalCredit
+                  ? 'Écritures équilibrées (débit = crédit)'
+                  : 'Écritures déséquilibrées (débit ≠ crédit)'}
             </p>
           </div>
         </CardContent>

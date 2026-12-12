@@ -7,10 +7,16 @@ export interface SelectProps
   extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
+  /** Compat API Radix : appelé avec la valeur choisie (en plus de onChange natif). */
+  onValueChange?: (value: string) => void;
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, label, error, id, ...props }, ref) => {
+  ({ className, label, error, id, onValueChange, onChange, ...props }, ref) => {
+    const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+      onChange?.(event);
+      onValueChange?.(event.target.value);
+    };
     return (
       <div className="w-full">
         {label && (
@@ -21,6 +27,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         <select
           id={id}
           ref={ref}
+          onChange={handleChange}
           className={cn(
             'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
             error && 'border-destructive',

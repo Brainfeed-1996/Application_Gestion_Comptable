@@ -22,19 +22,22 @@ const PERIODS = [
 export function TVAReport({ data }: TVAReportProps) {
   const [period, setPeriod] = useState('q3');
 
-  const defaultData: TVAReport = {
-    period: 'T3 2026',
-    collectedTVA: 9040,
-    deductibleTVA: 1590,
-    tvaDue: 7450,
-    breakdown: [
-      { rate: 20, collected: 7440, deductible: 1200, due: 6240 },
-      { rate: 10, collected: 1200, deductible: 300, due: 900 },
-      { rate: 5.5, collected: 400, deductible: 90, due: 310 },
-    ],
-  };
+  if (!data) {
+    return (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Déclaration TVA</h2>
+        <Card>
+          <CardContent className="pt-4">
+            <p className="text-sm text-muted-foreground">
+              Aucune donnée TVA chargée. Branchement à l’endpoint /roadmap/tva/ca3 en cours.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-  const report = data || defaultData;
+  const report = data;
 
   return (
     <div className="space-y-6">

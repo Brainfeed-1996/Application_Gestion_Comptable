@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -16,25 +15,23 @@ const PERIODS = [
 
 interface CashFlowChartProps {
   period?: string;
+  data?: { label: string; inflows: number; outflows: number }[];
 }
 
-export function CashFlowChart({ period = 'month' }: CashFlowChartProps) {
-  const chartData = useMemo(() => {
-    const labels =
-      period === 'week'
-        ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
-        : period === 'month'
-        ? ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4']
-        : period === 'quarter'
-        ? ['Jan', 'Fév', 'Mar']
-        : ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
+  const chartData = data ?? [];
 
-    return labels.map((label) => ({
-      label,
-      inflows: Math.round(Math.random() * 15000 + 5000),
-      outflows: Math.round(Math.random() * 10000 + 3000),
-    }));
-  }, [period]);
+  if (chartData.length === 0) {
+    return (
+      <Card>
+        <CardContent className="pt-4">
+          <p className="text-sm text-muted-foreground">
+            Aucune donnée de flux chargée. Branchement à l’endpoint cash-flow en cours.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const maxValue = Math.max(
     ...chartData.map((d) => Math.max(d.inflows, d.outflows))

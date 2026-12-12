@@ -16,7 +16,7 @@ const NAV_LINKS = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isLoading } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
 
   if (isLoading) {
@@ -32,10 +32,6 @@ export default function Sidebar() {
         </div>
       </aside>
     );
-  }
-
-  if (!isAuthenticated) {
-    return null;
   }
 
   return (

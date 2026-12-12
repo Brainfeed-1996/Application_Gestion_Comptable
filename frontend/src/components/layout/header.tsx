@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 
 const NAV_LINKS = [
@@ -15,8 +15,7 @@ const NAV_LINKS = [
 
 export default function Header() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, isAuthenticated, logout, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
@@ -25,20 +24,12 @@ export default function Header() {
     setIsUserMenuOpen(false);
   }, [pathname]);
 
-  const handleLogout = useCallback(async () => {
-    await logout();
-  }, [logout]);
-
   if (isLoading) {
     return (
       <header className="flex h-16 items-center border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
         <div className="h-6 w-32 animate-pulse rounded bg-gray-200" />
       </header>
     );
-  }
-
-  if (!isAuthenticated) {
-    return null;
   }
 
   return (
@@ -104,12 +95,6 @@ export default function Header() {
                 >
                   Profile
                 </Link>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100"
-                >
-                  Logout
-                </button>
               </div>
             )}
           </div>

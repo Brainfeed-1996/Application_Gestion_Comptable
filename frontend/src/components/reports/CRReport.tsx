@@ -22,21 +22,22 @@ const PERIODS = [
 export function CRReport({ data }: CRReportProps) {
   const [period, setPeriod] = useState('q3');
 
-  const defaultData: CRData = {
-    period: 'T3 2026',
-    revenues: 45200,
-    expenses: 28750,
-    netIncome: 16450,
-    details: [
-      { id: '1', label: 'Prestations', amount: 28000, type: 'revenue' },
-      { id: '2', label: 'Conseil', amount: 17200, type: 'revenue' },
-      { id: '3', label: 'Loyer', amount: 8500, type: 'expense' },
-      { id: '4', label: 'Salaires', amount: 12250, type: 'expense' },
-      { id: '5', label: 'Fournitures', amount: 8000, type: 'expense' },
-    ],
-  };
+  if (!data) {
+    return (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Compte de résultat</h2>
+        <Card>
+          <CardContent className="pt-4">
+            <p className="text-sm text-muted-foreground">
+              Aucune donnée chargée. Branchement à l’endpoint /reports/income-statement en cours.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-  const report = data || defaultData;
+  const report = data;
 
   return (
     <div className="space-y-6">

@@ -44,6 +44,18 @@ const ModalContent = React.forwardRef<
 ));
 ModalContent.displayName = DialogPrimitive.Content.displayName;
 
+const ModalTitle = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Title>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Title
+    ref={ref}
+    className={cn('text-lg font-semibold leading-none tracking-tight', className)}
+    {...props}
+  />
+));
+ModalTitle.displayName = DialogPrimitive.Title.displayName;
+
 const ModalHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)} {...props} />
 );
@@ -54,4 +66,4 @@ const ModalFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 );
 ModalFooter.displayName = 'ModalFooter';
 
-export { Modal, ModalTrigger, ModalPortal, ModalClose, ModalOverlay, ModalContent, ModalHeader, ModalFooter };
+export { Modal, ModalTrigger, ModalPortal, ModalClose, ModalOverlay, ModalContent, ModalHeader, ModalTitle, ModalFooter };

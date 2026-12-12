@@ -1,7 +1,7 @@
 'use client';
 
-import { Sidebar } from './sidebar';
-import { Header } from './header';
+import Sidebar from './sidebar';
+import Header from './header';
 import { Footer } from './footer';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
