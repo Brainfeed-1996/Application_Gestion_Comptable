@@ -21,21 +21,28 @@ export default function CategoriesPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+        Chargement...
+      </div>
+    );
   }
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Catégories</h2>
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Catégories</h2>
+          <p className="text-sm text-slate-500 mt-1">Organisez vos catégories de transactions</p>
+        </div>
         <CategoryManager
           categories={categories}
           onCategoriesChange={setCategories}
         />
-        <Card>
+        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
           <CardContent className="pt-6">
             <div className="flex justify-end">
-              <Button onClick={() => router.push('/transactions')}>Retour aux transactions</Button>
+              <Button variant="outline" onClick={() => router.push('/transactions')}>Retour aux transactions</Button>
             </div>
           </CardContent>
         </Card>
