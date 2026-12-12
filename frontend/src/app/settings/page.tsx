@@ -2,8 +2,6 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -55,23 +53,11 @@ const SETTINGS_ITEMS = [
 ];
 
 export default function SettingsPage() {
-  const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
-  const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('theme', 'light');
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
+  const { theme, setTheme } = useLocalStorage<'light' | 'dark'>('theme', 'light');
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
-
-  if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
-  }
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');

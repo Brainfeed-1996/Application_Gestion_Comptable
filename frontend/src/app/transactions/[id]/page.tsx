@@ -14,7 +14,7 @@ const statusLabels: Record<TransactionStatus, { label: string; variant: "default
   pending: { label: "En attente", variant: "warning" },
   posted: { label: "Comptabilisée", variant: "success" },
   reconciled: { label: "Rapprochée", variant: "info" },
-  void: { label: "Annulée", variant: "error" },
+  cancelled: { label: "Annulée", variant: "error" },
 };
 
 export default function TransactionDetailPage() {

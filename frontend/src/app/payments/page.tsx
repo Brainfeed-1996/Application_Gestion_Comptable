@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
+import { useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PaymentTable } from '@/components/payments/payment-table';
 import { Button } from '@/components/ui/button';
@@ -16,24 +14,12 @@ import { useInvoices } from '@/hooks/use-invoices';
 import type { PaymentCreate } from '@/types/payment';
 
 export default function PaymentsPage() {
-  const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
   const { payments, isLoading: isLoadingPayments, refetch } = usePayments();
   const { invoices } = useInvoices();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [methodFilter, setMethodFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState<string>('');
   const [dateTo, setDateTo] = useState<string>('');
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
-  }
 
   const filteredPayments = payments.filter((payment) => {
     if (statusFilter !== 'all' && payment.status !== statusFilter) return false;

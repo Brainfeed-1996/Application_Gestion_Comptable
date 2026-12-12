@@ -25,7 +25,7 @@ interface PasswordFormData {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { user } = useAuth();
 
   const [formData, setFormData] = useState<ProfileFormData>({
     name: user?.name ?? '',
@@ -43,12 +43,6 @@ export default function ProfilePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  useEffect(() => {
     if (user) {
       setFormData((prev) => ({
         ...prev,
@@ -58,10 +52,6 @@ export default function ProfilePage() {
       }));
     }
   }, [user]);
-
-  if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
-  }
 
   const validateProfile = (): boolean => {
     const newErrors: Record<string, string> = {};

@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
 import { useNotifications } from "@/hooks/use-notifications";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import NotificationList from "@/components/notifications/notification-list";
@@ -13,19 +11,11 @@ import { Badge } from "@/components/ui/badge";
 type FilterType = "all" | "read" | "unread";
 
 export default function NotificationsPage() {
-  const router = useRouter();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { fetchAll, markAsRead, remove } = useNotifications();
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedNotification, setSelectedNotification] =
     useState<Notification | null>(null);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
-
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.push("/login");
-    }
-  }, [authLoading, isAuthenticated, router]);
 
   const handleMarkAllAsRead = useCallback(async () => {
     setIsMarkingAll(true);
@@ -46,14 +36,6 @@ export default function NotificationsPage() {
   const handleCloseDetails = useCallback(() => {
     setSelectedNotification(null);
   }, []);
-
-  if (authLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
-      </div>
-    );
-  }
 
   return (
     <DashboardLayout>

@@ -52,7 +52,7 @@ export default function TransactionsPage() {
         direction: data.type,
         categoryId: data.category || "",
         accountId: data.account,
-        counterparty: "",
+        counterparty: data.counterparty || "",
         reference: data.reference || "",
         description: data.description || "",
         currency: "EUR",

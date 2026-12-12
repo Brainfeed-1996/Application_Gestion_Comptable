@@ -7,7 +7,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { UsersManager } from '@/components/settings/UsersManager';
 import { Button } from '@/components/ui/button';
 import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from '@/components/ui/modal';
-import { ClientForm } from '@/components/clients/ClientForm';
+import { ClientForm } from '@/components/clients/client-form';
 
 export default function UsersPage() {
   const router = useRouter();

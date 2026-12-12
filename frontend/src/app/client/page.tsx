@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useClients } from "@/hooks/use-clients";
+import { deleteClient } from "@/services/clients.service";
 import type { Client } from "@/types/client";
 
 function formatDate(value: string): string {
@@ -13,11 +14,20 @@ function formatDate(value: string): string {
   });
 }
 
-export default function ClientsPage() {
-  const { fetchAll, remove, isLoading, error } = useClients();
+function normalizeClient(raw: unknown): Client {
+  const c = raw as Record<string, unknown>;
+  return {
+    id: String(c.id ?? ""),
+    name: String(c.name ?? ""),
+    email: String(c.email ?? ""),
+    phone: (c.phone as string) || "",
+    siren: ((c.siret as string) || (c.siren as string) || "") as Client["siren"],
+    isActive: Boolean(c.is_active ?? c.isActive ?? true),
+    createdAt: String(c.created_at ?? c.createdAt ?? new Date().toISOString()),
+  } as Client;
+}
 
-  const [clients, setClients] = useState<Client[]>([]);
-  const [total, setTotal] = useState(0);
+export default function ClientsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -25,29 +35,36 @@ export default function ClientsPage() {
   const [page, setPage] = useState(1);
   const limit = 20;
 
-  const loadClients = useCallback(async () => {
-    const result = await fetchAll({
-      page,
-      limit,
-      search: search || undefined,
-      status: statusFilter || undefined,
-    });
-    if (result) {
-      setClients(result.items);
-      setTotal(result.total);
-    }
-  }, [fetchAll, page, search, statusFilter]);
+  const { data, isLoading, error, refetch } = useClients({
+    page,
+    pageSize: limit,
+    search: search || undefined,
+  });
 
-  useEffect(() => {
-    loadClients();
-  }, [loadClients]);
+  const allClients = useMemo<Client[]>(
+    () => ((data?.items ?? []) as unknown[]).map(normalizeClient),
+    [data]
+  );
+  const clients = useMemo<Client[]>(
+    () =>
+      statusFilter
+        ? allClients.filter((c) => (statusFilter === "active" ? c.isActive : !c.isActive))
+        : allClients,
+    [allClients, statusFilter]
+  );
+  const total = data?.total ?? allClients.length;
 
   const handleDelete = async (id: string) => {
     setIsDeleting(true);
-    await remove(id);
-    setIsDeleting(false);
-    setDeleteConfirm(null);
-    loadClients();
+    try {
+      await deleteClient(id);
+    } catch {
+      // l'erreur est affichée via le bandeau error du hook au refetch
+    } finally {
+      setIsDeleting(false);
+      setDeleteConfirm(null);
+      refetch();
+    }
   };
 
   const totalPages = Math.ceil(total / limit);

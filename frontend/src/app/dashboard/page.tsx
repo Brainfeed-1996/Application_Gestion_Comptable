@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import {
   useBalanceSheetTemplates,
@@ -53,22 +51,8 @@ function Avatar({ name, avatar }: { name: string; avatar?: string }) {
   );
 }
 
-function LoadingSpinner() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
-    </div>
-  );
-}
-
 export default function DashboardPage() {
-  const router = useRouter();
-  const {
-    user,
-    isLoading: authLoading,
-    isAuthenticated,
-    logout,
-  } = useAuth();
+  const { user } = useAuth();
 
   const {
     data: templates,
@@ -78,16 +62,6 @@ export default function DashboardPage() {
 
   const { data: drafts, isLoading: draftsLoading, error: draftsError } =
     useBalanceSheetDrafts();
-
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.replace("/login");
-    }
-  }, [authLoading, isAuthenticated, router]);
-
-  if (authLoading || !isAuthenticated) {
-    return <LoadingSpinner />;
-  }
 
   const templateCount = templates?.length ?? 0;
   const draftCount = drafts?.length ?? 0;
@@ -110,19 +84,15 @@ export default function DashboardPage() {
               >
                 Gestion des bilans
               </Link>
-              <Link
-                href="/login"
-                className="text-sm font-medium text-gray-600 hover:text-blue-700"
-              >
-                Connexion
-              </Link>
             </nav>
-            <button
-              onClick={() => logout()}
-              className="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
-            >
-              Déconnexion
-            </button>
+            <div>
+              <span className="text-sm text-gray-600 mr-4">
+                {user?.name || user?.email}
+              </span>
+              <span className="text-xs text-gray-400">
+                {user?.role}
+              </span>
+            </div>
           </div>
         </div>
       </header>

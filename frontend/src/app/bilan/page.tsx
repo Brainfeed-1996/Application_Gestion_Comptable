@@ -57,7 +57,7 @@ function BilanCalculatedViewWrapper({
 
 export default function BilanPage() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [selectedDraftId, setSelectedDraftId] = useState<string | undefined>(
     undefined,
   );
@@ -75,11 +75,6 @@ export default function BilanPage() {
   } = useBalanceSheetDrafts();
 
   const createQuickBilan = useCreateQuickBilan();
-
-  const handleLogout = () => {
-    logout();
-    router.push("/login");
-  };
 
   const handleBack = () => {
     router.push("/dashboard");
@@ -114,12 +109,6 @@ export default function BilanPage() {
               <span className="text-sm text-gray-600">
                 {user?.name || user?.email}
               </span>
-              <button
-                onClick={handleLogout}
-                className="rounded-md px-3 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700"
-              >
-                Déconnexion
-              </button>
             </div>
           </div>
         </div>

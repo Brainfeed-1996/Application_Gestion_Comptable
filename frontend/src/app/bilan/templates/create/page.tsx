@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -11,7 +11,7 @@ import { TemplateEditor } from "@/components/bilan/template-editor";
 import { useBilanTemplates, type CreateTemplateInput, type BilanTemplate } from "@/hooks/use-bilan-templates";
 import { BUSINESS_TYPE_CONFIGS, DEFAULT_BILAN_TEMPLATE } from "@/lib/constants/balance-sheet";
 
-export default function CreateBilanTemplatePage() {
+function CreateBilanTemplateForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -242,5 +242,13 @@ export default function CreateBilanTemplatePage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+export default function CreateBilanTemplatePage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-64">Chargement...</div>}>
+      <CreateBilanTemplateForm />
+    </Suspense>
   );
 }

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { CashFlowChart } from '@/components/dashboard/CashFlowChart';
 import { Button } from '@/components/ui/button';
@@ -17,18 +16,7 @@ const PERIODS = [
 
 export default function CashFlowPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
   const [period, setPeriod] = useState('month');
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
-  }
 
   return (
     <DashboardLayout>

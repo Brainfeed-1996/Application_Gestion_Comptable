@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { AlertsList } from '@/components/dashboard/AlertsList';
 import { Button } from '@/components/ui/button';
@@ -11,17 +10,6 @@ import { Input } from '@/components/ui/input';
 
 export default function AlertsPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
-  }
 
   return (
     <DashboardLayout>
