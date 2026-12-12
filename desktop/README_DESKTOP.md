@@ -85,23 +85,48 @@ L'exécutable final est copié dans :
 E:\Application_Gestion_Comptable-main\dist_exe\Application_Comptable.exe
 ```
 
-Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend standalone + node.exe)
+### Build produit (référence)
 
-## Test de l'exécutable
+| Attribut | Valeur |
+|----------|--------|
+| Fichier | `dist_exe\Application_Comptable.exe` |
+| Taille | **80.25 MB** (84 152 006 octets) |
+| SHA256 | `EF669C9805AA2C831FEC7319227214E4B933496F1E21EF2EEF0BC68DE9CC3FC7` |
+| Port détecté | 8000-8137 (auto, premier libre) |
+
+> **Limite GitHub** : 80.25 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution à un ami, déposez l'exe comme **GitHub Release Asset** (pas de commit dans le dépôt). Ne commitez pas le .exe.
+
+Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
+
+## Téléchargement et utilisation (utilisateur final)
+
+1. **Téléchargez** `Application_Comptable.exe` (depuis la Release ou le dossier `dist_exe/`).
+2. **Double-cliquez** sur l'exe. Une console s'ouvre brièvement, puis votre navigateur par défaut s'ouvre sur `http://127.0.0.1:8000/` (port auto-détecté, 8000-8137).
+3. **Première fois** : la base SQLite est créée dans `%APPDATA%\Application_Comptable\comptable.db` et les données démo sont seedées automatiquement.
+   - Utilisateur démo : `demo@comptable.local` (accès direct, aucun mot de passe requis — `AUTH_DISABLED=true`).
+4. **Pare-feu Windows** : si une alerte s'affiche, autorisez l'accès réseau pour `Application_Comptable.exe` (accès localhost uniquement, pas d'exposition internet).
+5. **Arrêt** : fermez la console ou faites `Ctrl+C`. L'extraction et l'arrêt sont propres.
+
+### Lancement en ligne de commande
 
 ```powershell
-# Test aide
-dist_exe\Application_Comptable.exe --help
+# Normal (ouvre le navigateur)
+Application_Comptable.exe
 
-# Lancement normal (ouvre navigateur)
-dist_exe\Application_Comptable.exe
-
-# Sans navigateur (pour tests CI/headless)
-dist_exe\Application_Comptable.exe --no-browser
+# Sans navigateur (tests / tête-less)
+Application_Comptable.exe --no-browser
 
 # Port forcé
-dist_exe\Application_Comptable.exe --port 8080
+Application_Comptable.exe --port 8080
+
+# Aide
+Application_Comptable.exe --help
 ```
+
+### Données persistantes
+
+- **Base de données** : `%APPDATA%\Application_Comptable\comptable.db` (SQLite, jamais dans le dossier d'installation)
+- **Seed démo** : créée au premier lancement si la DB est vide
 
 ## Données persistantes
 

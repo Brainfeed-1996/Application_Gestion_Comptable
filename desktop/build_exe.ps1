@@ -201,8 +201,11 @@ if (-not $SkipFrontend) {
         }
 
         Write-Host "  Build Next.js (npm run build)..."
+        $prevErrorActionPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         $buildResult = npm run build 2>&1
         $exitCode = $LASTEXITCODE
+        $ErrorActionPreference = $prevErrorActionPref
     } finally {
         Pop-Location
     }
@@ -264,8 +267,11 @@ $PyiDist = Join-Path $BuildTempDir "pyi-dist"
 }
 
 Push-Location $DesktopDir
+$prevErrorActionPref = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $pyinstallerResult = & $venvPyInstaller --clean --noconfirm --workpath $PyiWork --distpath $PyiDist "Application_Comptable.spec" 2>&1
 $exitCode = $LASTEXITCODE
+$ErrorActionPreference = $prevErrorActionPref
 Pop-Location
 
 if ($exitCode -ne 0) {
