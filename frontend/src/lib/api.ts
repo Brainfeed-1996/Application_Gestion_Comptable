@@ -5,7 +5,6 @@ import type { TransactionCreate } from '@/types/transaction';
 import type { InvoiceCreate } from '@/types/invoice';
 import type { AccountCreate } from '@/types/account';
 import { API_BASE_URL } from './constants';
-import { clearTokens } from './auth';
 
 export const loginSchema = z.object({
   email: z.string().email(),
@@ -101,12 +100,6 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      if (typeof window !== 'undefined') {
-        clearTokens();
-        window.location.href = '/login';
-      }
-    }
     return Promise.reject(handleApiError(error));
   },
 );

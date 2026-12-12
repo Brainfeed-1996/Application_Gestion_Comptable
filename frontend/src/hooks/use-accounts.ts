@@ -31,3 +31,16 @@ export function useClient(id: string | undefined) {
     enabled: !!id,
   });
 }
+
+export function useAccounts() {
+  return useQuery({
+    queryKey: ['accounts'],
+    queryFn: async () => {
+      const { accountsService } = await import('@/services/accounts.service');
+      const response = (await accountsService.list({ page: 1, pageSize: 200 })) as unknown;
+      if (Array.isArray(response)) return response;
+      const items = (response as { items?: unknown[] })?.items;
+      return Array.isArray(items) ? items : [];
+    },
+  });
+}

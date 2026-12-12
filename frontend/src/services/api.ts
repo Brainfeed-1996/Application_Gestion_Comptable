@@ -26,11 +26,6 @@ class ApiService {
     this.client.interceptors.response.use(
       (response: AxiosResponse) => response,
       (error) => {
-        if (error.response?.status === 401) {
-          if (typeof window !== "undefined") {
-            localStorage.removeItem("accessToken");
-          }
-        }
         return Promise.reject(error);
       },
     );
@@ -63,5 +58,5 @@ class ApiService {
 }
 
 export const apiService = new ApiService(
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
+  process.env.NEXT_PUBLIC_API_URL || "/api/v1"
 );

@@ -63,3 +63,10 @@ export const passwordSchema = z.object({
   message: 'Les mots de passe ne correspondent pas',
   path: ['confirmPassword'],
 });
+
+export const twoFactorSchema = z.object({
+  code: z
+    .string()
+    .min(6, 'Le code doit contenir au moins 6 caractères')
+    .max(8, 'Code invalide'),
+});

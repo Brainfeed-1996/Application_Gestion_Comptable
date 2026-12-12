@@ -38,3 +38,44 @@ export interface VATReportLine {
   taxableAmount: number;
   taxAmount: number;
 }
+
+export interface TVAReportBreakdown {
+  rate: number;
+  collected: number;
+  deductible: number;
+  due: number;
+}
+
+export interface TVAReport {
+  period: string;
+  collectedTVA: number;
+  deductibleTVA: number;
+  tvaDue: number;
+  breakdown: TVAReportBreakdown[];
+}
+
+export interface CRDetail {
+  id: string;
+  label: string;
+  amount: number;
+  type: 'revenue' | 'expense';
+}
+
+export interface CRData {
+  period: string;
+  revenues: number;
+  expenses: number;
+  netIncome: number;
+  details: CRDetail[];
+}
+
+export interface FECEntry {
+  id: string;
+  date: string;
+  document: string;
+  libelle: string;
+  debit: number;
+  credit: number;
+  solde: number;
+  codeComptable: string;
+}

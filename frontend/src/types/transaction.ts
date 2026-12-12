@@ -18,3 +18,5 @@ export interface TransactionCreate {
 }
 
 export type TransactionType = 'debit' | 'credit';
+
+export type TransactionStatus = 'pending' | 'posted' | 'cancelled' | 'reconciled';

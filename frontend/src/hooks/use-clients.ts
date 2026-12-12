@@ -15,7 +15,7 @@ export interface ClientParams {
   country?: string;
 }
 
-export function useClients(params: ClientParams) {
+export function useClients(params: ClientParams = {}) {
   const debouncedSearch = useDebounce(params.search || "", 300);
 
   const queryParams = useMemo(
