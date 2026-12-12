@@ -1,30 +1,38 @@
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+import logging
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
 import bcrypt
 import pyotp
 import redis.asyncio as redis
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_session
-from app.models.user import User
 from app.models.organization import Organization
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-
+from app.models.user import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
-redis_client: Optional[redis.Redis] = None
+redis_client: redis.Redis | None = None
+logger = logging.getLogger(__name__)
+# Fallback mémoire-processus de la blacklist (Redis absent : dev local, exe desktop).
+_local_blacklist: set[str] = set()
 
 
 async def get_redis_client() -> redis.Redis:
     global redis_client
     if redis_client is None:
-        redis_client = redis.from_url(settings.redis_url, encoding="utf-8", decode_responses=True)
+        redis_client = redis.from_url(
+            settings.redis_url,
+            encoding="utf-8",
+            decode_responses=True,
+            socket_connect_timeout=2,
+            socket_timeout=2,
+        )
     return redis_client
 
 
@@ -37,24 +45,24 @@ def verify_password(password: str, hash: str) -> bool:
     return bcrypt.checkpw(password.encode("utf-8"), hash.encode("utf-8"))
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=settings.access_token_expire_minutes))
+    expire = datetime.now(UTC) + (expires_delta or timedelta(minutes=settings.access_token_expire_minutes))
     to_encode.update({
         "exp": expire,
-        "iat": datetime.now(timezone.utc),
+        "iat": datetime.now(UTC),
         "sub": str(to_encode.get("sub", "")),
         "jti": str(uuid4())
     })
     return jwt.encode(to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
-def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(days=settings.refresh_token_expire_days))
+    expire = datetime.now(UTC) + (expires_delta or timedelta(days=settings.refresh_token_expire_days))
     to_encode.update({
         "exp": expire,
-        "iat": datetime.now(timezone.utc),
+        "iat": datetime.now(UTC),
         "sub": str(to_encode.get("sub", "")),
         "jti": str(uuid4()),
         "type": "refresh"
@@ -75,13 +83,24 @@ async def decode_token(token: str) -> dict:
 
 
 async def blacklist_token(jti: str) -> None:
-    client = await get_redis_client()
-    await client.setex(f"blacklist:{jti}", timedelta(days=settings.refresh_token_expire_days), "1")
+    _local_blacklist.add(jti)
+    try:
+        client = await get_redis_client()
+        await client.setex(f"blacklist:{jti}", timedelta(days=settings.refresh_token_expire_days), "1")
+    except Exception:  # Redis absent (dev/desktop): le fallback mémoire suffit
+        logger.warning("Redis injoignable: blacklist JWT en mémoire-processus uniquement")
 
 
 async def is_token_blacklisted(jti: str) -> bool:
-    client = await get_redis_client()
-    return await client.exists(f"blacklist:{jti}") > 0
+    if jti in _local_blacklist:
+        return True
+    try:
+        client = await get_redis_client()
+        return await client.exists(f"blacklist:{jti}") > 0
+    except Exception:  # fail-open: sans Redis, seuls les tokens révoqués
+        # dans ce processus (fallback ci-dessus) sont rejetés; ne jamais 500 l'API auth.
+        logger.warning("Redis injoignable: vérification blacklist JWT en mode dégradé")
+        return False
 
 
 async def _ensure_demo_org(db: AsyncSession):
@@ -96,7 +115,7 @@ async def _ensure_demo_org(db: AsyncSession):
 
 
 async def get_current_user(
-    token: Optional[str] = Depends(oauth2_scheme),
+    token: str | None = Depends(oauth2_scheme),
     db: AsyncSession = Depends(get_session),
 ) -> User:
     if getattr(settings, "auth_disabled", False):
@@ -200,7 +219,7 @@ def require_role(*roles: str):
     return role_checker
 
 
-def generate_otp(secret: Optional[str] = None) -> tuple[str, str]:
+def generate_otp(secret: str | None = None) -> tuple[str, str]:
     if secret is None:
         secret = pyotp.random_base32()
     totp = pyotp.TOTP(secret)
