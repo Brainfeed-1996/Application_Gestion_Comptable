@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import tailwindcssAnimate from 'tailwindcss-animate';
 
 export default {
   darkMode: ['class'],
@@ -32,6 +33,9 @@ export default {
         destructive: 'hsl(var(--destructive))',
         'destructive-foreground': 'hsl(var(--destructive-foreground))',
       },
+      fontFamily: {
+        sans: ['var(--font-sans)', 'ui-sans', 'system-ui', 'sans-serif'],
+      },
       borderRadius: {
         xl: 'var(--radius)',
         lg: 'var(--radius)',
@@ -40,5 +44,5 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;
