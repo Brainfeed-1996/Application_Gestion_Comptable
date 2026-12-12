@@ -86,8 +86,8 @@ export function CategoryTree({
 
   if (groups.length === 0) {
     return (
-      <div className={cn("rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-10 text-center shadow-sm", className)}>
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-indigo-600 shadow-sm" aria-hidden="true">
+      <div className={cn("rounded-2xl border border-dashed border-border bg-slate-50/60 p-10 text-center shadow-sm", className)}>
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary shadow-sm" aria-hidden="true">
           <FileText className="h-6 w-6" />
         </div>
         <p className="mt-3 text-sm font-medium text-slate-700">Aucune catégorie à afficher</p>
@@ -157,7 +157,7 @@ function TreeNode({
         className={cn(
           "flex items-center gap-2 rounded-xl px-2.5 py-2 transition-colors",
           node.kind === "account"
-            ? "cursor-pointer hover:bg-indigo-50/60"
+            ? "cursor-pointer hover:bg-primary/10"
             : "cursor-pointer hover:bg-slate-50",
         )}
         style={{ marginLeft: `${indent}px` }}
@@ -182,9 +182,9 @@ function TreeNode({
 
         {node.kind === "category" ? (
           isExpanded ? (
-            <FolderOpen className="h-4 w-4 shrink-0 text-indigo-500" />
+            <FolderOpen className="h-4 w-4 shrink-0 text-primary" />
           ) : (
-            <Folder className="h-4 w-4 shrink-0 text-indigo-500" />
+            <Folder className="h-4 w-4 shrink-0 text-primary" />
           )
         ) : (
           <FileText className="h-4 w-4 shrink-0 text-slate-400" />

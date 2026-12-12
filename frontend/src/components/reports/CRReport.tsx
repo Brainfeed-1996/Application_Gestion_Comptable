@@ -26,17 +26,17 @@ export function CRReport({ data }: CRReportProps) {
     return (
       <div className="space-y-6">
         <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Compte de résultat</h2>
+          <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Compte de résultat</h2>
           <p className="mt-1 text-sm text-slate-500">Revenus, dépenses et résultat net par période.</p>
         </div>
-        <Card className="border-slate-200/80 shadow-sm">
+        <Card className="border-border shadow-sm">
           <CardContent className="px-6 py-14">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600" aria-hidden="true">
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
             </div>
             <p className="mt-4 text-center text-sm font-semibold text-slate-900">Aucune donnée chargée</p>
-            <p className="mx-auto mt-1 max-w-md text-center text-sm text-slate-500">
-              Branchement à l’endpoint /reports/income-statement en cours.
+            <p className="mx-auto mt-1 max-w-md text-center text-sm leading-relaxed text-slate-500">
+              Quand les données seront chargées, vous y lirez les revenus et les dépenses de la période : leur différence donne le bénéfice (ou la perte). Branchement à l’endpoint /reports/income-statement en cours.
             </p>
           </CardContent>
         </Card>
@@ -53,7 +53,7 @@ export function CRReport({ data }: CRReportProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Compte de résultat</h2>
+          <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Compte de résultat</h2>
           <p className="mt-1 text-sm text-slate-500">Revenus, dépenses et résultat net par période.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -68,21 +68,21 @@ export function CRReport({ data }: CRReportProps) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />Revenus</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-slate-900">{formatFrenchCurrency(report.revenues)}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${kpiShare(report.revenues)}%` }} /></div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-rose-600" aria-hidden="true" />Dépenses</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-slate-900">{formatFrenchCurrency(report.expenses)}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-rose-600" style={{ width: `${kpiShare(report.expenses)}%` }} /></div>
           </CardContent>
         </Card>
-        <Card className={cn("border-slate-200/80 shadow-sm transition-shadow hover:shadow-md", report.netIncome >= 0 ? "bg-emerald-600" : "bg-rose-600")}>
+        <Card className={cn("border-border shadow-sm transition-shadow hover:shadow-md", report.netIncome >= 0 ? "bg-emerald-600" : "bg-rose-600")}>
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-white/80"><span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />Résultat net</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-white">
@@ -93,12 +93,12 @@ export function CRReport({ data }: CRReportProps) {
         </Card>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader><CardTitle className="text-lg tracking-tight text-slate-900">Détail</CardTitle></CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm" role="table">
-            <thead className="border-b border-slate-200/80 bg-slate-50">
+            <thead className="border-b border-border bg-slate-50">
               <tr>
                 <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Catégorie</th>
                 <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Type</th>
@@ -106,7 +106,7 @@ export function CRReport({ data }: CRReportProps) {
                 <th className="px-3 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">Montant</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {report.details.map((item) => (
                 <tr key={item.id} className="transition-colors hover:bg-slate-50">
                   <td className="px-3 py-3 font-medium text-slate-900">{item.label}</td>

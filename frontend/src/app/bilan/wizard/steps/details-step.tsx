@@ -23,11 +23,11 @@ export function DetailsStep({ data, onChange, onBack, onNext }: DetailsStepProps
 
   return (
     <div>
-      <h2 className="mb-1 text-lg font-semibold tracking-tight text-slate-900">
+      <h2 className="mb-1 font-display text-lg font-semibold tracking-tight text-foreground">
         Détails du bilan
       </h2>
-      <p className="mb-6 text-sm text-slate-500">
-        Donnez un nom à votre bilan et précisez l&apos;exercice concerné.
+      <p className="mb-6 text-sm leading-relaxed text-slate-500">
+        Donnez un nom à votre bilan et précisez l&apos;exercice concerné : les comptes se saisiront dans le détail du bilan, juste après sa création.
       </p>
 
       <div className="space-y-5">
@@ -47,8 +47,8 @@ export function DetailsStep({ data, onChange, onBack, onNext }: DetailsStepProps
               if (nameError) setNameError(null);
             }}
             placeholder="Ex: Bilan 2025"
-            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-shadow placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 ${
-              nameError ? "border-rose-500 focus:ring-rose-500/30" : "border-slate-300 hover:border-slate-400"
+            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-shadow placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary ${
+              nameError ? "border-rose-500 focus:ring-rose-500/30" : "border-border hover:border-slate-400"
             }`}
           />
           {nameError && (
@@ -67,7 +67,7 @@ export function DetailsStep({ data, onChange, onBack, onNext }: DetailsStepProps
             id="bilan-fiscal-year"
             value={data.fiscalYear}
             onChange={(e) => onChange("fiscalYear", e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/30"
+            className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors hover:border-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
           >
             <option value="">Sélectionner un exercice</option>
             {Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i).map((year) => (
@@ -82,13 +82,13 @@ export function DetailsStep({ data, onChange, onBack, onNext }: DetailsStepProps
       <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
         <button
           onClick={onBack}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          className="rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           Retour
         </button>
         <button
           onClick={handleNext}
-          className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Suivant
         </button>

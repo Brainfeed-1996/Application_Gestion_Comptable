@@ -133,8 +133,23 @@ export default function ProfilePage() {
       <div className="space-y-6 max-w-2xl">
         <SettingsNav />
         <div>
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Profil</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Profil</h1>
           <p className="mt-1 text-sm text-slate-500">Gérez vos informations personnelles</p>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Nom, email, téléphone et avatar de l&apos;utilisateur local affichés dans l&apos;application, ainsi qu&apos;un formulaire de mot de passe. Application locale sans compte : aucune connexion n&apos;est requise pour utiliser l&apos;app.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> vérifiez nom et email, puis enregistrez — le reste de l&apos;application reste accessible sans compte.
+            </p>
+          </div>
         </div>
 
         {success && (
@@ -151,7 +166,7 @@ export default function ProfilePage() {
         )}
 
         <form onSubmit={handleProfileSave} noValidate>
-          <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+          <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle className="tracking-tight text-slate-900">Informations personnelles</CardTitle>
             </CardHeader>
@@ -224,7 +239,7 @@ export default function ProfilePage() {
           </div>
         </form>
 
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
             <CardTitle className="tracking-tight text-slate-900">Mot de passe</CardTitle>
           </CardHeader>

@@ -5,7 +5,7 @@ import { useNotifications } from "@/hooks/use-notifications";
 import type { Notification, NotificationType } from "@/types/notification";
 
 const TYPE_COLORS: Record<NotificationType, string> = {
-  info: "bg-indigo-100 text-indigo-800 border-indigo-200",
+  info: "bg-primary/15 text-primary border-primary/30",
   warning: "bg-amber-100 text-amber-800 border-amber-200",
   error: "bg-rose-100 text-rose-800 border-rose-200",
   success: "bg-emerald-100 text-emerald-800 border-emerald-200",
@@ -26,7 +26,7 @@ const TYPE_SYMBOLS: Record<NotificationType, string> = {
 };
 
 const TYPE_ICON_STYLES: Record<NotificationType, string> = {
-  info: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+  info: "bg-primary/10 text-primary border-primary/30",
   warning: "bg-amber-50 text-amber-700 border-amber-200/80",
   error: "bg-rose-50 text-rose-700 border-rose-200/80",
   success: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
@@ -114,7 +114,7 @@ export default function NotificationCenter({
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative rounded-full p-2 text-slate-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2"
+        className="relative rounded-full p-2 text-slate-500 transition-colors hover:bg-primary/10 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2"
       >
         <svg
           className="h-6 w-6"
@@ -137,20 +137,20 @@ export default function NotificationCenter({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50 px-4 py-3">
+        <div className="absolute right-0 z-50 mt-2 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-border bg-slate-50 px-4 py-3">
             <h3 className="flex items-center gap-2 font-semibold tracking-tight text-slate-900">
               Notifications
               {unreadCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-indigo-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {unreadCount} non lu{unreadCount > 1 ? "s" : ""}
                 </span>
               )}
             </h3>
             <button
               onClick={loadNotifications}
-              className="rounded-lg px-2 py-1 text-sm font-medium text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600/40"
+              className="rounded-lg px-2 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/10 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
               disabled={isLoading}
             >
               Actualiser
@@ -172,16 +172,16 @@ export default function NotificationCenter({
 
             {isLoading && notifications.length === 0 && (
               <div className="flex justify-center py-4">
-                <div className="h-6 w-6 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+                <div className="h-6 w-6 animate-spin rounded-full border-4 border-primary border-t-transparent" />
               </div>
             )}
 
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-border">
               {notifications.map((notification) => (
                 <li
                   key={notification.id}
                   className={`flex gap-3 px-4 py-3 transition-colors hover:bg-slate-50 ${
-                    !notification.is_read ? "bg-indigo-50/50" : ""
+                    !notification.is_read ? "bg-primary/10" : ""
                   }`}
                 >
                   <button
@@ -195,7 +195,7 @@ export default function NotificationCenter({
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-900">
                           {!notification.is_read && (
-                            <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-600" title="Non lu" />
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-primary" title="Non lu" />
                           )}
                           <span className="truncate">{notification.title}</span>
                         </span>

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -80,25 +79,9 @@ const CHANNELS: { key: keyof ChannelSettings; label: string }[] = [
 
 export default function NotificationsPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
   const [settings, setSettings] = useState<NotificationSetting[]>(INITIAL_SETTINGS);
   const [success, setSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-slate-500">
-        <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
-        Chargement...
-      </div>
-    );
-  }
 
   const toggleCategory = (id: NotificationCategory) => {
     setSettings((prev) =>
@@ -140,10 +123,25 @@ export default function NotificationsPage() {
       <div className="space-y-6 max-w-3xl">
         <SettingsNav />
         <div>
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Notifications</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Notifications</h1>
           <p className="mt-1 text-sm text-slate-500">
             Configuez les canaux et types de notifications que vous recevez
           </p>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Vous y choisissez quelles alertes recevoir (factures, transactions, rapports…) et par quel canal : email, push ou dans l&apos;application. Les alertes elles-mêmes se consultent dans la page Notifications.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> activez les catégories utiles, ajustez leurs canaux, puis cliquez sur Enregistrer.
+            </p>
+          </div>
         </div>
 
         {success && (
@@ -153,7 +151,7 @@ export default function NotificationsPage() {
           </div>
         )}
 
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
             <CardTitle className="tracking-tight text-slate-900">Canaux de notification</CardTitle>
           </CardHeader>
@@ -162,13 +160,13 @@ export default function NotificationsPage() {
               {enabledCount === settings.length
                 ? `Toutes les catégories activées`
                 : `${enabledCount} catégorie(s) activée(s) sur ${settings.length}`}
-              <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-indigo-700">
+              <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary">
                 {enabledCount}/{settings.length}
               </span>
             </p>
             <div className="flex items-center gap-6 text-sm">
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-indigo-600" />
+                <span className="h-3 w-3 rounded-full bg-primary" />
                 <span>Email</span>
               </div>
               <div className="flex items-center gap-2">
@@ -188,7 +186,7 @@ export default function NotificationsPage() {
             <Card
               key={setting.id}
               className={cn(
-                'border-slate-200/80 shadow-sm transition-all hover:shadow-md',
+                'border-border shadow-sm transition-all hover:shadow-md',
                 !setting.enabled && 'bg-slate-50/60'
               )}
             >
@@ -207,7 +205,7 @@ export default function NotificationsPage() {
                           'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium',
                           setting.enabled
                             ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700'
-                            : 'border-slate-200/80 bg-white text-slate-500'
+                            : 'border-border bg-white text-slate-500'
                         )}
                       >
                         {setting.enabled ? 'Activé' : 'Désactivé'}

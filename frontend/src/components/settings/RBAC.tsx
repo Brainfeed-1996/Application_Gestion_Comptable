@@ -13,9 +13,9 @@ interface PermissionCell {
 }
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
-  admin: 'border-indigo-200/80 bg-indigo-50 text-indigo-700',
+  admin: 'border-primary/30 bg-primary/10 text-primary',
   accountant: 'border-emerald-200/80 bg-emerald-50 text-emerald-700',
-  viewer: 'border-slate-200/80 bg-slate-50 text-slate-600',
+  viewer: 'border-border bg-slate-50 text-slate-600',
   client: 'border-amber-200/80 bg-amber-50 text-amber-700',
 };
 
@@ -95,7 +95,7 @@ export function RBACMatrix() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Matrice RBAC</h2>
+          <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Matrice RBAC</h2>
           <p className="mt-1 text-sm text-slate-500">Permissions accordées à chaque rôle, par catégorie.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -112,12 +112,12 @@ export function RBACMatrix() {
       {categories.map((category) => {
         const perms = PERMISSIONS.filter((p) => p.category === category);
         return (
-          <Card key={category} className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+          <Card key={category} className="border-border shadow-sm transition-shadow hover:shadow-md">
             <CardHeader><CardTitle className="tracking-tight text-slate-900">{category.charAt(0).toUpperCase() + category.slice(1)}</CardTitle></CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm" role="table" aria-label={`Permissions ${category}`}>
-                  <thead className="border-b border-slate-200/80 bg-slate-50">
+                  <thead className="border-b border-border bg-slate-50">
                     <tr>
                       <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Permission</th>
                       {ROLES.map((role) => (
@@ -129,7 +129,7 @@ export function RBACMatrix() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {perms.map((perm) => (
                       <tr key={perm.key} className="transition-colors hover:bg-slate-50">
                         <td className="px-3 py-2.5 text-slate-900">{perm.label}</td>
@@ -140,10 +140,10 @@ export function RBACMatrix() {
                               <button
                                 onClick={() => toggleCell(role, perm.key)}
                                 className={cn(
-                                  'h-6 w-6 rounded-md border transition-all focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2',
+                                  'h-6 w-6 rounded-md border transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2',
                                   cell?.allowed
-                                    ? 'border-indigo-600 bg-indigo-600 shadow-sm hover:bg-indigo-700'
-                                    : 'border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/60'
+                                    ? 'border-primary bg-primary shadow-sm hover:bg-primary'
+                                    : 'border-border bg-white hover:border-primary/40 hover:bg-primary/10'
                                 )}
                                 role="checkbox"
                                 aria-checked={cell?.allowed}

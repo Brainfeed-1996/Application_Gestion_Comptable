@@ -42,7 +42,7 @@ export default function BilanTemplatesPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Modèles de bilan</h2>
+            <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Modèles de bilan</h2>
             <p className="mt-1 text-sm text-slate-500">
               Gérez vos modèles de structure de bilan selon le Plan Comptable Général
             </p>
@@ -50,6 +50,21 @@ export default function BilanTemplatesPage() {
           <Button onClick={() => router.push("/bilan/templates/create")}>
             Créer un modèle
           </Button>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Un modèle de bilan est la structure réutilisable de vos bilans (sections actif, passif et capitaux propres, selon le Plan Comptable Général) : chaque nouveau bilan démarre sur cette trame.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> créez le modèle adapté à votre activité, puis définissez-le par défaut pour vos prochains bilans.
+            </p>
+          </div>
         </div>
 
         {error ? (
@@ -61,19 +76,19 @@ export default function BilanTemplatesPage() {
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
           {isLoading ? (
             <div className="flex items-center justify-center py-12 gap-2">
-              <span className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 inline-block" />
+              <span className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary inline-block" />
               <span className="text-slate-500">Chargement...</span>
             </div>
           ) : templates.length === 0 ? (
             <div className="px-6 py-14 text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600" aria-hidden="true">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
                 <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
               </div>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-slate-900">Aucun modèle</h3>
-              <p className="mt-1 text-sm text-slate-500">Commencez par créer votre premier modèle de bilan</p>
+              <h3 className="mt-2 font-display text-lg font-semibold tracking-tight text-foreground">Aucun modèle</h3>
+              <p className="mt-1 text-sm text-slate-500">Un modèle fige la liste des sections de vos bilans : créez-en un adapté à votre activité, puis définissez-le par défaut.</p>
               <Button className="mt-4" onClick={() => router.push("/bilan/templates/create")}>
                 Créer un modèle
               </Button>
@@ -92,7 +107,7 @@ export default function BilanTemplatesPage() {
                   <TableRow key={template.id}>
                     <TableCell className="font-medium text-slate-900">{template.name}</TableCell>
                     <TableCell>
-                      <span className="inline-flex rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                      <span className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                         {template.businessType || "Standard"}
                       </span>
                     </TableCell>
@@ -103,8 +118,8 @@ export default function BilanTemplatesPage() {
                             key={section.code}
                             className={cn(
                               "rounded-full border px-2 py-0.5 text-xs font-medium",
-                              section.category === "actif" && "border-indigo-200/80 bg-indigo-50 text-indigo-700",
-                              section.category === "passif" && "border-slate-200/80 bg-slate-100 text-slate-700",
+                              section.category === "actif" && "border-primary/30 bg-primary/10 text-primary",
+                              section.category === "passif" && "border-border bg-slate-100 text-slate-700",
                               section.category === "capitaux_propres" && "border-emerald-200/80 bg-emerald-50 text-emerald-700"
                             )}
                           >

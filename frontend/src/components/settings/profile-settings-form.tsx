@@ -130,11 +130,11 @@ export function ProfileSettingsForm() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Profil</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Profil</h2>
         <p className="mt-1 text-sm text-slate-500">Vos informations personnelles et mot de passe.</p>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="tracking-tight text-slate-900">Informations personnelles</CardTitle>
           <CardDescription className="text-slate-500">Vos informations de profil</CardDescription>
@@ -199,7 +199,7 @@ export function ProfileSettingsForm() {
         </CardContent>
       </Card>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="tracking-tight text-slate-900">Mot de passe</CardTitle>
           <CardDescription className="text-slate-500">Changez votre mot de passe</CardDescription>

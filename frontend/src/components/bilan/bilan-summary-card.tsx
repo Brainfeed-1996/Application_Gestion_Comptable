@@ -77,10 +77,10 @@ export function BilanSummaryCard({
   return (
     <div className={`grid gap-4 lg:grid-cols-3 ${className}`}>
       {/* Actif Card */}
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
-        <CardHeader className="border-b border-slate-100 bg-indigo-50/60">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
+        <CardHeader className="border-b border-slate-100 bg-primary/10">
           <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
-            <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
             Actif
           </CardTitle>
         </CardHeader>
@@ -91,7 +91,7 @@ export function BilanSummaryCard({
           </div>
 
           {showDetails && detailTotals?.actif && (
-            <div className="space-y-2 border-t border-indigo-100 pt-3">
+            <div className="space-y-2 border-t border-primary/15 pt-3">
               {Object.entries(detailTotals.actif).map(([key, value]) => (
                 <div
                   key={key}
@@ -107,7 +107,7 @@ export function BilanSummaryCard({
       </Card>
 
       {/* Passif Card */}
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader className="border-b border-slate-100 bg-slate-50">
           <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
             <span className="h-2.5 w-2.5 rounded-full bg-slate-700" aria-hidden="true" />
@@ -190,7 +190,7 @@ export function BilanSummaryCard({
               <span>Passif total</span>
               <span className="font-medium tabular-nums">{formatAmount(totalPassif, currency)}</span>
             </div>
-            <div className="border-t border-slate-200/80 pt-2">
+            <div className="border-t border-border pt-2">
               <div className="flex justify-between text-lg font-bold">
                 <span className={
                   netWorth >= 0 ? "text-emerald-700" : "text-rose-700"
@@ -233,8 +233,8 @@ export function BilanSummaryCard({
               </h4>
               <div className="grid grid-cols-3 gap-2 text-xs">
                 {[
-                  { label: "Actif", value: assets, bar: "bg-indigo-600", tile: "border-indigo-200/80 bg-indigo-50/60 text-indigo-700" },
-                  { label: "Passif", value: liabilities, bar: "bg-slate-600", tile: "border-slate-200/80 bg-slate-50 text-slate-700" },
+                  { label: "Actif", value: assets, bar: "bg-primary", tile: "border-primary/30 bg-primary/10 text-primary" },
+                  { label: "Passif", value: liabilities, bar: "bg-slate-600", tile: "border-border bg-slate-50 text-slate-700" },
                   { label: "Cap. propres", value: equity, bar: "bg-emerald-600", tile: "border-emerald-200/80 bg-emerald-50/60 text-emerald-700" },
                 ].map((item) => {
                   const maxBase = Math.max(Math.abs(assets), Math.abs(totalPassif), 1);
@@ -277,13 +277,13 @@ export function CompactBilanSummary({
   const isBalanced = Math.abs(assets - totalPassif) < 0.01;
 
   return (
-    <Card className={`border-slate-200/80 p-4 shadow-sm transition-shadow hover:shadow-md ${className}`}>
+    <Card className={`border-border p-4 shadow-sm transition-shadow hover:shadow-md ${className}`}>
       <div className="grid grid-cols-2 gap-3 text-center sm:gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Actif</div>
+        <div className="rounded-2xl border border-primary/30 bg-primary/10 p-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary">Actif</div>
           <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{formatAmount(assets, currency)}</div>
         </div>
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-3">
+        <div className="rounded-2xl border border-border bg-slate-50 p-3">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Passif</div>
           <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{formatAmount(liabilities, currency)}</div>
         </div>

@@ -27,7 +27,7 @@ export function BilanForm({ draftId, onSave }: BilanFormProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ex. Bilan 2026"
-          className="rounded-xl shadow-sm focus-visible:ring-indigo-600/30"
+          className="rounded-xl shadow-sm focus-visible:ring-primary/30"
         />
         <p className="text-xs text-slate-500">Ce nom identifiera le brouillon dans la liste des bilans.</p>
       </div>

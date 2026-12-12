@@ -99,11 +99,11 @@ export function OrganizationSettingsForm({ organization }: OrganizationSettingsF
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Paramètres de l&apos;entreprise</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Paramètres de l&apos;entreprise</h2>
         <p className="mt-1 text-sm text-slate-500">Informations de base de votre entreprise.</p>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="tracking-tight text-slate-900">Informations</CardTitle>
           <CardDescription className="text-slate-500">Informations de base de votre entreprise</CardDescription>

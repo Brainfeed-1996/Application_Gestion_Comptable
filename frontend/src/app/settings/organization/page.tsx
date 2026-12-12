@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
 import { useOrganization } from '@/hooks/use-organization';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +31,6 @@ interface OrganizationFormData {
 
 export default function OrganizationPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
   const { data: organization } = useOrganization();
 
   const [formData, setFormData] = useState<OrganizationFormData>({
@@ -56,12 +54,6 @@ export default function OrganizationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  useEffect(() => {
     if (organization) {
       setFormData({
         name: organization.name ?? '',
@@ -81,15 +73,6 @@ export default function OrganizationPage() {
       });
     }
   }, [organization]);
-
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-slate-500">
-        <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
-        Chargement...
-      </div>
-    );
-  }
 
   const handleChange = (field: keyof OrganizationFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -128,8 +111,23 @@ export default function OrganizationPage() {
       <div className="space-y-6 max-w-2xl">
         <SettingsNav />
         <div>
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Entreprise</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Entreprise</h1>
           <p className="mt-1 text-sm text-slate-500">Informations légales et adresse de votre entreprise</p>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Paramètres de votre organisation : nom, SIREN/SIRET, n° de TVA et adresse. Ces informations identifient votre entreprise dans l&apos;application et reprennent celles déjà chargées depuis vos paramètres d&apos;organisation.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> vérifiez le nom et l&apos;adresse, complétez les champs marqués *, puis enregistrez.
+            </p>
+          </div>
         </div>
 
         {success && (
@@ -146,7 +144,7 @@ export default function OrganizationPage() {
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+          <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle className="tracking-tight text-slate-900">Informations de l&apos;entreprise</CardTitle>
             </CardHeader>
@@ -229,14 +227,14 @@ export default function OrganizationPage() {
                   rows={3}
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
-                  className="mt-1 block w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-sm shadow-sm transition-shadow placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                  className="mt-1 block w-full rounded-xl border border-border bg-white px-3 py-2 text-sm shadow-sm transition-shadow placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="Description de votre entreprise"
                 />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+          <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle className="tracking-tight text-slate-900">Coordonnées</CardTitle>
             </CardHeader>

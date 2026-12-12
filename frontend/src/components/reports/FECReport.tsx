@@ -44,7 +44,7 @@ export function FECReport({ entries }: FECReportProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Fichier Échanges Comptables (FEC)</h2>
+          <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Fichier Échanges Comptables (FEC)</h2>
           <p className="mt-1 text-sm text-slate-500">Écritures de la période, totaux débit/crédit et export CSV.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -54,22 +54,37 @@ export function FECReport({ entries }: FECReportProps) {
         </div>
       </div>
 
+      <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+        </span>
+        <div className="space-y-1">
+          <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Le FEC (Fichier des Écritures Comptables) est le fichier normalisé de toutes vos écritures comptables, destiné à l&apos;administration fiscale en cas de contrôle. Chaque écriture y apparaît une fois, avec son débit et son crédit.
+          </p>
+          <p className="text-sm leading-relaxed text-slate-600">
+            <strong className="font-semibold text-primary">Action conseillée :</strong> sélectionnez la période, vérifiez que débit = crédit, puis téléchargez le CSV des écritures chargées.
+          </p>
+        </div>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-indigo-600" aria-hidden="true" />Total Débit</p>
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />Total Débit</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-slate-900">{totalDebit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</p>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-indigo-600" style={{ width: `${kpiShare(totalDebit)}%` }} /></div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${kpiShare(totalDebit)}%` }} /></div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />Total Crédit</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-slate-900">{totalCredit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${kpiShare(totalCredit)}%` }} /></div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200/80 bg-slate-900 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border bg-primary shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Entrées</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-white">{data.length}</p>
@@ -80,14 +95,14 @@ export function FECReport({ entries }: FECReportProps) {
         </Card>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="text-lg tracking-tight text-slate-900">Écritures — {formatFrenchDate(dateFrom)} → {formatFrenchDate(dateTo)}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm" role="table">
-              <thead className="border-b border-slate-200/80 bg-slate-50">
+              <thead className="border-b border-border bg-slate-50">
                 <tr>
                   <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Date</th>
                   <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pièce</th>
@@ -98,7 +113,7 @@ export function FECReport({ entries }: FECReportProps) {
                   <th className="px-3 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">Solde</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {data.map((entry) => (
                   <tr key={entry.id} className="transition-colors hover:bg-slate-50">
                     <td className="px-3 py-3 tabular-nums text-slate-700"><time dateTime={entry.date}>{formatFrenchDate(entry.date)}</time></td>
@@ -113,7 +128,7 @@ export function FECReport({ entries }: FECReportProps) {
                 {data.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-3 py-10 text-center text-slate-500">
-                      Aucune écriture chargée pour cette période.
+                      Aucune écriture chargée pour cette période : les écritures saisies apparaîtront ici ligne par ligne, et le CSV téléchargé reprendra celles qui sont chargées.
                     </td>
                   </tr>
                 )}
@@ -125,7 +140,7 @@ export function FECReport({ entries }: FECReportProps) {
             className={cn(
               'mt-4 flex items-start gap-3 rounded-2xl border p-4 text-sm',
               data.length === 0
-                ? 'border-slate-200/80 bg-slate-50 text-slate-700'
+                ? 'border-border bg-slate-50 text-slate-700'
                 : balanced
                   ? 'border-emerald-200/80 bg-emerald-50 text-emerald-800'
                   : 'border-amber-200/80 bg-amber-50 text-amber-800'

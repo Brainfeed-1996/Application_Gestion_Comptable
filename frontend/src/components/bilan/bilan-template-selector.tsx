@@ -33,7 +33,7 @@ export function BilanTemplateSelector({
   if (authLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function BilanTemplateSelector({
   return (
     <div className={className}>
       <div className="mb-4">
-        <h3 className="text-lg font-semibold tracking-tight text-slate-900">Modèles de bilan disponibles</h3>
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground">Modèles de bilan disponibles</h3>
         <p className="mt-1 text-sm text-slate-500">
           Choisissez un modèle préconfiguré selon votre type d&apos;activité
         </p>
@@ -57,7 +57,7 @@ export function BilanTemplateSelector({
 
       {isLoading && (
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           <span className="ml-2 text-slate-500">Chargement des modèles...</span>
         </div>
       )}
@@ -77,7 +77,7 @@ export function BilanTemplateSelector({
       )}
 
       {!isLoading && !error && templates && templates.length === 0 && (
-        <div className="rounded-lg bg-slate-50 p-6 text-center border border-slate-200/80">
+        <div className="rounded-lg bg-slate-50 p-6 text-center border border-border">
           <svg
             className="mx-auto h-12 w-12 text-slate-400"
             fill="none"
@@ -137,12 +137,12 @@ function TemplateCard({
     <div
       className={`relative rounded-2xl border shadow-sm transition-all hover:-translate-y-0.5 ${
         isSelected
-          ? "border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-600/15"
-          : "border-slate-200/80 bg-white hover:border-indigo-300 hover:shadow-md"
+          ? "border-primary bg-primary/10 shadow-md ring-2 ring-primary/15"
+          : "border-border bg-white hover:border-primary/40 hover:shadow-md"
       }`}
     >
       {isSelected && (
-        <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 shadow-sm">
+        <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary shadow-sm">
           <svg
             className="h-4 w-4 text-white"
             fill="currentColor"
@@ -209,7 +209,7 @@ function TemplateCard({
         </div>
 
         {isExpanded && template.sections && template.sections.length > 0 && (
-          <div className="mt-4 rounded-md bg-slate-50 p-3 border border-slate-200/80">
+          <div className="mt-4 rounded-md bg-slate-50 p-3 border border-border">
             <h5 className="text-xs font-medium text-slate-700 uppercase tracking-wider">
               Sections incluses
             </h5>
@@ -219,7 +219,7 @@ function TemplateCard({
                   key={`${section.code}-${index}`}
                   className="flex items-center gap-2 text-xs text-slate-600"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-100 text-indigo-700 font-medium">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-primary/15 text-primary font-medium">
                     {index + 1}
                   </span>
                   {section.code} - {section.label}
@@ -244,8 +244,8 @@ function TemplateCard({
           disabled={isSelected}
           className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             isSelected
-              ? "bg-indigo-500 text-white cursor-default"
-              : "bg-white text-indigo-600 border border-indigo-600 hover:bg-indigo-50"
+              ? "bg-primary text-white cursor-default"
+              : "bg-white text-primary border border-primary hover:bg-primary/10"
           }`}
         >
           {isSelected ? "Sélectionné" : "Sélectionner"}

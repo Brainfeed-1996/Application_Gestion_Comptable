@@ -17,8 +17,8 @@ const THEME_OPTIONS = [
 ];
 
 const COLOR_OPTIONS = [
-  { value: '#3b82f6', label: 'Bleu', class: 'bg-indigo-500' },
-  { value: '#6366f1', label: 'Indigo', class: 'bg-indigo-500' },
+  { value: '#3b82f6', label: 'Bleu', class: 'bg-primary' },
+  { value: '#6366f1', label: 'Indigo', class: 'bg-primary' },
   { value: '#8b5cf6', label: 'Violet', class: 'bg-violet-500' },
   { value: '#ec4899', label: 'Rose', class: 'bg-pink-500' },
   { value: '#ef4444', label: 'Rouge', class: 'bg-rose-500' },
@@ -80,11 +80,11 @@ export function ThemeSettings() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Apparence</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Apparence</h2>
         <p className="mt-1 text-sm text-slate-500">Mode d’affichage et couleur d’accentuation.</p>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="tracking-tight text-slate-900">Thème</CardTitle>
           <CardDescription className="text-slate-500">Choisissez le mode d&apos;affichage de l&apos;application</CardDescription>
@@ -114,7 +114,7 @@ export function ThemeSettings() {
                     variant={selectedTheme === option.value ? 'primary' : 'outline'}
                     onClick={() => handleThemeChange(option.value)}
                     className={cn(
-                      selectedTheme === option.value && 'bg-indigo-600 text-white hover:bg-indigo-700',
+                      selectedTheme === option.value && 'bg-primary text-white hover:bg-primary',
                     )}
                   >
                     {option.label}
@@ -127,7 +127,7 @@ export function ThemeSettings() {
         </CardContent>
       </Card>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="tracking-tight text-slate-900">Couleur principale</CardTitle>
           <CardDescription className="text-slate-500">Personnalisez la couleur d&apos;accentuation</CardDescription>
@@ -146,7 +146,7 @@ export function ThemeSettings() {
                   type="color"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="h-8 w-20 cursor-pointer rounded-lg border border-slate-200/80 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2"
+                  className="h-8 w-20 cursor-pointer rounded-lg border border-border bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2"
                   aria-label="Sélecteur de couleur"
                 />
               </div>
@@ -162,7 +162,7 @@ export function ThemeSettings() {
                     size="sm"
                     onClick={() => setPrimaryColor(color.value)}
                     className={cn(
-                      primaryColor === color.value && 'border-indigo-600 ring-2 ring-indigo-600 ring-offset-2',
+                      primaryColor === color.value && 'border-primary ring-2 ring-primary ring-offset-2',
                     )}
                     aria-label={`Couleur ${color.label}`}
                   >

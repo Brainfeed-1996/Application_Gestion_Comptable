@@ -26,7 +26,7 @@ export function BilanStatusBadge({ status, className, showIcon = false }: BilanS
       {showIcon && (
         <span className="h-1.5 w-1.5 rounded-full" aria-hidden="true">
           {status === "draft" && <span className="inline-block h-full w-full rounded-full bg-amber-500" />}
-          {status === "calculated" && <span className="inline-block h-full w-full rounded-full bg-indigo-500" />}
+          {status === "calculated" && <span className="inline-block h-full w-full rounded-full bg-primary" />}
           {status === "finalized" && <span className="inline-block h-full w-full rounded-full bg-emerald-500" />}
           {status === "cancelled" && <span className="inline-block h-full w-full rounded-full bg-rose-500" />}
         </span>

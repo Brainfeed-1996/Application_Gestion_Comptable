@@ -30,16 +30,31 @@ export default function NewBilanPage() {
   const allTemplates = templates ?? [];
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
+    <div className="min-h-screen bg-[#F7F5F0] py-10 px-4">
       <div className="max-w-4xl mx-auto">
-        <h1 className="mb-2 text-[28px] font-bold leading-tight tracking-tight text-slate-900">Créer un bilan</h1>
-        <p className="mb-8 text-sm text-slate-500">
+        <h1 className="mb-2 font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Créer un bilan</h1>
+        <p className="mb-6 text-sm text-slate-500">
           Sélectionnez un modèle de bilan pour démarrer
         </p>
 
+        <div className="mb-8 flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Choisir un modèle crée immédiatement un bilan avec sa structure (actif, passif, capitaux propres) : vous êtes ensuite redirigé vers son détail pour saisir les comptes.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> cliquez sur le modèle le plus proche de votre activité — vous pourrez renommer et compléter le bilan dans son détail.
+            </p>
+          </div>
+        </div>
+
         {isLoading && (
           <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
-            <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-indigo-600" aria-hidden="true" />
+            <span className="h-6 w-6 animate-spin rounded-full border-b-2 border-primary" aria-hidden="true" />
             Chargement des modèles...
           </div>
         )}
@@ -58,13 +73,13 @@ export default function NewBilanPage() {
                     key={template.id}
                     onClick={() => handleSelect(template)}
                     disabled={createQuickBilan.isPending}
-                    className={`group text-left rounded-2xl border bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    className={`group text-left rounded-2xl border bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                       selectedId === template.id
-                        ? "border-indigo-600 bg-indigo-50/40 ring-2 ring-indigo-600/20"
-                        : "border-slate-200/80"
+                        ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                        : "border-border"
                     }`}
                   >
-                    <h3 className="mb-1 text-lg font-semibold text-slate-900 group-hover:text-indigo-700">
+                    <h3 className="mb-1 text-lg font-semibold text-slate-900 group-hover:text-primary">
                       {template.name}
                     </h3>
                     <p className="mb-4 text-sm text-slate-500">
@@ -74,7 +89,7 @@ export default function NewBilanPage() {
                       {template.sections.length} sections
                     </span>
                     {createQuickBilan.isPending && selectedId === template.id && (
-                      <div className="mt-3 text-sm text-indigo-600">
+                      <div className="mt-3 text-sm text-primary">
                         Création en cours...
                       </div>
                     )}
@@ -101,16 +116,16 @@ export default function NewBilanPage() {
                         })
                       }
                       disabled={createQuickBilan.isPending}
-                      className="group text-left rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="group text-left rounded-2xl border border-border bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <h3 className="mb-1 text-lg font-semibold text-slate-900 group-hover:text-indigo-700">
+                      <h3 className="mb-1 text-lg font-semibold text-slate-900 group-hover:text-primary">
                         {config.label}
                       </h3>
                       <p className="mb-4 text-sm text-slate-500">
                         {config.template.sections.length} sections
                       </p>
                       {createQuickBilan.isPending && (
-                        <div className="mt-3 text-sm text-indigo-600">
+                        <div className="mt-3 text-sm text-primary">
                           Création en cours...
                         </div>
                       )}

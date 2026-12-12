@@ -37,11 +37,11 @@ export function OrganizationSettings({ organization }: OrganizationSettingsProps
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Paramètres de l&apos;entreprise</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Paramètres de l&apos;entreprise</h2>
         <p className="mt-1 text-sm text-slate-500">Informations de base, adresse et devise de l&apos;entreprise.</p>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader><CardTitle className="tracking-tight text-slate-900">Informations</CardTitle></CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center gap-4">
@@ -90,11 +90,11 @@ export function OrganizationSettings({ organization }: OrganizationSettingsProps
         </CardContent>
       </Card>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader><CardTitle className="tracking-tight text-slate-900">Devise</CardTitle></CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-600" aria-hidden="true">€</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary" aria-hidden="true">€</span>
             <div>
               <p className="font-medium text-slate-900">{data.currency}</p>
               <p className="text-sm text-slate-500">Euro (EUR)</p>

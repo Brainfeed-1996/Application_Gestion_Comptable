@@ -79,7 +79,7 @@ export function BilanItemRow({
   };
 
   return (
-    <tr className={`${className} border-b border-slate-100 transition-colors hover:bg-indigo-50/40`} >
+    <tr className={`${className} border-b border-slate-100 transition-colors hover:bg-primary/10`} >
       <td className="px-4 py-3">
         {isEditing ? (
           <Input
@@ -93,7 +93,7 @@ export function BilanItemRow({
             maxLength={20}
           />
         ) : (
-          <code className="rounded-md border border-slate-200/80 bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 tabular-nums">
+          <code className="rounded-md border border-border bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 tabular-nums">
             {item.account_code}
           </code>
         )}
@@ -140,7 +140,7 @@ export function BilanItemRow({
             onChange={(e) => handleChange("category", e.target.value as BalanceSheetCategory)}
             onBlur={handleBlur}
             onKeyDown={(e) => handleKeyDown(e, "category")}
-            className="w-full rounded-lg border-slate-300 px-2.5 py-1.5 text-sm shadow-sm transition-colors hover:border-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30 focus:outline-none"
+            className="w-full rounded-lg border-border px-2.5 py-1.5 text-sm shadow-sm transition-colors hover:border-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -166,7 +166,7 @@ export function BilanItemRow({
           <button
             onClick={() => onDelete(item.id ?? "")}
             type="button"
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Supprimer"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -202,9 +202,9 @@ export function BilanItemRowTable({
   className = "",
 }: BilanItemRowTableProps) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm ${className}`}>
+    <div className={`overflow-hidden rounded-2xl border border-border bg-white shadow-sm ${className}`}>
       <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-slate-200/80 text-sm">
+      <table className="min-w-full divide-y divide-border text-sm">
         <thead className="bg-slate-50">
           <tr>
             <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -231,7 +231,7 @@ export function BilanItemRowTable({
             )}
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-slate-100">
+        <tbody className="bg-white divide-y divide-border">
           {items.map((item) => (
             <BilanItemRow
               key={item.id}

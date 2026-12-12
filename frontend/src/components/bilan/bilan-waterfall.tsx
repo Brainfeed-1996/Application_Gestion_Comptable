@@ -47,8 +47,8 @@ export default function BilanWaterfall({
 
   if (!chartData) {
     return (
-      <div className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 text-center text-sm text-slate-500`} style={{ height }}>
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-indigo-600 shadow-sm" aria-hidden="true">
+      <div className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-slate-50 px-6 text-center text-sm text-slate-500`} style={{ height }}>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-sm" aria-hidden="true">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 20V10m8 10V4m8 16v-7" /></svg>
         </span>
         Aucune donnée
@@ -70,7 +70,7 @@ export default function BilanWaterfall({
 
   return (
     <div className={`w-full ${className}`}>
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader className="border-b border-slate-100 bg-slate-50">
           <CardTitle className="text-slate-900">
             Évolution du Bilan
@@ -200,7 +200,7 @@ export default function BilanWaterfall({
               Diminution
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-6 bg-indigo-500" style={{ borderTop: "2px dashed #6366f1" }} />
+              <span className="inline-block h-0.5 w-6 bg-primary" style={{ borderTop: "2px dashed #6366f1" }} />
               Total cumulé
             </div>
           </div>

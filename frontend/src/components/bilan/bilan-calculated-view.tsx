@@ -40,8 +40,8 @@ function CategoryRow({
   isNegative = false,
 }: CategoryRowProps) {
   const baseClasses = 'flex items-center justify-between gap-3 py-2.5 px-4';
-  const totalClasses = isTotal ? 'font-bold border-t border-slate-200 mt-1 bg-slate-50/70' : '';
-  const highlightClasses = highlight ? '!bg-indigo-50/70 font-semibold' : '';
+  const totalClasses = isTotal ? 'font-bold border-t border-border mt-1 bg-slate-50/70' : '';
+  const highlightClasses = highlight ? '!bg-primary/10 font-semibold' : '';
 
   let amountColor = 'text-slate-900';
   if (isPositive) amountColor = 'text-emerald-600';
@@ -95,13 +95,13 @@ export function BilanCalculatedView({
     <div className={`w-full ${className}`}>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Actif column */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
-          <div className="bg-indigo-600 px-4 py-3 text-white">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
+          <div className="bg-primary px-4 py-3 text-white">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider">
               Actif
             </h3>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-border">
             <CategoryRow
               label={CATEGORY_LABELS.actif}
               amount={assets}
@@ -126,13 +126,13 @@ export function BilanCalculatedView({
         </div>
 
         {/* Passif column */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
-          <div className="bg-slate-800 px-4 py-3 text-white">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
+          <div className="bg-[#C9973F] px-4 py-3 text-white">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider">
               Passif
             </h3>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-border">
             <CategoryRow
               label={CATEGORY_LABELS.passif}
               amount={liabilities}
@@ -156,7 +156,7 @@ export function BilanCalculatedView({
         </div>
 
         {/* Net worth / balance column */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
           <div
             className={`px-4 py-3 text-white ${
               isBalanced ? 'bg-emerald-600' : 'bg-rose-600'
@@ -166,7 +166,7 @@ export function BilanCalculatedView({
               Bilan
             </h3>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-border">
             <CategoryRow
               label="Actif total"
               amount={assets}
@@ -198,6 +198,9 @@ export function BilanCalculatedView({
           </div>
         </div>
       </div>
+      <p className="mt-3 text-xs leading-relaxed text-slate-500">
+        Lecture rapide : l&apos;actif est ce que votre entreprise possède, le passif ce qu&apos;elle doit, et les capitaux propres ce qui lui appartient. Quand le bilan est équilibré, actif et passif + capitaux propres sont égaux.
+      </p>
     </div>
   );
 }

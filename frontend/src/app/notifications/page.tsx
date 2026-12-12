@@ -42,7 +42,7 @@ export default function NotificationsPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Notifications</h1>
+            <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Notifications</h1>
             <p className="mt-1 text-sm text-slate-500">
               Consultez et gérez toutes vos notifications
             </p>
@@ -54,7 +54,7 @@ export default function NotificationsPage() {
           >
             {isMarkingAll ? (
               <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                 En cours...
               </span>
             ) : (
@@ -63,14 +63,29 @@ export default function NotificationsPage() {
           </Button>
         </div>
 
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Toutes vos alertes au même endroit : cliquez sur une notification pour lire son détail, filtrez par « Toutes », « Non lues » ou « Lues », et marquez-les comme lues ou supprimez-les au fil de l&apos;eau.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> commencez par le filtre « Non lues », puis utilisez « Tout marquer comme lu » une fois la page parcourue.
+            </p>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setFilter("all")}
             aria-pressed={filter === "all"}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2 ${
+            className={`rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2 ${
               filter === "all"
-                ? "bg-indigo-600 text-white"
-                : "border border-slate-200/80 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700"
+                ? "bg-primary text-white"
+                : "border border-border bg-white text-slate-700 hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
             }`}
           >
             Toutes
@@ -78,24 +93,24 @@ export default function NotificationsPage() {
           <button
             onClick={() => setFilter("unread")}
             aria-pressed={filter === "unread"}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2 ${
+            className={`rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2 ${
               filter === "unread"
-                ? "bg-indigo-600 text-white"
-                : "border border-slate-200/80 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700"
+                ? "bg-primary text-white"
+                : "border border-border bg-white text-slate-700 hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
             }`}
           >
             <span className="flex items-center gap-1.5">
-              <span className={`h-1.5 w-1.5 rounded-full ${filter === "unread" ? "bg-white" : "bg-indigo-600"}`} aria-hidden="true" />
+              <span className={`h-1.5 w-1.5 rounded-full ${filter === "unread" ? "bg-white" : "bg-primary"}`} aria-hidden="true" />
               Non lues
             </span>
           </button>
           <button
             onClick={() => setFilter("read")}
             aria-pressed={filter === "read"}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2 ${
+            className={`rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2 ${
               filter === "read"
-                ? "bg-indigo-600 text-white"
-                : "border border-slate-200/80 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700"
+                ? "bg-primary text-white"
+                : "border border-border bg-white text-slate-700 hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
             }`}
           >
             Lues
@@ -109,10 +124,10 @@ export default function NotificationsPage() {
 
         {selectedNotification && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div className="relative w-full max-w-lg rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xl">
+            <div className="relative w-full max-w-lg rounded-2xl border border-border bg-white p-6 shadow-xl">
               <button
                 onClick={handleCloseDetails}
-                className="absolute right-4 top-4 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-600/40"
+                className="absolute right-4 top-4 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label="Fermer"
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -123,7 +138,7 @@ export default function NotificationsPage() {
               <div className="mb-4 flex items-start gap-3">
                 <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-base font-bold ${
-                    selectedNotification.type === "info" && "border-indigo-200/80 bg-indigo-50 text-indigo-700"
+                    selectedNotification.type === "info" && "border-primary/30 bg-primary/10 text-primary"
                   }${selectedNotification.type === "warning" && "border-amber-200/80 bg-amber-50 text-amber-700"}${
                     selectedNotification.type === "error" && "border-rose-200/80 bg-rose-50 text-rose-700"
                   }${selectedNotification.type === "success" && "border-emerald-200/80 bg-emerald-50 text-emerald-700"}`}
@@ -171,8 +186,8 @@ export default function NotificationsPage() {
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />Lu
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" aria-hidden="true" />Non lu
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />Non lu
                         </span>
                       )}
                     </p>

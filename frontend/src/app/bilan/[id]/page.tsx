@@ -8,7 +8,6 @@ import {
   useUpdateDraft,
   useBalanceSheetDrafts,
 } from "@/hooks/use-balance-sheet";
-import { useAuth } from "@/hooks/use-auth";
 import { BilanCalculatedView } from "@/components/bilan/bilan-calculated-view";
 import { BilanForm } from "@/components/bilan/bilan-form";
 import { BilanExport } from "@/components/bilan/bilan-export";
@@ -29,7 +28,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-amber-50 text-amber-700 border-amber-200/80",
-  calculated: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+  calculated: "bg-primary/10 text-primary border-primary/30",
   finalized: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
   cancelled: "bg-rose-50 text-rose-700 border-rose-200/80",
 };
@@ -38,7 +37,6 @@ export default function BilanDetailPage() {
   const params = useParams();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const draftId = params.id as string;
 
   const {
@@ -140,28 +138,11 @@ export default function BilanDetailPage() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
-      </div>
-    );
-  }
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="rounded-2xl bg-amber-50 p-8 border border-amber-200/80 shadow-sm text-center">
-          <p className="text-amber-800">Veuillez vous connecter pour accéder au détail du bilan.</p>
-        </div>
-      </div>
-    );
-  }
-
   if (draftsLoading && !draft) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center">
         <div className="flex items-center gap-3">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           <span className="text-slate-600">Chargement du bilan...</span>
         </div>
       </div>
@@ -170,7 +151,7 @@ export default function BilanDetailPage() {
 
   if (!draft) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center">
         <div className="rounded-2xl bg-rose-50 p-8 border border-rose-200/80 shadow-sm text-center">
           <p className="text-rose-800">Bilan non trouvé (ID: {draftId})</p>
           <Button variant="outline" className="mt-4" onClick={() => router.push("/bilan")}>
@@ -186,26 +167,26 @@ export default function BilanDetailPage() {
   const fiscalYear = new Date(draft.createdAt).getFullYear();
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur">
+    <div className="min-h-screen bg-[#F7F5F0]">
+      <header className="border-b border-border bg-white/80 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.push("/bilan")}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 ← Retour
               </button>
               <div>
-                <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">{draft.name}</h1>
+                <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">{draft.name}</h1>
                 <p className="text-sm text-slate-500">
                   ID: {draft.id} · Exercice {fiscalYear}
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Badge className={cn("border px-3 py-1 text-sm font-medium", STATUS_COLORS[draft.status] ?? "bg-slate-100 text-slate-800 border-slate-200/80")}>
+              <Badge className={cn("border px-3 py-1 text-sm font-medium", STATUS_COLORS[draft.status] ?? "bg-slate-100 text-slate-800 border-border")}>
                 {STATUS_LABELS[draft.status] ?? draft.status}
               </Badge>
               <div className="flex items-center gap-2">
@@ -248,8 +229,23 @@ export default function BilanDetailPage() {
       </Dialog>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-6 flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              C&apos;est le bilan détaillé : la photo de votre entreprise à une date donnée — ce que vous possédez (actif) et ce que vous devez (passif). L&apos;onglet Détails permet de renommer et de calculer les totaux, l&apos;Historique retrace création et dernier calcul, l&apos;Export fournit le bilan en PDF, CSV ou Excel.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> cliquez sur « Calculer », puis vérifiez la mention « Bilan équilibré » avant d&apos;exporter.
+            </p>
+          </div>
+        </div>
+
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "details" | "history" | "export")} className="w-full">
-          <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm">
+          <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl border border-border bg-white p-1 shadow-sm">
             <TabsTrigger value="details">Détails</TabsTrigger>
             <TabsTrigger value="history">Historique</TabsTrigger>
             <TabsTrigger value="export">Export</TabsTrigger>
@@ -329,7 +325,7 @@ export default function BilanDetailPage() {
                 <CardContent>
                   {isLoadingCalculation ? (
                     <div className="flex items-center justify-center py-8">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600" />
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
                       <span className="ml-3 text-slate-600">Calcul du bilan...</span>
                     </div>
                   ) : (
@@ -370,37 +366,37 @@ export default function BilanDetailPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 transition-shadow hover:shadow-sm">
+                  <div className="rounded-2xl bg-slate-50 p-4 border border-border transition-shadow hover:shadow-sm">
                     <h4 className="font-medium text-slate-900">Création du bilan</h4>
                     <p className="text-sm text-slate-500 mt-1">
                       {new Date(draft.createdAt).toLocaleString("fr-FR")}
                     </p>
-                    <Badge className={cn("mt-2 border px-2.5 py-0.5", STATUS_COLORS[draft.status] ?? "bg-slate-100 text-slate-800 border-slate-200/80")}>
+                    <Badge className={cn("mt-2 border px-2.5 py-0.5", STATUS_COLORS[draft.status] ?? "bg-slate-100 text-slate-800 border-border")}>
                       {STATUS_LABELS[draft.status] ?? draft.status}
                     </Badge>
                   </div>
-                  <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 transition-shadow hover:shadow-sm">
+                  <div className="rounded-2xl bg-slate-50 p-4 border border-border transition-shadow hover:shadow-sm">
                     <h4 className="font-medium text-slate-900">Dernière modification</h4>
                     <p className="text-sm text-slate-500 mt-1">
                       {new Date(draft.updatedAt).toLocaleString("fr-FR")}
                     </p>
                   </div>
                   {calculation && (
-                    <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 transition-shadow hover:shadow-sm">
+                    <div className="rounded-2xl bg-slate-50 p-4 border border-border transition-shadow hover:shadow-sm">
                       <h4 className="font-medium text-slate-900">Dernier calcul</h4>
                       <p className="text-sm text-slate-500 mt-1">
                         {new Date(calculation.calculatedAt).toLocaleString("fr-FR")}
                       </p>
                       <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-                        <div className="rounded-xl border border-slate-200/80 bg-white p-3">
+                        <div className="rounded-xl border border-border bg-white p-3">
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Actif</p>
                           <p className="mt-1 font-semibold tabular-nums text-slate-900">{calculation.assets.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
                         </div>
-                        <div className="rounded-xl border border-slate-200/80 bg-white p-3">
+                        <div className="rounded-xl border border-border bg-white p-3">
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Passif</p>
                           <p className="mt-1 font-semibold tabular-nums text-slate-900">{calculation.liabilities.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
                         </div>
-                        <div className="rounded-xl border border-slate-200/80 bg-white p-3">
+                        <div className="rounded-xl border border-border bg-white p-3">
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Capitaux propres</p>
                           <p className="mt-1 font-semibold tabular-nums text-slate-900">{calculation.equity.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</p>
                         </div>
@@ -427,7 +423,7 @@ export default function BilanDetailPage() {
                   </Button>
                   <BilanExport filename={`${draft.name}-${draftId}`} />
                 </div>
-                <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-slate-200/80">
+                <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-border">
                   <p className="text-sm text-slate-600">
                     L&apos;export PDF inclut la vue d&apos;ensemble complète du bilan avec les totaux par catégorie,
                     le résultat net et l&apos;indicateur d&apos;équilibre.

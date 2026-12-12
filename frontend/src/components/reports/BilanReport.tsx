@@ -27,7 +27,7 @@ export function BilanReport({ data }: BilanReportProps) {
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Bilan</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Bilan</h2>
         <p className="mt-1 text-sm text-slate-500">Actif, passif et capitaux propres à la date sélectionnée.</p>
       </div>
       <div className="flex items-center gap-2">
@@ -44,18 +44,36 @@ export function BilanReport({ data }: BilanReportProps) {
     </div>
   );
 
+  const helpBanner = (
+    <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+      </span>
+      <div className="space-y-1">
+        <p className="font-display text-base font-semibold text-foreground">À quoi sert ce rapport ?</p>
+        <p className="text-sm leading-relaxed text-slate-600">
+          Le bilan est la photo de votre entreprise à la date choisie : ce que vous possédez (actif) face à ce que vous devez et ce qui vous appartient (passif et capitaux propres).
+        </p>
+        <p className="text-sm leading-relaxed text-slate-600">
+          <strong className="font-semibold text-primary">Action conseillée :</strong> choisissez une date, puis vérifiez l&apos;équilibre Actif = Passif + Capitaux propres en bas du rapport.
+        </p>
+      </div>
+    </div>
+  );
+
   if (!data) {
     return (
       <div className="space-y-6">
         {header}
-        <Card className="border-slate-200/80 shadow-sm">
+        {helpBanner}
+        <Card className="border-border shadow-sm">
           <CardContent className="px-6 py-14">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600" aria-hidden="true">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l4-3l4 3m-4 2v6m-4 0h8" /></svg>
             </div>
             <p className="mt-4 text-center text-sm font-semibold text-slate-900">Aucune donnée de bilan chargée</p>
-            <p className="mx-auto mt-1 max-w-md text-center text-sm text-slate-500">
-              Sélectionnez une date ci-dessus ; le bilan s’affichera dès que les données seront disponibles.
+            <p className="mx-auto mt-1 max-w-md text-center text-sm leading-relaxed text-slate-500">
+              Sélectionnez une date ci-dessus ; le bilan s’affichera dès que les données seront disponibles. Quand elles le seront, vous y lirez l&apos;actif (ce que vous possédez) et le passif avec les capitaux propres (ce que vous devez et ce qui vous appartient).
             </p>
           </CardContent>
         </Card>
@@ -90,8 +108,8 @@ export function BilanReport({ data }: BilanReportProps) {
     {
       key: 'equity',
       title: 'Capitaux propres',
-      dotClass: 'bg-indigo-600',
-      barClass: 'bg-indigo-600',
+      dotClass: 'bg-primary',
+      barClass: 'bg-primary',
       total: bilan.equity.total,
       items: bilan.equity.items,
       totalLabel: 'Total Capitaux Propres',
@@ -101,23 +119,24 @@ export function BilanReport({ data }: BilanReportProps) {
   return (
     <div className="space-y-6">
       {header}
+      {helpBanner}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />Total Actif</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-slate-900">{formatFrenchCurrency(bilan.assets.total)}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${summaryShare(bilan.assets.total)}%` }} /></div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span className="h-2 w-2 rounded-full bg-rose-600" aria-hidden="true" />Total Passif</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-slate-900">{formatFrenchCurrency(bilan.liabilities.total)}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-rose-500" style={{ width: `${summaryShare(bilan.liabilities.total)}%` }} /></div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200/80 bg-slate-900 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border bg-primary shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="pt-6">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />Total Capitaux propres</p>
             <p className="mt-2 text-[28px] font-bold leading-tight tabular-nums tracking-tight text-white">{formatFrenchCurrency(bilan.equity.total)}</p>
@@ -128,8 +147,8 @@ export function BilanReport({ data }: BilanReportProps) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {sections.map((section) => (
-          <Card key={section.key} className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
-            <CardHeader className="border-b border-slate-200/80 bg-slate-50">
+          <Card key={section.key} className="border-border shadow-sm transition-shadow hover:shadow-md">
+            <CardHeader className="border-b border-border bg-slate-50">
               <CardTitle className="flex items-center gap-2 text-lg tracking-tight text-slate-900">
                 <span className={cn('h-2.5 w-2.5 rounded-full', section.dotClass)} aria-hidden="true" />
                 {section.title}
@@ -138,7 +157,7 @@ export function BilanReport({ data }: BilanReportProps) {
             </CardHeader>
             <CardContent>
               <table className="w-full text-sm" role="table">
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {section.items.map((item) => (
                     <tr key={item.id} className="transition-colors hover:bg-slate-50">
                       <td className="py-3 pr-3">
@@ -165,7 +184,7 @@ export function BilanReport({ data }: BilanReportProps) {
         ))}
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm">
+      <Card className="border-border shadow-sm">
         <CardContent className="pt-6">
           <div className={cn(
             'flex items-start gap-3 rounded-2xl border p-4',

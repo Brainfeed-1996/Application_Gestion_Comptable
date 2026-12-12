@@ -107,11 +107,11 @@ export function NotificationSettings() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Notifications</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Notifications</h2>
         <p className="mt-1 text-sm text-slate-500">Gérez comment et quand vous recevez des notifications.</p>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader>
           <CardTitle className="tracking-tight text-slate-900">Préférences de notification</CardTitle>
           <CardDescription className="text-slate-500">Gérez comment et quand vous recevez des notifications</CardDescription>
@@ -122,12 +122,12 @@ export function NotificationSettings() {
               <div key={category.id} className="space-y-4">
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-semibold capitalize tracking-tight text-slate-900">{category.label}</h3>
-                  <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium tabular-nums text-indigo-700">
+                  <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium tabular-nums text-primary">
                     {CHANNELS.filter((ch) => preferences[category.id][ch.id].enabled).length} canal{CHANNELS.filter((ch) => preferences[category.id][ch.id].enabled).length > 1 ? 's' : ''} activé{CHANNELS.filter((ch) => preferences[category.id][ch.id].enabled).length === 1 ? '' : 's'}
                   </span>
                 </div>
 
-                <div className="ml-4 space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-4">
+                <div className="ml-4 space-y-3 rounded-2xl border border-border bg-slate-50 p-4">
                   {CHANNELS.map((channel) => {
                     const isEnabled = preferences[category.id][channel.id].enabled;
                     const errorKey = `${category.id}-${channel.id}`;

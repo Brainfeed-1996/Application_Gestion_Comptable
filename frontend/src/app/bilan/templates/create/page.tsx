@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +13,6 @@ import { BUSINESS_TYPE_CONFIGS, DEFAULT_BILAN_TEMPLATE, type BalanceSheetSection
 function CreateBilanTemplateForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const editId = searchParams.get("id");
   const isEditing = !!editId;
@@ -36,12 +34,6 @@ function CreateBilanTemplateForm() {
   const [showPreview, setShowPreview] = useState(false);
 
   const businessTypes = getBusinessTypes();
-
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.push("/login");
-    }
-  }, [isAuthenticated, authLoading, router]);
 
   useEffect(() => {
     if (isEditing && editId) {
@@ -105,16 +97,12 @@ function CreateBilanTemplateForm() {
     router.push("/bilan/templates");
   };
 
-  if (authLoading || !isAuthenticated) {
-    return <div className="flex items-center justify-center h-64">Chargement...</div>;
-  }
-
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">{isEditing ? "Modifier le modèle" : "Créer un modèle de bilan"}</h2>
+            <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">{isEditing ? "Modifier le modèle" : "Créer un modèle de bilan"}</h2>
             <p className="mt-1 text-sm text-slate-500">
               Configurez la structure de votre bilan selon le Plan Comptable Général
             </p>
@@ -122,6 +110,21 @@ function CreateBilanTemplateForm() {
           <Button variant="outline" onClick={handleCancel}>
             Annuler
           </Button>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Vous définissez ici la structure d&apos;un modèle de bilan : nom, type d&apos;activité et sections (actif, passif, capitaux propres) qui seront reprises dans les bilans créés à partir de ce modèle.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> choisissez d&apos;abord le type d&apos;activité — les sections se pré-remplissent — puis ajustez-les avant d&apos;enregistrer.
+            </p>
+          </div>
         </div>
 
         {error && (
@@ -137,8 +140,8 @@ function CreateBilanTemplateForm() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="text-lg font-semibold tracking-tight text-slate-900">Informations générales</h3>
+          <div className="space-y-6 rounded-2xl border border-border bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="font-display text-lg font-semibold tracking-tight text-foreground">Informations générales</h3>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -190,7 +193,7 @@ function CreateBilanTemplateForm() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
             <TemplateEditor
               sections={sections}
               onChange={setSections}
@@ -198,7 +201,7 @@ function CreateBilanTemplateForm() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-4 pt-4 border-t border-slate-200/80">
+          <div className="flex items-center justify-end gap-4 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
@@ -213,7 +216,7 @@ function CreateBilanTemplateForm() {
         </form>
 
         {showPreview && (
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-6 shadow-sm">
+          <div className="rounded-2xl border border-border bg-slate-50 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Aperçu JSON</h3>
               <Button variant="ghost" size="sm" onClick={() => setShowPreview(false)}>

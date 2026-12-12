@@ -12,11 +12,11 @@ export function TemplateStep({ templates, selected, onSelect }: TemplateStepProp
 
   return (
     <div>
-      <h2 className="mb-1 text-lg font-semibold tracking-tight text-slate-900">
+      <h2 className="mb-1 font-display text-lg font-semibold tracking-tight text-foreground">
         Choisissez un modèle
       </h2>
-      <p className="mb-6 text-sm text-slate-500">
-        Sélectionnez le modèle de bilan qui correspond à votre activité.
+      <p className="mb-6 text-sm leading-relaxed text-slate-500">
+        Sélectionnez le modèle de bilan qui correspond à votre activité : il fixe la structure (actif, passif, capitaux propres) reprise pour saisir ensuite les comptes.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -25,13 +25,13 @@ export function TemplateStep({ templates, selected, onSelect }: TemplateStepProp
             <button
               key={template.id}
               onClick={() => onSelect(template)}
-              className={`group text-left rounded-2xl border bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 ${
+              className={`group text-left rounded-2xl border bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
                 selected?.id === template.id
-                  ? "border-indigo-600 bg-indigo-50/40 ring-2 ring-indigo-600/20"
-                  : "border-slate-200/80"
+                  ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                  : "border-border"
               }`}
             >
-              <h3 className="font-semibold text-slate-900 group-hover:text-indigo-700">{template.name}</h3>
+              <h3 className="font-semibold text-slate-900 group-hover:text-primary">{template.name}</h3>
               {template.description && (
                 <p className="mt-1 text-sm text-slate-500">
                   {template.description}
@@ -56,9 +56,9 @@ export function TemplateStep({ templates, selected, onSelect }: TemplateStepProp
                   updatedAt: new Date().toISOString(),
                 })
               }
-              className="group text-left rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+              className="group text-left rounded-2xl border border-border bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
-              <h3 className="font-semibold text-slate-900 group-hover:text-indigo-700">{config.label}</h3>
+              <h3 className="font-semibold text-slate-900 group-hover:text-primary">{config.label}</h3>
               <p className="mt-1 text-sm text-slate-500">
                 {config.template.sections.length} sections
               </p>

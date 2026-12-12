@@ -67,15 +67,30 @@ export default function SettingsPage() {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Paramètres</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Paramètres</h1>
           <p className="mt-1 text-sm text-slate-500">Gérez les paramètres de votre compte et entreprise</p>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              C&apos;est le point d&apos;entrée de vos réglages : profil, informations de l&apos;entreprise (nom, SIREN, adresse — à renseigner dans la rubrique Entreprise), préférences de notifications et apparence claire ou sombre de l&apos;application.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> commencez par la rubrique Entreprise pour vérifier l&apos;identité légale de votre organisation.
+            </p>
+          </div>
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[260px_1fr]">
           <SettingsNav />
 
           <div className="space-y-6">
-        <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
             <CardTitle className="tracking-tight text-slate-900">Thème</CardTitle>
           </CardHeader>
@@ -96,8 +111,8 @@ export default function SettingsPage() {
                   aria-label="Basculer le thème"
                   onClick={toggleTheme}
                   className={cn(
-                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2',
-                    theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-300'
+                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2',
+                    theme === 'dark' ? 'bg-primary' : 'bg-slate-300'
                   )}
                 >
                   <span
@@ -115,11 +130,11 @@ export default function SettingsPage() {
 
         <div className="grid gap-4 md:grid-cols-2">
           {SETTINGS_ITEMS.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-600/40 focus:ring-offset-2">
-              <Card className="h-full border-slate-200/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+            <Link key={item.href} href={item.href} className="rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2">
+              <Card className="h-full border-border shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       {item.icon}
                     </div>
                     <div className="flex-1">

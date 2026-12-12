@@ -49,16 +49,16 @@ export function UsersManager({ users }: UsersManagerProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Utilisateurs</h2>
+          <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Comptes locaux</h2>
           <p className="mt-1 text-sm text-slate-500">
-            <span className="tabular-nums">{userList.length}</span> utilisateur{userList.length > 1 ? 's' : ''} — rôles et statut d&apos;activation.
+            <span className="tabular-nums">{userList.length}</span> compte{userList.length > 1 ? 's' : ''} local(aux) — rôles et statut d&apos;activation (liste informative, application locale sans compte).
           </p>
         </div>
         <Button onClick={() => setShowInvite(true)}>Inviter</Button>
       </div>
 
       {showInvite && (
-        <Card className="border-slate-200/80 shadow-sm">
+        <Card className="border-border shadow-sm">
           <CardHeader><CardTitle className="tracking-tight text-slate-900">Inviter un utilisateur</CardTitle></CardHeader>
           <CardContent className="space-y-5">
             <InviteForm onClose={() => setShowInvite(false)} />
@@ -82,11 +82,11 @@ export function UsersManager({ users }: UsersManagerProps) {
         </Select>
       </div>
 
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardContent className="pt-6">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm" role="table" aria-label="Liste des utilisateurs">
-              <thead className="border-b border-slate-200/80 bg-slate-50">
+              <thead className="border-b border-border bg-slate-50">
                 <tr>
                   <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Utilisateur</th>
                   <th className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Email</th>
@@ -95,7 +95,7 @@ export function UsersManager({ users }: UsersManagerProps) {
                   <th className="px-3 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {filtered.map((user) => (
                   <tr key={user.id} className="transition-colors hover:bg-slate-50">
                     <td className="px-3 py-3">
@@ -110,9 +110,9 @@ export function UsersManager({ users }: UsersManagerProps) {
                         <span
                           className={cn(
                             'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                            user.role === 'admin' && 'border-indigo-200/80 bg-indigo-50 text-indigo-700',
+                            user.role === 'admin' && 'border-primary/30 bg-primary/10 text-primary',
                             user.role === 'accountant' && 'border-emerald-200/80 bg-emerald-50 text-emerald-700',
-                            user.role === 'viewer' && 'border-slate-200/80 bg-slate-50 text-slate-600',
+                            user.role === 'viewer' && 'border-border bg-slate-50 text-slate-600',
                             user.role === 'client' && 'border-amber-200/80 bg-amber-50 text-amber-700'
                           )}
                         >

@@ -9,9 +9,9 @@ import { ReviewStep } from "./steps/review-step";
 import type { BalanceSheetTemplate } from "@/hooks/use-balance-sheet";
 
 const STEPS = [
-  { id: 1, label: "Modèle" },
-  { id: 2, label: "Détails" },
-  { id: 3, label: "Récapitulatif" },
+  { id: 1, label: "Modèle", description: "Choix du modèle : la structure des sections (actif, passif, capitaux propres) qui servira de base à ce bilan." },
+  { id: 2, label: "Détails", description: "Saisie des informations du bilan : donnez-lui un nom et précisez l'exercice. Les comptes se saisiront ensuite dans le détail du bilan créé." },
+  { id: 3, label: "Récapitulatif", description: "Vérification puis finalisation de la création : contrôlez le modèle choisi, le nom et l'exercice avant de créer le bilan." },
 ];
 
 interface WizardData {
@@ -55,16 +55,31 @@ export default function BilanWizardPage() {
   const progress = (currentStep / STEPS.length) * 100;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:py-10">
+    <div className="min-h-screen bg-[#F7F5F0] py-8 px-4 sm:py-10">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Créer un bilan</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Créer un bilan</h1>
           <p className="mt-1 text-sm text-slate-500">
             Suivez les étapes pour créer votre bilan en quelques clics.
           </p>
         </div>
 
-        <div className="mb-8 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="mb-6 flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Cet assistant crée un nouveau bilan en trois temps : choix du modèle, saisie du nom et de l&apos;exercice, vérification avant création. À la fin, vous êtes redirigé vers le détail du bilan pour y saisir les comptes et lancer le calcul.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> suivez les étapes dans l&apos;ordre, une seule phrase vous guide à chaque étape.
+            </p>
+          </div>
+        </div>
+
+        <div className="mb-8 rounded-2xl border border-border bg-white p-5 shadow-sm">
           <ol className="flex items-start" aria-label="Étapes de création">
             {STEPS.map((step, index) => (
               <li key={step.id} className="flex flex-1 items-center last:flex-none">
@@ -75,8 +90,8 @@ export default function BilanWizardPage() {
                       step.id < currentStep
                         ? "bg-emerald-600 text-white"
                         : step.id === currentStep
-                          ? "bg-indigo-600 text-white ring-4 ring-indigo-600/15"
-                          : "border border-slate-200/80 bg-slate-100 text-slate-500"
+                          ? "bg-primary text-white ring-4 ring-primary/15"
+                          : "border border-border bg-slate-100 text-slate-500"
                     }`}
                   >
                     {step.id < currentStep ? "✓" : step.id}
@@ -104,12 +119,16 @@ export default function BilanWizardPage() {
           </ol>
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all duration-500"
+              className="h-full rounded-full bg-primary transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
           <p className="mt-2 text-xs font-medium tabular-nums text-slate-500">
             Étape {currentStep} sur {STEPS.length}
+          </p>
+          <p className="mt-3 rounded-xl border border-[#C9973F]/40 bg-[#0E7A5F]/5 px-3.5 py-2.5 text-sm leading-relaxed text-slate-600" role="note">
+            <strong className="font-semibold text-primary">Étape {currentStep} — {STEPS[currentStep - 1].label} :</strong>{" "}
+            {STEPS[currentStep - 1].description}
           </p>
         </div>
 
@@ -121,11 +140,11 @@ export default function BilanWizardPage() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600" />
+            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
             <span className="ml-3 text-slate-600">Chargement des modèles...</span>
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md sm:p-8">
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-sm transition-shadow hover:shadow-md sm:p-8">
             {currentStep === 1 && (
               <TemplateStep
                 templates={templates ?? []}

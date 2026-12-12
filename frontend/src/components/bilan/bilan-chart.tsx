@@ -31,7 +31,7 @@ export default function BilanChart({
 
   return (
     <div className={`w-full ${className}`}>
-      <Card className="border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+      <Card className="border-border shadow-sm transition-shadow hover:shadow-md">
         <CardHeader className="border-b border-slate-100 bg-slate-50">
           <CardTitle className="flex items-center justify-between text-slate-900">
             <span>Comparaison Actif / Passif</span>

@@ -118,7 +118,7 @@ export default function NotificationList({
         <p className="font-medium text-rose-700">Impossible de charger les notifications.</p>
         <button
           onClick={() => loadNotifications(true)}
-          className="mt-3 rounded-full border border-indigo-200/80 bg-white px-4 py-1.5 text-sm font-medium text-indigo-600 shadow-sm transition-colors hover:bg-indigo-50 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600/40"
+          className="mt-3 rounded-full border border-primary/30 bg-white px-4 py-1.5 text-sm font-medium text-primary shadow-sm transition-colors hover:bg-primary/10 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
         >
           Réessayer
         </button>
@@ -128,10 +128,10 @@ export default function NotificationList({
 
   if (notifications.length === 0 && !isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center shadow-sm">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-50">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center shadow-sm">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <svg
-            className="h-8 w-8 text-indigo-600"
+            className="h-8 w-8 text-primary"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -151,10 +151,12 @@ export default function NotificationList({
               ? "Aucune notification lue"
               : "Aucune notification"}
         </h3>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500">
           {filter === "unread"
-            ? "Toutes vos notifications sont lues."
-            : "Vous recevrez ici vos notifications importantes."}
+            ? "Toutes vos notifications sont lues : rien à traiter pour le moment. Les nouvelles alertes apparaîtront ici dès leur réception."
+            : filter === "read"
+              ? "Aucune notification marquée comme lue pour le moment : cliquez sur une alerte ci-dessus pour changer son statut."
+              : "Vous recevrez ici vos notifications importantes (factures, transactions, rapports…). Quand il n'y en a aucune, cette page reste simplement vide — c'est bon signe."}
         </p>
       </div>
     );
@@ -186,7 +188,7 @@ export default function NotificationList({
               </div>
             )}
             {!hasMore && notifications.length > 0 && (
-              <p className="inline-flex items-center rounded-full border border-slate-200/80 bg-white px-3 py-1 text-xs tabular-nums text-slate-500 shadow-sm">
+              <p className="inline-flex items-center rounded-full border border-border bg-white px-3 py-1 text-xs tabular-nums text-slate-500 shadow-sm">
                 {notifications.length} notification{notifications.length > 1 ? "s" : ""} au total
               </p>
             )}

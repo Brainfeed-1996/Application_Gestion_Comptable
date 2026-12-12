@@ -23,18 +23,7 @@ const FORMATS: { value: Format; label: string; icon: string }[] = [
   { value: "excel", label: "Excel", icon: "📗" },
 ];
 
-const dummyExportData: ExportRow[] = [
-  { code: "100", libelle: "Capital social", montant: 100000, categorie: "Capitaux propres" },
-  { code: "110", libelle: "Réserves", montant: 5430.5, categorie: "Capitaux propres" },
-  { code: "120", libelle: "Résultat net", montant: 34000, categorie: "Capitaux propres" },
-  { code: "512", libelle: "Trésorerie", montant: 125430.5, categorie: "Actif" },
-  { code: "511", libelle: "Créances clients", montant: 45200, categorie: "Actif" },
-  { code: "513", libelle: "Stocks", montant: 18750, categorie: "Actif" },
-  { code: "520", libelle: "Immobilisations", montant: 85000, categorie: "Actif" },
-  { code: "401", libelle: "Fournisseurs", montant: 32500, categorie: "Passif" },
-  { code: "401", libelle: "Emprunts", montant: 45000, categorie: "Passif" },
-  { code: "530", libelle: "Dettes fiscales", montant: 7450, categorie: "Passif" },
-];
+const exportData: ExportRow[] = [];
 
 export default function BilanExportPage() {
   const params = useParams();
@@ -51,7 +40,7 @@ export default function BilanExportPage() {
     );
   };
 
-  const filteredData = dummyExportData.filter((row) =>
+  const filteredData = exportData.filter((row) =>
     selectedSections.includes(String(row.categorie ?? "").toLowerCase() as Section),
   );
 
@@ -75,16 +64,31 @@ export default function BilanExportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-[#F7F5F0] py-8 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Export du bilan</h1>
+            <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">Export du bilan</h1>
             <p className="mt-1 text-sm text-slate-500">ID: {bilanId}</p>
           </div>
           <Button variant="ghost" onClick={() => router.back()}>
             ← Retour
           </Button>
+        </div>
+
+        <div className="flex gap-3 rounded-2xl border border-[#C9973F]/50 bg-[#0E7A5F]/5 p-4 sm:p-5" role="note">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C9973F]/20 text-[#8a6a2b]" aria-hidden="true">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 16v-4" /><path strokeLinecap="round" d="M12 8h.01" /></svg>
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Vous y choisissez le format (PDF, CSV ou Excel) et les sections du bilan à inclure (actif, passif, capitaux propres) avant l&apos;aperçu et l&apos;export.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600">
+              <strong className="font-semibold text-primary">Action conseillée :</strong> pour exporter les chiffres d&apos;un bilan calculé, préférez l&apos;export depuis le détail du bilan — cette page autonome n&apos;affiche aucune ligne tant qu&apos;aucune donnée n&apos;y est chargée.
+            </p>
+          </div>
         </div>
 
         <Card className="shadow-sm transition-shadow hover:shadow-md">
@@ -108,13 +112,13 @@ export default function BilanExportPage() {
               <p className="text-sm font-semibold text-slate-900">Sections à inclure</p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {SECTIONS.map((section) => (
-                  <label key={section.value} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm shadow-sm transition-all hover:border-indigo-300 hover:shadow-md has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 has-[:checked]:ring-2 has-[:checked]:ring-indigo-600/15 ${selectedSections.includes(section.value) ? "border-indigo-600 bg-indigo-50/50" : "border-slate-200/80 bg-white"}`}>
+                  <label key={section.value} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm shadow-sm transition-all hover:border-primary/40 hover:shadow-md has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:ring-2 has-[:checked]:ring-primary/15 ${selectedSections.includes(section.value) ? "border-primary bg-primary/10" : "border-border bg-white"}`}>
                     <input
                       type="checkbox"
                       id={`section-${section.value}`}
                       checked={selectedSections.includes(section.value)}
                       onChange={() => toggleSection(section.value)}
-                      className="h-4 w-4 shrink-0 rounded border-slate-300 accent-indigo-600 focus:ring-2 focus:ring-indigo-600/30"
+                      className="h-4 w-4 shrink-0 rounded border-border accent-primary focus:ring-2 focus:ring-primary/30"
                     />
                     <span className="font-medium text-slate-700">{section.label}</span>
                   </label>
@@ -134,7 +138,7 @@ export default function BilanExportPage() {
         </Card>
 
         {isPreview && (
-          <Card className="shadow-sm transition-shadow hover:shadow-md">
+        <Card className="shadow-sm transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle className="text-lg tracking-tight text-slate-900">Aperçu — {FORMATS.find((f) => f.value === selectedFormat)?.label}</CardTitle>
               <CardDescription>
@@ -142,10 +146,10 @@ export default function BilanExportPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-slate-50 border-b border-slate-200/80">
+                    <thead className="bg-slate-50 border-b border-border">
                       <tr>
                         <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</th>
                         <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Libellé</th>
@@ -153,7 +157,7 @@ export default function BilanExportPage() {
                         <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Catégorie</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {filteredData.map((row, idx) => (
                         <tr key={idx} className="transition-colors hover:bg-slate-50">
                           <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.code}</td>
@@ -170,7 +174,7 @@ export default function BilanExportPage() {
                       {filteredData.length === 0 && (
                         <tr>
                           <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
-                            Aucune donnée pour les sections sélectionnées
+                            Aucune donnée pour les sections sélectionnées : ouvrez un bilan calculé depuis son détail, puis exportez-le (PDF, CSV ou Excel).
                           </td>
                         </tr>
                       )}
