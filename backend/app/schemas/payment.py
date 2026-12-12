@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -25,8 +25,9 @@ class PaymentCreate(BaseModel):
     invoice_id: UUID
     payment_method_id: UUID
     amount: Decimal
-    currency: str = "USD"
+    currency: str = "EUR"
     payment_type: str = "invoice"
+    status: Literal["pending", "processing", "completed", "failed"] = "pending"
     reference: Optional[str] = None
     metadata_: Optional[dict[str, Any]] = None
 

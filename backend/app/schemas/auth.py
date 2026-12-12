@@ -1,8 +1,17 @@
-from datetime import datetime
 from typing import Optional
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr
+
+from .user import UserLogin, UserResponse
+
+__all__ = [
+    "UserBase",
+    "UserResponse",
+    "UserLogin",
+    "UserRegister",
+    "TokenResponse",
+    "TokenData",
+]
 
 
 class UserBase(BaseModel):
@@ -10,24 +19,6 @@ class UserBase(BaseModel):
 
     email: str
     full_name: str
-
-
-class UserResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    email: str
-    name: str
-    is_active: bool
-    is_superuser: bool
-    role: str
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
-
-
-class UserLogin(BaseModel):
-    email: EmailStr
-    password: str
 
 
 class UserRegister(BaseModel):

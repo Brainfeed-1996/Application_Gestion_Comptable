@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from sqlalchemy import ARRAY as GenericARRAY
 from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import DeclarativeBase
@@ -15,6 +16,32 @@ NAMING_CONVENTION = {
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+from sqlalchemy.dialects.postgresql import ARRAY, INET, JSONB
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
+from sqlalchemy.ext.compiler import compiles
+
+
+@compiles(PGUUID, "sqlite")
+def _compile_pguuid_sqlite(element, compiler, **kw):
+    return "CHAR(36)"
+
+
+@compiles(JSONB, "sqlite")
+def _compile_jsonb_sqlite(element, compiler, **kw):
+    return "JSON"
+
+
+@compiles(INET, "sqlite")
+def _compile_inet_sqlite(element, compiler, **kw):
+    return "VARCHAR(45)"
+
+
+@compiles(ARRAY, "sqlite")
+@compiles(GenericARRAY, "sqlite")
+def _compile_array_sqlite(element, compiler, **kw):
+    return "JSON"
 
 
 class Base(AsyncAttrs, DeclarativeBase):

@@ -113,6 +113,14 @@ class Invoice(Base):
     creator: Mapped[User | None] = relationship(
         back_populates="created_invoices", foreign_keys="Invoice.created_by"
     )
+
+    @property
+    def number(self) -> str:  # alias historique utilisé par les schémas API
+        return self.invoice_number
+
+    @number.setter
+    def number(self, value: str) -> None:
+        self.invoice_number = value
     updater: Mapped[User | None] = relationship(
         back_populates="updated_invoices", foreign_keys="Invoice.updated_by"
     )

@@ -4,8 +4,9 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import ARRAY, Boolean, CheckConstraint, DateTime, Index, Integer, String, Text, func, text
+from sqlalchemy import ARRAY, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, func, text
 from sqlalchemy.dialects.postgresql import INET, JSONB, UUID as PGUUID
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, utc_now
@@ -21,7 +22,7 @@ class User(Base):
         Index("idx_users_deleted", "deleted_at", postgresql_where=text("deleted_at IS NULL")),
         CheckConstraint(
             "mfa_method IN ('none', 'totp', 'webauthn', 'sms')",
-            name="ck_users_mfa_method",
+            name="mfa_method",
         ),
     )
 
@@ -32,6 +33,13 @@ class User(Base):
         server_default=text("gen_random_uuid()"),
     )
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    # Organisation par défaut de l'utilisateur (mode desktop mono-org + compat des endpoints existants)
+    organization_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), index=True
+    )
+    role: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="user", server_default=text("'user'")
+    )
     email_verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")
     )
@@ -82,6 +90,36 @@ class User(Base):
     notifications: Mapped[list[Notification]] = relationship(
         back_populates="user", passive_deletes=True
     )
+    bilan_history: Mapped[list[BilanHistory]] = relationship(
+        back_populates="user", passive_deletes=True
+    )
+    # --- Alias historiques (compat code/tests écrits sur l'ancien schéma) ---
+    @hybrid_property
+    def is_superuser(self) -> bool:
+        return bool(self.is_superadmin)
+
+    @is_superuser.setter
+    def is_superuser(self, value: bool) -> None:
+        self.is_superadmin = bool(value)
+
+    @hybrid_property
+    def full_name(self) -> str:
+        return f"{self.first_name or ''} {self.last_name or ''}".strip()
+
+    @full_name.setter
+    def full_name(self, value: str | None) -> None:
+        parts = (value or "").strip().split(" ", 1)
+        self.first_name = parts[0] or None
+        self.last_name = parts[1] if len(parts) > 1 else None
+
+    @hybrid_property
+    def hashed_password(self) -> str:
+        return self.password_hash
+
+    @hashed_password.setter
+    def hashed_password(self, value: str) -> None:
+        self.password_hash = value
+
     audit_logs: Mapped[list[AuditLog]] = relationship(back_populates="user", passive_deletes=True)
     created_transactions: Mapped[list[Transaction]] = relationship(
         back_populates="creator", foreign_keys="Transaction.created_by", passive_deletes=True

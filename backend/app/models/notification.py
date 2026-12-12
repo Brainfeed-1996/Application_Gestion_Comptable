@@ -39,6 +39,9 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now()
     )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now, server_default=func.now()
+    )
 
     organization: Mapped[Organization | None] = relationship(back_populates="notifications")
     user: Mapped[User] = relationship(back_populates="notifications")

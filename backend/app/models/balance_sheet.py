@@ -3,11 +3,11 @@ from decimal import Decimal
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Numeric, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID, JSONB
 from sqlalchemy.orm import relationship
 
-from app.models.base import Base
+from app.models.base import Base, utc_now
 
 
 class BalanceSheetTemplate(Base):
@@ -24,6 +24,8 @@ class BalanceSheetTemplate(Base):
     is_default: bool = Column(Boolean, default=False, nullable=False)
     is_active: bool = Column(Boolean, default=True, nullable=False)
     structure: dict = Column(JSONB, nullable=False)
+    created_at: datetime = Column(DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now())
+    updated_at: datetime = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now, server_default=func.now())
 
 
 class BalanceSheetDraft(Base):
@@ -40,8 +42,11 @@ class BalanceSheetDraft(Base):
     calculated_totals: Optional[dict] = Column(JSONB, nullable=True)
     finalized_at: Optional[datetime] = Column(DateTime(timezone=True), nullable=True)
     deleted_at: Optional[datetime] = Column(DateTime(timezone=True), nullable=True)
+    created_at: datetime = Column(DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now())
+    updated_at: datetime = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now, server_default=func.now())
 
     items = relationship("BalanceSheetItem", back_populates="draft", cascade="all, delete-orphan")
+    history = relationship("BilanHistory", back_populates="draft", cascade="all, delete-orphan")
 
 
 class BalanceSheetItem(Base):

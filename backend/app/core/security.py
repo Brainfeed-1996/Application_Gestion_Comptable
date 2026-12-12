@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 redis_client: Optional[redis.Redis] = None
 
 
@@ -84,16 +84,59 @@ async def is_token_blacklisted(jti: str) -> bool:
     return await client.exists(f"blacklist:{jti}") > 0
 
 
+async def _ensure_demo_org(db: AsyncSession):
+    """Organisation démo unique du mode sans-connexion (créée au premier usage)."""
+    result = await db.execute(select(Organization).limit(1))
+    org = result.scalars().first()
+    if not org:
+        org = Organization(name="Ma PME (démo)", country="FR", currency="EUR")
+        db.add(org)
+        await db.flush()
+    return org
+
+
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
-    db: AsyncSession = Depends(get_session)
+    token: Optional[str] = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_session),
 ) -> User:
+    if getattr(settings, "auth_disabled", False):
+        # Accès direct sans connexion : utilisateur démo admin + organisation démo.
+        org = await _ensure_demo_org(db)
+        result = await db.execute(select(User).where(User.email == "demo@comptable.local"))
+        user = result.scalar_one_or_none()
+        if not user:
+            user = User(
+                email="demo@comptable.local",
+                password_hash=get_password_hash("demo"),
+                first_name="Demo",
+                last_name="Admin",
+                is_active=True,
+                is_superadmin=True,
+                email_verified=True,
+                role="admin",
+                organization_id=org.id,
+            )
+            db.add(user)
+            await db.flush()
+        elif user.organization_id is None:
+            user.organization_id = org.id
+            await db.flush()
+        return user
+    # token path
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
     payload = await decode_token(token)
     jti = payload.get("jti")
     if jti and await is_token_blacklisted(jti):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has been revoked",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if payload.get("type") == "refresh":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token type invalide: acces attendu",
             headers={"WWW-Authenticate": "Bearer"},
         )
     user_id = payload.get("sub")
@@ -125,23 +168,30 @@ async def get_current_org(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session)
 ) -> Organization:
-    result = await db.execute(
-        select(Organization)
-        .where(Organization.id == org_id)
-        .where(Organization.members.any(User.id == user.id))
-    )
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
     org = result.scalar_one_or_none()
     if not org:
         raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Organization not found",
+        )
+    if not (
+        getattr(settings, "auth_disabled", False)
+        or getattr(user, "is_superadmin", False)
+        or getattr(user, "organization_id", None) == org_id
+    ):
+        raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Organization not found or access denied"
+            detail="Organization access denied",
         )
     return org
 
 
 def require_role(*roles: str):
     async def role_checker(user: User = Depends(get_current_user)) -> User:
-        if user.role not in roles:
+        if getattr(settings, "auth_disabled", False) or getattr(user, "is_superadmin", False):
+            return user
+        if getattr(user, "role", None) not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Required role: {', '.join(roles)}"

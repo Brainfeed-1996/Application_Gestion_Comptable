@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from .base import BaseSchema
 
@@ -46,10 +46,15 @@ class UserResponse(BaseSchema):
     email: EmailStr
     first_name: Optional[str] = None
     last_name: Optional[str] = None
+    name: Optional[str] = Field(default=None, validation_alias=AliasChoices("name", "full_name"))
     is_active: bool
-    is_verified: bool
+    is_verified: bool = Field(default=False, validation_alias=AliasChoices("is_verified", "email_verified"))
+    is_superadmin: bool = False
+    is_superuser: bool = Field(default=False, validation_alias=AliasChoices("is_superuser", "is_superadmin"))
     role: str
-    organization_ids: list[UUID]
+    organization_ids: list[UUID] = Field(default_factory=list)
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
 
 class UserLogin(BaseModel):

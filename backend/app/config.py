@@ -6,7 +6,8 @@ class Settings(BaseSettings):
     project_name: str = "Comptable API"
     version: str = "1.0.0"
     api_prefix: str = "/api/v1"
-    database_url: str = "postgresql+asyncpg://comptable:comptable@localhost:5432/comptable"
+    database_url: str = "sqlite+aiosqlite:///./comptable.db"
+    auth_disabled: bool = False
     redis_url: str = "redis://localhost:6379/0"
     secret_key: str = "secret-key-change-in-production"
     jwt_secret_key: str = "secret-key-change-in-production"

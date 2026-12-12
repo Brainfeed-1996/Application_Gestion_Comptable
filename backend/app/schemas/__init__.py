@@ -19,10 +19,12 @@ from app.schemas.balance_sheet import (
     BalanceSheetItemResponse,
 )
 from app.schemas.auth import (
-    UserResponse,
-    UserLogin,
     UserRegister,
     TokenResponse,
+)
+from app.schemas.user import (
+    UserResponse,
+    UserLogin,
 )
 from app.schemas.invoice import (
     InvoiceResponse,
@@ -72,9 +74,6 @@ __all__ = [
     "UserLogin",
     "UserRegister",
     "TokenResponse",
-    "ClientCreate",
-    "ClientUpdate",
-    "ClientResponse",
     "InvoiceResponse",
     "InvoiceCreate",
     "InvoiceUpdate",

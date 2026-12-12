@@ -16,6 +16,7 @@ from .recurring import RecurringExpense
 from .dashboard import DashboardMetric, CashFlowProjection, FinancialStatement
 from .journal import Journal, TransactionEntry
 from .bilan_history import BilanHistory
+from .balance_sheet import BalanceSheetDraft, BalanceSheetItem, BalanceSheetTemplate
 
 __all__ = [
     "Base",
@@ -47,4 +48,7 @@ __all__ = [
     "Journal",
     "TransactionEntry",
     "BilanHistory",
+    "BalanceSheetDraft",
+    "BalanceSheetItem",
+    "BalanceSheetTemplate",
 ]
