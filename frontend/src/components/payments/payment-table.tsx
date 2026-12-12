@@ -31,10 +31,10 @@ const STATUS_LABELS: Record<PaymentStatus, string> = {
 };
 
 const STATUS_COLORS: Record<PaymentStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  completed: 'bg-emerald-100 text-emerald-800',
-  failed: 'bg-rose-100 text-rose-800',
-  refunded: 'bg-indigo-100 text-indigo-800',
+  pending: 'bg-warning/15 text-warning',
+  completed: 'bg-success/15 text-success',
+  failed: 'bg-destructive/10 text-destructive',
+  refunded: 'bg-secondary text-secondary-foreground',
 };
 
 export function PaymentTable({
@@ -50,52 +50,53 @@ export function PaymentTable({
   };
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-soft">
+    <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
       <table className="w-full text-sm" role="table" aria-label="Paiements">
-        <thead className="bg-slate-50">
+        <thead className="bg-muted/70">
           <tr>
-            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Date</th>
-            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Facture</th>
-            <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Montant</th>
-            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Mode</th>
-            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Statut</th>
-            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Référence</th>
-            <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Actions</th>
+            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Date</th>
+            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Facture</th>
+            <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Montant</th>
+            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Mode</th>
+            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Statut</th>
+            <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Référence</th>
+            <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200/80 bg-white">
+        <tbody className="divide-y divide-border bg-card">
           {isLoading ? (
             <tr>
-              <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+              <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
                 Chargement...
               </td>
             </tr>
           ) : payments.length === 0 ? (
             <tr>
-              <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
+              <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                 <div className="flex flex-col items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
                     <CreditCard className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <p>Aucun paiement trouvé</p>
+                  <p className="font-medium text-foreground">Aucun paiement trouvé</p>
+                  <p className="max-w-sm text-sm text-muted-foreground">Enregistrez un premier paiement avec le bouton « Nouveau paiement » en haut de page pour le voir apparaître ici.</p>
                 </div>
               </td>
             </tr>
           ) : (
             payments.map((payment) => (
-              <tr key={payment.id} className="transition-colors hover:bg-indigo-50/40">
-                <td className="px-4 py-3 text-slate-600">
+              <tr key={payment.id} className="transition-colors hover:bg-secondary/40">
+                <td className="px-4 py-3 text-muted-foreground">
                   <time dateTime={payment.payment_date}>
                     {formatFrenchDate(payment.payment_date)}
                   </time>
                 </td>
-                <td className="px-4 py-3 font-medium text-slate-900">
+                <td className="px-4 py-3 font-medium text-foreground">
                   {getInvoiceNumber(payment.invoice_id)}
                 </td>
-                <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900">
+                <td className="px-4 py-3 text-right font-medium tabular-nums text-foreground">
                   {formatFrenchCurrency(payment.amount)}
                 </td>
-                <td className="px-4 py-3 text-slate-700">
+                <td className="px-4 py-3 text-foreground">
                   {METHOD_LABELS[payment.method]}
                 </td>
                 <td className="px-4 py-3">
@@ -109,7 +110,7 @@ export function PaymentTable({
                     {STATUS_LABELS[payment.status]}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-slate-500">
+                <td className="px-4 py-3 text-muted-foreground">
                   {payment.reference || '-'}
                 </td>
                 <td className="px-4 py-3">
@@ -128,7 +129,7 @@ export function PaymentTable({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-rose-600 hover:text-rose-700"
+                        className="text-destructive hover:text-destructive"
                         onClick={() => onDelete(payment.id)}
                         aria-label={`Supprimer ${payment.id}`}
                       >

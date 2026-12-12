@@ -8,6 +8,7 @@ import { formatFrenchCurrency, formatFrenchDate } from '@/lib/formatters';
 import type { ClientFull } from '@/services/clients.service';
 import type { Invoice } from '@/types/invoice';
 import type { Transaction } from '@/types/transaction';
+import { Lightbulb } from 'lucide-react';
 
 interface ClientDetailProps {
   client: ClientFull;
@@ -29,9 +30,15 @@ export function ClientDetail({ client, invoices = [], transactions = [], onEdit 
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+      <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+        <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+        <p className="text-sm leading-relaxed text-foreground/80">
+          Coordonnées, solde et historique du client : les factures payées et les transactions récentes se résument ci-dessous.
+        </p>
+      </div>
+      <Card className="rounded-2xl border-border shadow-soft">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">{client.name}</CardTitle>
+          <CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">{client.name}</CardTitle>
           <div className="flex gap-2">
             <Button variant="outline" onClick={onEdit}>Modifier</Button>
             <Badge variant={client.status === 'active' ? 'success' : 'secondary'} className="gap-1.5">
@@ -43,79 +50,85 @@ export function ClientDetail({ client, invoices = [], transactions = [], onEdit 
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-sm text-slate-500">Email</p>
-              <p className="font-medium text-slate-900">{client.email}</p>
+              <p className="text-sm text-muted-foreground">Email</p>
+              <p className="font-medium text-foreground">{client.email}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">Téléphone</p>
-              <p className="font-medium text-slate-900">{client.phone || '-'}</p>
+              <p className="text-sm text-muted-foreground">Téléphone</p>
+              <p className="font-medium text-foreground">{client.phone || '-'}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">N° TVA</p>
-              <p className="font-medium text-slate-900">{client.vatNumber || '-'}</p>
+              <p className="text-sm text-muted-foreground">N° TVA</p>
+              <p className="font-medium text-foreground">{client.vatNumber || '-'}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">SIRET</p>
-              <p className="font-medium text-slate-900">{client.siret || '-'}</p>
+              <p className="text-sm text-muted-foreground">SIRET</p>
+              <p className="font-medium text-foreground">{client.siret || '-'}</p>
             </div>
           </div>
           <div className="mt-4">
-            <p className="text-sm text-slate-500">Adresse</p>
-            <p className="text-slate-900">{client.address}{client.city ? `, ${client.city}` : ''}{client.postalCode ? ` ${client.postalCode}` : ''}{client.country ? `, ${client.country}` : ''}</p>
+            <p className="text-sm text-muted-foreground">Adresse</p>
+            <p className="text-foreground">{client.address}{client.city ? `, ${client.city}` : ''}{client.postalCode ? ` ${client.postalCode}` : ''}{client.country ? `, ${client.country}` : ''}</p>
           </div>
         </CardContent>
       </Card>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
-          <CardHeader><CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Solde</CardTitle></CardHeader>
+        <Card className="rounded-2xl border-border shadow-soft">
+          <CardHeader><CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Solde</CardTitle></CardHeader>
           <CardContent>
-            <p className={cn('text-3xl font-bold tabular-nums', client.balance >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
+            <p className={cn('text-3xl font-bold tabular-nums', client.balance >= 0 ? 'text-success' : 'text-destructive')}>
               {formatFrenchCurrency(client.balance)}
             </p>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
-          <CardHeader><CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Factures</CardTitle></CardHeader>
+        <Card className="rounded-2xl border-border shadow-soft">
+          <CardHeader><CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Factures</CardTitle></CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold tabular-nums text-slate-900">{safeInvoices.length}</p>
-            <p className="text-sm tabular-nums text-slate-500">{formatFrenchCurrency(totalPaid)} payés</p>
+            <p className="text-3xl font-bold tabular-nums text-foreground">{safeInvoices.length}</p>
+            {safeInvoices.length === 0 && (
+              <p className="mt-1 text-sm text-muted-foreground">Aucune facture pour ce client pour le moment : elles apparaîtront ici dès qu’une facture lui sera émise.</p>
+            )}
+            <p className="text-sm tabular-nums text-muted-foreground">{formatFrenchCurrency(totalPaid)} payés</p>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
-          <CardHeader><CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Transactions</CardTitle></CardHeader>
+        <Card className="rounded-2xl border-border shadow-soft">
+          <CardHeader><CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Transactions</CardTitle></CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold tabular-nums text-slate-900">{safeTransactions.length}</p>
+            <p className="text-3xl font-bold tabular-nums text-foreground">{safeTransactions.length}</p>
+            {safeTransactions.length === 0 && (
+              <p className="mt-1 text-sm text-muted-foreground">Aucune transaction liée à ce client pour le moment.</p>
+            )}
           </CardContent>
         </Card>
       </div>
 
       {safeInvoices.length > 0 && (
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
-          <CardHeader><CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Factures</CardTitle></CardHeader>
+        <Card className="rounded-2xl border-border shadow-soft">
+          <CardHeader><CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Factures</CardTitle></CardHeader>
           <CardContent>
-            <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+            <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-sm" role="table" aria-label="Factures du client">
-                <thead className="bg-slate-50">
+                <thead className="bg-muted/70">
                   <tr>
-                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">N°</th>
-                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Statut</th>
-                    <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Montant</th>
-                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Date</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">N°</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Statut</th>
+                    <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Montant</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/80 bg-white">
+                <tbody className="divide-y divide-border bg-card">
                   {safeInvoices.map((inv) => (
-                    <tr key={inv.id} className="transition-colors hover:bg-indigo-50/40">
-                      <td className="px-3 py-2 font-medium text-slate-900">{inv.number}</td>
+                    <tr key={inv.id} className="transition-colors hover:bg-secondary/40">
+                      <td className="px-3 py-2 font-medium text-foreground">{inv.number}</td>
                       <td className="px-3 py-2">
                         <Badge className="gap-1.5">
                           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                           {inv.status}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-slate-900">{formatFrenchCurrency(inv.totalTTC)}</td>
-                      <td className="px-3 py-2 text-slate-600">{formatFrenchDate(inv.issueDate)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-foreground">{formatFrenchCurrency(inv.totalTTC)}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{formatFrenchDate(inv.issueDate)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -126,14 +139,14 @@ export function ClientDetail({ client, invoices = [], transactions = [], onEdit 
       )}
 
       {safeTransactions.length > 0 && (
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
-          <CardHeader><CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Transactions récentes</CardTitle></CardHeader>
+        <Card className="rounded-2xl border-border shadow-soft">
+          <CardHeader><CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Transactions récentes</CardTitle></CardHeader>
           <CardContent>
-            <ul className="divide-y divide-slate-200/80" aria-label="Transactions">
+            <ul className="divide-y divide-border" aria-label="Transactions">
               {safeTransactions.slice(0, 10).map((t) => (
                 <li key={t.id} className="flex items-center justify-between py-2.5">
-                  <span className="text-slate-900">{t.label}</span>
-                  <span className={cn('font-medium tabular-nums', t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600')}>
+                  <span className="text-foreground">{t.label}</span>
+                  <span className={cn('font-medium tabular-nums', t.type === 'credit' ? 'text-success' : 'text-destructive')}>
                     {t.type === 'credit' ? '+' : '-'}{formatFrenchCurrency(t.amount)}
                   </span>
                 </li>

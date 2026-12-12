@@ -12,7 +12,7 @@ import { PaymentForm } from '@/components/payments/payment-form';
 import { usePayments } from '@/hooks/use-payments';
 import { useInvoices } from '@/hooks/use-invoices';
 import type { PaymentCreate } from '@/types/payment';
-import { Plus } from 'lucide-react';
+import { Lightbulb, Plus } from 'lucide-react';
 
 export default function PaymentsPage() {
   const { payments, isLoading: isLoadingPayments, refetch } = usePayments();
@@ -40,8 +40,8 @@ export default function PaymentsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Paiements</h2>
-            <p className="text-sm text-slate-500 mt-1">Gérez vos paiements reçus</p>
+            <h2 className="font-display text-[28px] font-semibold tracking-tight text-foreground">Paiements</h2>
+            <p className="text-sm text-muted-foreground mt-1">Gérez vos paiements reçus</p>
           </div>
           <Modal>
             <ModalTrigger asChild>
@@ -63,9 +63,16 @@ export default function PaymentsPage() {
           </Modal>
         </div>
 
-        <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-soft">
+        <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-foreground/80">
+            Chaque paiement se rattache à une facture : choisissez la facture concernée, le montant encaissé et le mode (espèces, carte, virement ou chèque). Filtrez ensuite par statut ou par mode pour suivre ce qui reste en attente.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft">
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="statusFilter">Statut</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="statusFilter">Statut</Label>
             <Select
               id="statusFilter"
               value={statusFilter}
@@ -79,7 +86,7 @@ export default function PaymentsPage() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="methodFilter">Mode</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="methodFilter">Mode</Label>
             <Select
               id="methodFilter"
               value={methodFilter}
@@ -93,7 +100,7 @@ export default function PaymentsPage() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="dateFrom">Date début</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="dateFrom">Date début</Label>
             <Input
               id="dateFrom"
               type="date"
@@ -102,7 +109,7 @@ export default function PaymentsPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="dateTo">Date fin</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="dateTo">Date fin</Label>
             <Input
               id="dateTo"
               type="date"

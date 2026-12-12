@@ -7,6 +7,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { InvoicesTable } from '@/components/invoices/InvoicesTable';
 import { QuoteEditor } from '@/components/invoices/QuoteEditor';
 import { Button } from '@/components/ui/button';
+import { Lightbulb } from 'lucide-react';
 import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from '@/components/ui/modal';
 
 export default function QuotesPage() {
@@ -15,13 +16,13 @@ export default function QuotesPage() {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.push('/login');
+      router.push('/dashboard');
     }
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">
         Chargement...
       </div>
     );
@@ -32,8 +33,8 @@ export default function QuotesPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Devis</h2>
-            <p className="text-sm text-slate-500 mt-1">Gérez vos devis et propositions</p>
+            <h2 className="font-display text-[28px] font-semibold tracking-tight text-foreground">Devis</h2>
+            <p className="text-sm text-muted-foreground mt-1">Gérez vos devis et propositions</p>
           </div>
           <Modal>
             <ModalTrigger asChild>
@@ -46,12 +47,19 @@ export default function QuotesPage() {
           </Modal>
         </div>
 
+        <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-foreground/80">
+            Préparez vos propositions chiffrées ligne par ligne : client, prestations, quantités et prix — les totaux se calculent au fur et à mesure. Cliquez sur « Nouveau devis » pour commencer.
+          </p>
+        </div>
+
         <InvoicesTable invoices={[]} isLoading={false} />
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft">
-          <h3 className="font-semibold tracking-tight text-slate-900 mb-4">Conversion devis → facture</h3>
-          <p className="text-sm text-slate-500 mb-4">
-            Sélectionnez un devis accepté pour le convertir en facture.
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+          <h3 className="font-display font-semibold tracking-tight text-foreground mb-4">Conversion devis → facture</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Zone prévue pour transformer un devis accepté par votre client en facture.
           </p>
           <Button variant="outline">Convertir en facture</Button>
         </div>

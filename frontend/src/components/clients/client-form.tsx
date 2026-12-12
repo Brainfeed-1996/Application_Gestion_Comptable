@@ -86,23 +86,23 @@ export function ClientForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+      <Card className="rounded-2xl border-border shadow-soft">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Informations client</CardTitle>
+          <CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Informations client</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="c-name">Nom *</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="c-name">Nom *</Label>
             <Input
               id="c-name"
               value={formData.name}
               onChange={(e) => handleChange('name', e.target.value)}
               aria-invalid={!!errors.name}
             />
-            {errors.name && <p className="mt-1.5 text-xs text-rose-600">{errors.name}</p>}
+            {errors.name && <p className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="c-email">Email *</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="c-email">Email *</Label>
             <Input
               id="c-email"
               type="email"
@@ -110,10 +110,10 @@ export function ClientForm({
               onChange={(e) => handleChange('email', e.target.value)}
               aria-invalid={!!errors.email}
             />
-            {errors.email && <p className="mt-1.5 text-xs text-rose-600">{errors.email}</p>}
+            {errors.email && <p className="mt-1.5 text-xs text-destructive">{errors.email}</p>}
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="c-phone">Téléphone</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="c-phone">Téléphone</Label>
             <Input
               id="c-phone"
               type="tel"
@@ -122,7 +122,7 @@ export function ClientForm({
             />
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="c-address">Adresse</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="c-address">Adresse</Label>
             <Input
               id="c-address"
               value={formData.address}
@@ -131,7 +131,7 @@ export function ClientForm({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="c-city">Ville</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="c-city">Ville</Label>
               <Input
                 id="c-city"
                 value={formData.city}
@@ -139,7 +139,7 @@ export function ClientForm({
               />
             </div>
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="c-postal">Code postal</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="c-postal">Code postal</Label>
               <Input
                 id="c-postal"
                 value={formData.postalCode}
@@ -147,7 +147,7 @@ export function ClientForm({
               />
             </div>
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="c-country">Pays</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="c-country">Pays</Label>
               <Input
                 id="c-country"
                 value={formData.country}
@@ -157,7 +157,7 @@ export function ClientForm({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="c-siren">SIREN</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="c-siren">SIREN</Label>
               <Input
                 id="c-siren"
                 value={formData.siren}
@@ -165,10 +165,10 @@ export function ClientForm({
                 aria-invalid={!!errors.siren}
                 placeholder="123456789"
               />
-              {errors.siren && <p className="mt-1.5 text-xs text-rose-600">{errors.siren}</p>}
+              {errors.siren && <p className="mt-1.5 text-xs text-destructive">{errors.siren}</p>}
             </div>
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="c-naf">Code NAF</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="c-naf">Code NAF</Label>
               <Input
                 id="c-naf"
                 value={formData.naf}
@@ -178,7 +178,7 @@ export function ClientForm({
             </div>
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700">Type</Label>
+            <Label className="mb-1.5 block text-foreground">Type</Label>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <Switch
@@ -187,7 +187,7 @@ export function ClientForm({
                   onChange={(checked) => handleChange('type', checked ? 'supplier' : 'customer')}
                   aria-label="Type client"
                 />
-                <span className="text-sm font-medium text-slate-700">
+                <span className="text-sm font-medium text-foreground">
                   {formData.type === 'supplier' ? 'Fournisseur' : 'Client'}
                 </span>
               </div>

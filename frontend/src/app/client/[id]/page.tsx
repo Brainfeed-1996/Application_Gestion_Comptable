@@ -7,7 +7,7 @@ import { apiClient } from "@/lib/api";
 import type { Client } from "@/types/client";
 import type { Invoice } from "@/types/invoice";
 import { Button } from "@/components/ui/button";
-import { FileText } from "lucide-react";
+import { FileText, Lightbulb } from "lucide-react";
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("fr-FR", {
@@ -95,22 +95,22 @@ export default function ClientDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
       </div>
     );
   }
 
   if (error && !client) {
     return (
-      <div className="min-h-screen bg-slate-50 py-8 px-4">
+      <div className="min-h-screen bg-background py-8 px-4">
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             Erreur lors du chargement du client
           </div>
           <button
             onClick={() => router.push("/client")}
-            className="mt-4 inline-flex items-center text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className="mt-4 inline-flex items-center text-sm font-medium text-primary transition-colors hover:text-secondary-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           >
             Retour à la liste
           </button>
@@ -120,14 +120,14 @@ export default function ClientDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-background py-8 px-4">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-[28px] font-bold tracking-tight text-slate-900">
+            <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground">
               {isEditing ? "Modifier le client" : client?.name ?? "Client"}
             </h1>
-            <p className="text-sm text-slate-500 mt-1">Détails du client</p>
+            <p className="text-sm text-muted-foreground mt-1">Détails du client</p>
           </div>
           <div className="flex items-center gap-3">
             {isEditing ? (
@@ -143,7 +143,7 @@ export default function ClientDetailPage() {
               <>
                 <Link
                   href={`/client/${clientId}/edit`}
-                  className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                  className="inline-flex items-center rounded-lg border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/70 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 >
                   Modifier
                 </Link>
@@ -155,22 +155,29 @@ export default function ClientDetailPage() {
           </div>
         </div>
 
+        <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-foreground/80">
+            La fiche complète du client : coordonnées, statut et historique de ses factures. Vérifiez d’abord les coordonnées ci-dessus, puis parcourez ses factures en dessous.
+          </p>
+        </div>
+
         {isEditing ? (
           <>
             {formError && (
-              <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
+              <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                 {formError}
               </div>
             )}
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft space-y-6">
-                <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-soft space-y-6">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
                   Informations du client
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Nom <span className="text-rose-500">*</span>
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
+                      Nom <span className="text-destructive">*</span>
                     </label>
                     <input
                       type="text"
@@ -179,12 +186,12 @@ export default function ClientDetailPage() {
                         setEditData((prev) => ({ ...prev, name: e.target.value }))
                       }
                       required
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Email <span className="text-rose-500">*</span>
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
+                      Email <span className="text-destructive">*</span>
                     </label>
                     <input
                       type="email"
@@ -193,11 +200,11 @@ export default function ClientDetailPage() {
                         setEditData((prev) => ({ ...prev, email: e.target.value }))
                       }
                       required
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       Téléphone
                     </label>
                     <input
@@ -206,11 +213,11 @@ export default function ClientDetailPage() {
                       onChange={(e) =>
                         setEditData((prev) => ({ ...prev, phone: e.target.value }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       SIREN
                     </label>
                     <input
@@ -219,11 +226,11 @@ export default function ClientDetailPage() {
                       onChange={(e) =>
                         setEditData((prev) => ({ ...prev, siren: e.target.value }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm font-mono"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm font-mono"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       Adresse
                     </label>
                     <input
@@ -232,11 +239,11 @@ export default function ClientDetailPage() {
                       onChange={(e) =>
                         setEditData((prev) => ({ ...prev, address: e.target.value }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       Ville
                     </label>
                     <input
@@ -245,11 +252,11 @@ export default function ClientDetailPage() {
                       onChange={(e) =>
                         setEditData((prev) => ({ ...prev, city: e.target.value }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       Code postal
                     </label>
                     <input
@@ -261,11 +268,11 @@ export default function ClientDetailPage() {
                           postalCode: e.target.value,
                         }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       Pays
                     </label>
                     <input
@@ -274,11 +281,11 @@ export default function ClientDetailPage() {
                       onChange={(e) =>
                         setEditData((prev) => ({ ...prev, country: e.target.value }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       Statut
                     </label>
                     <select
@@ -289,7 +296,7 @@ export default function ClientDetailPage() {
                           isActive: e.target.value === "active",
                         }))
                       }
-                      className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                     >
                       <option value="active">Actif</option>
                       <option value="inactive">Inactif</option>
@@ -300,50 +307,50 @@ export default function ClientDetailPage() {
             </form>
           </>
         ) : (
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft">
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900 mb-4">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-foreground mb-4">
               Informations du client
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
               <div>
-                <p className="text-sm font-medium text-slate-500">Nom</p>
-                <p className="text-sm text-slate-900">{client?.name}</p>
+                <p className="text-sm font-medium text-muted-foreground">Nom</p>
+                <p className="text-sm text-foreground">{client?.name}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Email</p>
-                <p className="text-sm text-slate-900">{client?.email}</p>
+                <p className="text-sm font-medium text-muted-foreground">Email</p>
+                <p className="text-sm text-foreground">{client?.email}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Téléphone</p>
-                <p className="text-sm text-slate-900">{client?.phone || "—"}</p>
+                <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
+                <p className="text-sm text-foreground">{client?.phone || "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">SIREN</p>
-                <p className="text-sm text-slate-900 font-mono">{client?.siren || "—"}</p>
+                <p className="text-sm font-medium text-muted-foreground">SIREN</p>
+                <p className="text-sm text-foreground font-mono">{client?.siren || "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Adresse</p>
-                <p className="text-sm text-slate-900">{client?.address || "—"}</p>
+                <p className="text-sm font-medium text-muted-foreground">Adresse</p>
+                <p className="text-sm text-foreground">{client?.address || "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Ville</p>
-                <p className="text-sm text-slate-900">{client?.city || "—"}</p>
+                <p className="text-sm font-medium text-muted-foreground">Ville</p>
+                <p className="text-sm text-foreground">{client?.city || "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Code postal</p>
-                <p className="text-sm text-slate-900">{client?.postalCode || "—"}</p>
+                <p className="text-sm font-medium text-muted-foreground">Code postal</p>
+                <p className="text-sm text-foreground">{client?.postalCode || "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Pays</p>
-                <p className="text-sm text-slate-900">{client?.country || "—"}</p>
+                <p className="text-sm font-medium text-muted-foreground">Pays</p>
+                <p className="text-sm text-foreground">{client?.country || "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Statut</p>
+                <p className="text-sm font-medium text-muted-foreground">Statut</p>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                     client?.isActive
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-slate-100 text-slate-700"
+                      ? "bg-success/15 text-success"
+                      : "bg-muted text-foreground"
                   }`}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
@@ -351,14 +358,14 @@ export default function ClientDetailPage() {
                 </span>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Créé le</p>
-                <p className="text-sm text-slate-900">
+                <p className="text-sm font-medium text-muted-foreground">Créé le</p>
+                <p className="text-sm text-foreground">
                   {client?.createdAt ? formatDate(client.createdAt) : "—"}
                 </p>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-500">Mis à jour</p>
-                <p className="text-sm text-slate-900">
+                <p className="text-sm font-medium text-muted-foreground">Mis à jour</p>
+                <p className="text-sm text-foreground">
                   {client?.updatedAt ? formatDate(client.updatedAt) : "—"}
                 </p>
               </div>
@@ -367,69 +374,70 @@ export default function ClientDetailPage() {
         )}
 
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 mb-4">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-foreground mb-4">
             Factures ({invoices.length})
           </h2>
           {invoices.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-6 text-center text-sm text-slate-500 shadow-soft">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
                 <FileText className="h-5 w-5" aria-hidden="true" />
               </span>
-              <p>Aucune facture pour ce client</p>
+              <p className="font-medium text-foreground">Aucune facture pour ce client</p>
+              <p className="max-w-sm text-sm text-muted-foreground">Les factures émises pour ce client apparaîtront ici dès qu’il en aura une.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-              <table className="min-w-full divide-y divide-slate-200/80">
-                <thead className="bg-slate-50">
+            <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
+              <table className="min-w-full divide-y divide-border">
+                <thead className="bg-muted/70">
                   <tr>
-                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                       N° Facture
                     </th>
-                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                       Date
                     </th>
-                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                       Échéance
                     </th>
-                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                       Statut
                     </th>
-                    <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                       Total
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-slate-200/80">
+                <tbody className="bg-card divide-y divide-border">
                   {invoices.map((invoice) => (
-                    <tr key={invoice.id} className="transition-colors hover:bg-indigo-50/40">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-indigo-600">
+                    <tr key={invoice.id} className="transition-colors hover:bg-secondary/40">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary">
                         <Link href={`/invoices/${invoice.id}`}>
                           {invoice.number}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
                         {formatDate(invoice.date)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
                         {formatDate(invoice.dueDate)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
                             invoice.status === "paid"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-success/15 text-success"
                               : invoice.status === "draft"
-                                ? "bg-slate-100 text-slate-700"
+                                ? "bg-muted text-foreground"
                                 : invoice.status === "overdue"
-                                  ? "bg-rose-100 text-rose-800"
-                                  : "bg-indigo-100 text-indigo-800"
+                                  ? "bg-destructive/10 text-destructive"
+                                  : "bg-secondary text-secondary-foreground"
                           }`}
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                           {invoice.status}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm tabular-nums text-slate-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm tabular-nums text-foreground">
                         {invoice.total.toFixed(2)} €
                       </td>
                     </tr>
@@ -441,11 +449,11 @@ export default function ClientDetailPage() {
         </div>
 
         {showDeleteConfirm && (
-          <div className="rounded-2xl bg-rose-50 border border-rose-200/80 p-6 shadow-soft">
-            <h3 className="text-lg font-semibold text-rose-800 mb-2">
+          <div className="rounded-2xl bg-destructive/5 border border-destructive/30 p-6 shadow-soft">
+            <h3 className="text-lg font-semibold text-destructive mb-2">
               Confirmer la suppression
             </h3>
-            <p className="text-sm text-rose-700 mb-4">
+            <p className="text-sm text-destructive mb-4">
               Êtes-vous sûr de vouloir supprimer le client{" "}
               <strong>{client?.name}</strong> ? Cette action est irréversible.
             </p>

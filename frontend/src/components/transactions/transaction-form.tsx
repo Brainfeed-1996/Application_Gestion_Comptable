@@ -121,33 +121,33 @@ export function TransactionForm({
   const renderError = (field: string) => {
     if (!touched[field] && !errors[field]) return null;
     if (!errors[field]) return null;
-    return <p className="mt-1.5 text-xs text-rose-600">{errors[field]}</p>;
+    return <p className="mt-1.5 text-xs text-destructive">{errors[field]}</p>;
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+      <Card className="rounded-2xl border-border shadow-soft">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Nouvelle transaction</CardTitle>
+          <CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Nouvelle transaction</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="date">Date</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="date">Date</Label>
               <Input
                 id="date"
                 type="date"
                 value={formData.date}
                 onChange={(e) => handleChange("date", e.target.value)}
                 onBlur={() => setTouched((p) => ({ ...p, date: true }))}
-                className={cn(errors.date && "border-rose-500")}
+                className={cn(errors.date && "border-destructive")}
                 aria-invalid={!!errors.date}
                 disabled={isLoading}
               />
               {renderError("date")}
             </div>
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="type">Type</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="type">Type</Label>
               <Select
                 id="type"
                 value={formData.type}
@@ -163,7 +163,7 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="label">Libellé</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="label">Libellé</Label>
             <Input
               id="label"
               value={formData.label}
@@ -172,14 +172,14 @@ export function TransactionForm({
               placeholder="Description de la transaction"
               aria-invalid={!!errors.label}
               disabled={isLoading}
-              className={cn(errors.label && "border-rose-500")}
+              className={cn(errors.label && "border-destructive")}
             />
             {renderError("label")}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="amount">Montant</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="amount">Montant</Label>
               <Input
                 id="amount"
                 type="number"
@@ -190,12 +190,12 @@ export function TransactionForm({
                 onBlur={() => setTouched((p) => ({ ...p, amount: true }))}
                 aria-invalid={!!errors.amount}
                 disabled={isLoading}
-                className={cn(errors.amount && "border-rose-500")}
+                className={cn(errors.amount && "border-destructive")}
               />
               {renderError("amount")}
             </div>
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="account">Compte</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="account">Compte</Label>
               <Select
                 id="account"
                 value={formData.account}
@@ -216,7 +216,7 @@ export function TransactionForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="category">Catégorie</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="category">Catégorie</Label>
               <Input
                 id="category"
                 value={formData.category || ""}
@@ -226,7 +226,7 @@ export function TransactionForm({
               />
             </div>
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-slate-700" htmlFor="reference">Référence</Label>
+              <Label className="mb-1.5 block text-foreground" htmlFor="reference">Référence</Label>
               <Input
                 id="reference"
                 value={formData.reference || ""}
@@ -238,7 +238,7 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="counterparty">Contrepartie (optionnel)</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="counterparty">Contrepartie (optionnel)</Label>
             <Input
               id="counterparty"
               value={formData.counterparty || ""}
@@ -249,7 +249,7 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="description">Description</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="description">Description</Label>
             <textarea
               id="description"
               value={formData.description || ""}
@@ -257,7 +257,7 @@ export function TransactionForm({
               rows={3}
               placeholder="Description détaillée (optionnel)"
               disabled={isLoading}
-              className="flex w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full rounded-lg border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
         </CardContent>

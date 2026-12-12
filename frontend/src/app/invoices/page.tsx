@@ -11,7 +11,7 @@ import { Select } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, Loader2, Search, Filter, ChevronDown } from 'lucide-react';
+import { FileText, Lightbulb, Loader2, Search, Filter, ChevronDown } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { formatFrenchCurrency, formatFrenchDate } from '@/lib/formatters';
 import type { Invoice, InvoiceStatus } from '@/types/invoice';
@@ -113,14 +113,14 @@ export default function InvoicesPage() {
       <DashboardLayout>
         <div className="space-y-6">
           <div>
-            <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Factures</h2>
-            <p className="text-slate-500">Gérez vos factures</p>
+            <h2 className="font-display text-[28px] font-semibold tracking-tight text-foreground">Factures</h2>
+            <p className="text-muted-foreground">Gérez vos factures</p>
           </div>
-          <Card className="rounded-2xl border-rose-200/80 bg-rose-50 shadow-soft">
+          <Card className="rounded-2xl border-destructive/30 bg-destructive/5 shadow-soft">
             <CardContent className="pt-6">
               <div className="text-center py-8">
-                <p className="text-rose-600 mb-4">Erreur lors du chargement des factures</p>
-                <p className="text-slate-500 mb-4">{error instanceof Error ? error.message : 'Erreur inconnue'}</p>
+                <p className="text-destructive mb-4">Erreur lors du chargement des factures</p>
+                <p className="text-muted-foreground mb-4">{error instanceof Error ? error.message : 'Erreur inconnue'}</p>
                 <Button onClick={() => window.location.reload()}>Réessayer</Button>
               </div>
             </CardContent>
@@ -135,8 +135,8 @@ export default function InvoicesPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Factures</h2>
-            <p className="text-slate-500">Gérez vos factures</p>
+            <h2 className="font-display text-[28px] font-semibold tracking-tight text-foreground">Factures</h2>
+            <p className="text-muted-foreground">Gérez vos factures</p>
           </div>
           <Link href="/invoices/new">
             <Button>
@@ -148,9 +148,16 @@ export default function InvoicesPage() {
           </Link>
         </div>
 
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+        <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-foreground/80">
+            Toutes vos factures, du brouillon à la facture payée. Commencez par ouvrir « Filtres » pour chercher un client ou un numéro, ou filtrer par statut et par dates.
+          </p>
+        </div>
+
+        <Card className="rounded-2xl border-border shadow-soft">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Liste des factures</CardTitle>
+            <CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Liste des factures</CardTitle>
             <Button
               variant="outline"
               size="sm"
@@ -166,7 +173,7 @@ export default function InvoicesPage() {
             <div className={`space-y-4 ${showFilters ? '' : 'hidden'}`}>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="Rechercher client ou numéro..."
                     value={search}
@@ -194,7 +201,7 @@ export default function InvoicesPage() {
                   <option value="cancelled">Annulée</option>
                 </Select>
                 <div>
-                  <Label htmlFor="dateFrom" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <Label htmlFor="dateFrom" className="block text-sm font-medium text-foreground mb-1.5">
                     Date de début
                   </Label>
                   <Input
@@ -209,7 +216,7 @@ export default function InvoicesPage() {
                   />
                 </div>
                 <div className="flex items-end">
-                  <Label htmlFor="dateTo" className="block text-sm font-medium text-slate-700 mb-1.5 w-full">
+                  <Label htmlFor="dateTo" className="block text-sm font-medium text-foreground mb-1.5 w-full">
                     Date de fin
                   </Label>
                   <Input
@@ -233,54 +240,58 @@ export default function InvoicesPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+        <Card className="rounded-2xl border-border shadow-soft">
           <CardContent className="pt-6">
             {isLoading ? (
               <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             ) : invoices.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-12 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
                   <FileText className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <p className="text-slate-500">Aucune facture trouvée</p>
-                {hasActiveFilters && (
-                  <p className="text-sm text-slate-500">
-                    Essayez de modifier vos filtres
+                <p className="font-medium text-foreground">Aucune facture trouvée</p>
+                {hasActiveFilters ? (
+                  <p className="max-w-sm text-sm text-muted-foreground">
+                    Essayez d’élargir vos filtres, ou créez une nouvelle facture avec le bouton en haut de page.
+                  </p>
+                ) : (
+                  <p className="max-w-sm text-sm text-muted-foreground">
+                    Créez votre première facture avec le bouton « Nouvelle facture » en haut de page pour suivre son statut, du brouillon au paiement.
                   </p>
                 )}
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+                <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full text-sm" role="table" aria-label="Factures">
-                    <thead className="bg-slate-50">
+                    <thead className="bg-muted/70">
                       <tr>
-                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Numéro</th>
-                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Client</th>
-                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Date</th>
-                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Échéance</th>
-                        <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Total</th>
-                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Statut</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Numéro</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Client</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Date</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Échéance</th>
+                        <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Total</th>
+                        <th className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Statut</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/80 bg-white">
+                    <tbody className="divide-y divide-border bg-card">
                       {invoices.map((inv) => (
                         <tr
                           key={inv.id}
-                          className="cursor-pointer transition-colors hover:bg-indigo-50/40"
+                          className="cursor-pointer transition-colors hover:bg-secondary/40"
                           onClick={() => handleRowClick(inv)}
                         >
-                          <td className="px-4 py-3 font-medium text-slate-900">{inv.invoice_number}</td>
-                          <td className="px-4 py-3 text-slate-700">{inv.client_name}</td>
-                          <td className="px-4 py-3 text-slate-600">
+                          <td className="px-4 py-3 font-medium text-foreground">{inv.invoice_number}</td>
+                          <td className="px-4 py-3 text-foreground">{inv.client_name}</td>
+                          <td className="px-4 py-3 text-muted-foreground">
                             <time dateTime={inv.issue_date ?? inv.issueDate}>{formatFrenchDate(inv.issue_date ?? inv.issueDate)}</time>
                           </td>
-                          <td className="px-4 py-3 text-slate-600">
+                          <td className="px-4 py-3 text-muted-foreground">
                             <time dateTime={inv.due_date ?? inv.dueDate}>{formatFrenchDate(inv.due_date ?? inv.dueDate)}</time>
                           </td>
-                          <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900">
+                          <td className="px-4 py-3 text-right font-medium tabular-nums text-foreground">
                             {formatFrenchCurrency(inv.total)}
                           </td>
                           <td className="px-4 py-3">
@@ -296,8 +307,8 @@ export default function InvoicesPage() {
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-200/80 pt-4">
-                    <p className="text-sm text-slate-500">
+                  <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+                    <p className="text-sm text-muted-foreground">
                       Page {currentPage} sur {totalPages} ({totalItems} factures au total)
                     </p>
                     <div className="flex gap-2">

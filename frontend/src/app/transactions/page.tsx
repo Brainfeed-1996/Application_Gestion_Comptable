@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Select as UISelect } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Receipt } from "lucide-react";
+import { Lightbulb, Receipt } from "lucide-react";
 
 export default function TransactionsPage() {
   const { fetchAll, create, isLoading, error } = useTransactions();
@@ -89,12 +89,12 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-background py-8 px-4">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-[28px] font-bold tracking-tight text-slate-900">Transactions</h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground">Transactions</h1>
+            <p className="text-sm text-muted-foreground mt-1">
               Gérez vos transactions comptables
             </p>
           </div>
@@ -107,21 +107,28 @@ export default function TransactionsPage() {
             </Button>
             <Link
               href="/transactions/new"
-              className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
               Ajouter une transaction
             </Link>
           </div>
         </div>
 
+        <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-foreground/80">
+            Toutes vos recettes et dépenses au même endroit, filtrables par type, catégorie ou compte. Premier geste : cliquez sur « Filtrer » pour charger vos transactions, puis exportez-les en CSV si besoin.
+          </p>
+        </div>
+
         {error && (
-          <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             Erreur lors du chargement des transactions
           </div>
         )}
 
         {showQuickAdd && (
-          <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+          <Card className="rounded-2xl border-border shadow-soft">
             <CardContent className="pt-6">
               <TransactionForm
                 onSubmit={handleQuickAddSubmit}
@@ -132,10 +139,10 @@ export default function TransactionsPage() {
           </Card>
         )}
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-soft">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1 min-w-[200px]">
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-foreground">
                 Recherche
               </label>
               <input
@@ -143,20 +150,20 @@ export default function TransactionsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher par libellé..."
-                className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSearch();
                 }}
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-foreground">
                 Type
               </label>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
               >
                 <option value="">Tous</option>
                 <option value="debit">Débit</option>
@@ -164,7 +171,7 @@ export default function TransactionsPage() {
               </select>
             </div>
             <div>
-              <Label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <Label className="mb-1.5 block text-sm font-medium text-foreground">
                 Catégorie
               </Label>
               <UISelect
@@ -181,7 +188,7 @@ export default function TransactionsPage() {
               </UISelect>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-foreground">
                 Compte
               </label>
               <input
@@ -189,14 +196,14 @@ export default function TransactionsPage() {
                 value={filterAccount}
                 onChange={(e) => setFilterAccount(e.target.value)}
                 placeholder="ID compte"
-                className="block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                className="block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
               />
             </div>
             <div className="flex items-end gap-2">
               <button
                 onClick={handleSearch}
                 disabled={isLoading}
-                className="inline-flex items-center rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                className="inline-flex items-center rounded-lg bg-muted px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 {isLoading ? "Chargement..." : "Filtrer"}
               </button>
@@ -211,45 +218,46 @@ export default function TransactionsPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-          <table className="min-w-full divide-y divide-slate-200/80">
-            <thead className="bg-slate-50">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
+          <table className="min-w-full divide-y divide-border">
+            <thead className="bg-muted/70">
               <tr>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Date
                 </th>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Libellé
                 </th>
-                <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Montant
                 </th>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Catégorie
                 </th>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Compte
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-slate-200/80">
+            <tbody className="bg-card divide-y divide-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-4 text-center text-slate-500">
+                  <td colSpan={5} className="px-6 py-4 text-center text-muted-foreground">
                     Chargement...
                   </td>
                 </tr>
               ) : transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-4 text-center text-slate-500">
+                  <td colSpan={5} className="px-6 py-4 text-center text-muted-foreground">
                     <div className="flex flex-col items-center gap-3 py-8">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
                         <Receipt className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <p>Aucune transaction trouvée</p>
+                      <p className="font-medium text-foreground">Aucune transaction trouvée</p>
+                      <p className="max-w-sm text-sm text-muted-foreground">Rien ne s’affiche encore : cliquez sur « Filtrer » pour charger vos écritures, ou créez votre première transaction avec le bouton ci-dessous.</p>
                       <Link
                         href="/transactions/new"
-                        className="text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        className="text-sm font-medium text-primary transition-colors hover:text-secondary-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                       >
                         Ajouter une transaction
                       </Link>
@@ -258,24 +266,24 @@ export default function TransactionsPage() {
                 </tr>
               ) : (
                 transactions.map((transaction) => (
-                  <tr key={transaction.id} className="transition-colors hover:bg-indigo-50/40">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                  <tr key={transaction.id} className="transition-colors hover:bg-secondary/40">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
                       {new Date(transaction.date ?? transaction.transactionDate ?? "").toLocaleDateString("fr-FR")}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
                       {transaction.label}
                     </td>
                     <td
                       className={`px-6 py-4 whitespace-nowrap text-right text-sm font-medium tabular-nums ${
-                        transaction.direction === "credit" ? "text-emerald-600" : "text-rose-600"
+                        transaction.direction === "credit" ? "text-success" : "text-destructive"
                       }`}
                     >
                       {formatAmount(transaction.amount, transaction.direction)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
                       {transaction.categoryName || "-"}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
                       {transaction.accountName || "-"}
                     </td>
                   </tr>

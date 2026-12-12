@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { formatFrenchCurrency } from '@/lib/formatters';
-import { Plus, X } from 'lucide-react';
+import { Lightbulb, Plus, X } from 'lucide-react';
 import type { InvoiceLine } from '@/types/invoice';
 
 interface InvoiceEditorProps {
@@ -97,16 +97,22 @@ export function InvoiceEditor({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
+      <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3">
+        <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+        <p className="text-sm leading-relaxed text-foreground/80">
+          Composez la facture ligne par ligne : le client, puis chaque prestation avec quantité, prix et TVA. Les totaux HT, TVA et TTC se calculent automatiquement — vérifiez-les avant de créer.
+        </p>
+      </div>
+      <Card className="rounded-2xl border-border shadow-soft">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">{isEdit ? 'Modifier' : 'Nouvelle'} facture</CardTitle>
+          <CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">{isEdit ? 'Modifier' : 'Nouvelle'} facture</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <fieldset className="space-y-4">
-            <legend className="text-sm font-semibold tracking-tight text-slate-900">Informations client</legend>
+            <legend className="font-display text-sm font-semibold tracking-tight text-foreground">Informations client</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="mb-1.5 block text-slate-700" htmlFor="clientName">Nom du client *</Label>
+                <Label className="mb-1.5 block text-foreground" htmlFor="clientName">Nom du client *</Label>
                 <Input
                   id="clientName"
                   value={clientName}
@@ -115,7 +121,7 @@ export function InvoiceEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label className="mb-1.5 block text-slate-700" htmlFor="clientEmail">Email client *</Label>
+                <Label className="mb-1.5 block text-foreground" htmlFor="clientEmail">Email client *</Label>
                 <Input
                   id="clientEmail"
                   type="email"
@@ -125,7 +131,7 @@ export function InvoiceEditor({
                 />
               </div>
               <div className="col-span-2 space-y-2">
-                <Label className="mb-1.5 block text-slate-700" htmlFor="clientAddress">Adresse</Label>
+                <Label className="mb-1.5 block text-foreground" htmlFor="clientAddress">Adresse</Label>
                 <Input
                   id="clientAddress"
                   value={clientAddress}
@@ -133,7 +139,7 @@ export function InvoiceEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label className="mb-1.5 block text-slate-700" htmlFor="clientId">ID Client</Label>
+                <Label className="mb-1.5 block text-foreground" htmlFor="clientId">ID Client</Label>
                 <Input
                   id="clientId"
                   value={clientId}
@@ -144,23 +150,23 @@ export function InvoiceEditor({
             </div>
           </fieldset>
 
-          <fieldset className="space-y-4 border-t border-slate-200/80 pt-6">
-            <legend className="text-sm font-semibold tracking-tight text-slate-900">Lignes de facture</legend>
-            <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+          <fieldset className="space-y-4 border-t border-border pt-6">
+            <legend className="font-display text-sm font-semibold tracking-tight text-foreground">Lignes de facture</legend>
+            <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-sm" role="table" aria-label="Lignes de facture">
-                <thead className="bg-slate-50">
+                <thead className="bg-muted/70">
                   <tr>
-                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Description</th>
-                    <th className="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Qté</th>
-                    <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">P.U.</th>
-                    <th className="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">TVA %</th>
-                    <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Total</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Description</th>
+                    <th className="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Qté</th>
+                    <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">P.U.</th>
+                    <th className="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">TVA %</th>
+                    <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground" scope="col">Total</th>
                     <th scope="col"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/80 bg-white">
+                <tbody className="divide-y divide-border bg-card">
                   {lines.map((line, index) => (
-                    <tr key={line.id} className="transition-colors hover:bg-indigo-50/40">
+                    <tr key={line.id} className="transition-colors hover:bg-secondary/40">
                       <td className="px-3 py-2">
                         <Input
                           value={line.description}
@@ -201,7 +207,7 @@ export function InvoiceEditor({
                           aria-label={`Taux TVA ligne ${index + 1}`}
                         />
                       </td>
-                      <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">
+                      <td className="px-3 py-2 text-right font-medium tabular-nums text-foreground">
                         {formatFrenchCurrency(line.totalTTC)}
                       </td>
                       <td className="px-3 py-2">
@@ -211,7 +217,7 @@ export function InvoiceEditor({
                           size="sm"
                           onClick={() => removeLine(line.id)}
                           aria-label={`Supprimer ligne ${index + 1}`}
-                          className="text-rose-600 hover:text-rose-700"
+                          className="text-destructive hover:text-destructive"
                         >
                           <X className="h-4 w-4" aria-hidden="true" />
                         </Button>
@@ -227,36 +233,36 @@ export function InvoiceEditor({
             </Button>
           </fieldset>
 
-          <div className="flex justify-end gap-6 border-t border-slate-200/80 pt-4">
+          <div className="flex justify-end gap-6 border-t border-border pt-4">
             <div className="space-y-1 text-right">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Total HT :</p>
-              <p className="text-lg font-bold tabular-nums text-slate-900">{formatFrenchCurrency(totalHT)}</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Total HT :</p>
+              <p className="text-lg font-bold tabular-nums text-foreground">{formatFrenchCurrency(totalHT)}</p>
             </div>
             <div className="space-y-1 text-right">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">TVA :</p>
-              <p className="text-lg font-bold tabular-nums text-slate-900">{formatFrenchCurrency(totalTVA)}</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">TVA :</p>
+              <p className="text-lg font-bold tabular-nums text-foreground">{formatFrenchCurrency(totalTVA)}</p>
             </div>
             <div className="space-y-1 text-right">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Total TTC :</p>
-              <p className="text-2xl font-bold tabular-nums text-indigo-600">{formatFrenchCurrency(totalTTC)}</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Total TTC :</p>
+              <p className="text-2xl font-bold tabular-nums text-primary">{formatFrenchCurrency(totalTTC)}</p>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="notes">Notes</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="notes">Notes</Label>
             <textarea
               id="notes"
-              className="flex h-20 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="flex h-20 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Notes additionnelles..."
             />
           </div>
           <div className="space-y-2">
-            <Label className="mb-1.5 block text-slate-700" htmlFor="terms">Conditions</Label>
+            <Label className="mb-1.5 block text-foreground" htmlFor="terms">Conditions</Label>
             <textarea
               id="terms"
-              className="flex h-20 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="flex h-20 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30"
               value={terms}
               onChange={(e) => setTerms(e.target.value)}
               placeholder="Conditions de vente..."

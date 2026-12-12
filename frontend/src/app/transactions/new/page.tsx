@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransactions } from "@/hooks/use-transactions";
 import type { TransactionCreate } from "@/types/transaction";
 import { Button } from "@/components/ui/button";
+import { Lightbulb } from "lucide-react";
 
 interface FormErrors {
   label?: string;
@@ -95,37 +96,44 @@ export default function NewTransactionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-background py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-[28px] font-bold tracking-tight text-slate-900">
+            <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground">
               Nouvelle transaction
             </h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Créer une nouvelle transaction
             </p>
           </div>
         </div>
 
+        <div className="flex gap-3 rounded-xl border border-border border-l-4 border-l-accent bg-secondary/50 px-4 py-3 mb-6">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-foreground/80">
+            Saisissez une recette ou une dépense : libellé, montant, sens et compte sont requis — Débit pour une dépense, Crédit pour une recette. La catégorie, la contrepartie et la référence restent optionnelles.
+          </p>
+        </div>
+
         {generalError && (
-          <div className="mb-4 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
+          <div className="mb-4 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             {generalError}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft space-y-6">
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-soft space-y-6">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-foreground">
               Informations de la transaction
             </h2>
 
             <div>
               <label
                 htmlFor="label"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-foreground"
               >
-                Libellé <span className="text-rose-500">*</span>
+                Libellé <span className="text-destructive">*</span>
               </label>
               <input
                 id="label"
@@ -133,13 +141,13 @@ export default function NewTransactionPage() {
                 value={formData.label}
                 onChange={(e) => handleChange("label", e.target.value)}
                 required
-                className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
-                  errors.label ? "border-rose-400" : "border-slate-300"
+                className={`mt-1 block w-full rounded-lg shadow-sm focus:border-primary focus:ring-ring text-sm ${
+                  errors.label ? "border-destructive" : "border-input"
                 }`}
                 placeholder="Ex: Facture fournisseur"
               />
               {errors.label && (
-                <p className="mt-1.5 text-xs text-rose-600">{errors.label}</p>
+                <p className="mt-1.5 text-xs text-destructive">{errors.label}</p>
               )}
             </div>
 
@@ -147,9 +155,9 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="amount"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
-                  Montant <span className="text-rose-500">*</span>
+                  Montant <span className="text-destructive">*</span>
                 </label>
                 <input
                   id="amount"
@@ -161,37 +169,37 @@ export default function NewTransactionPage() {
                     handleChange("amount", parseFloat(e.target.value))
                   }
                   required
-                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
-                    errors.amount ? "border-rose-400" : "border-slate-300"
+                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-primary focus:ring-ring text-sm ${
+                    errors.amount ? "border-destructive" : "border-input"
                   }`}
                   placeholder="0.00"
                 />
                 {errors.amount && (
-                  <p className="mt-1.5 text-xs text-rose-600">{errors.amount}</p>
+                  <p className="mt-1.5 text-xs text-destructive">{errors.amount}</p>
                 )}
               </div>
 
               <div>
                 <label
                   htmlFor="direction"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
-                  Type <span className="text-rose-500">*</span>
+                  Type <span className="text-destructive">*</span>
                 </label>
                 <select
                   id="direction"
                   value={formData.direction}
                   onChange={(e) => handleChange("direction", e.target.value)}
                   required
-                  className={`mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
-                    errors.direction ? "border-rose-400" : ""
+                  className={`mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm ${
+                    errors.direction ? "border-destructive" : ""
                   }`}
                 >
                   <option value="debit">Débit</option>
                   <option value="credit">Crédit</option>
                 </select>
                 {errors.direction && (
-                  <p className="mt-1.5 text-xs text-rose-600">{errors.direction}</p>
+                  <p className="mt-1.5 text-xs text-destructive">{errors.direction}</p>
                 )}
               </div>
             </div>
@@ -200,9 +208,9 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="transactionDate"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
-                  Date <span className="text-rose-500">*</span>
+                  Date <span className="text-destructive">*</span>
                 </label>
                 <input
                   id="transactionDate"
@@ -210,12 +218,12 @@ export default function NewTransactionPage() {
                   value={formData.transactionDate}
                   onChange={(e) => handleChange("transactionDate", e.target.value)}
                   required
-                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
-                    errors.transactionDate ? "border-rose-400" : "border-slate-300"
+                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-primary focus:ring-ring text-sm ${
+                    errors.transactionDate ? "border-destructive" : "border-input"
                   }`}
                 />
                 {errors.transactionDate && (
-                  <p className="mt-1.5 text-xs text-rose-600">
+                  <p className="mt-1.5 text-xs text-destructive">
                     {errors.transactionDate}
                   </p>
                 )}
@@ -224,9 +232,9 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="accountId"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
-                  Compte <span className="text-rose-500">*</span>
+                  Compte <span className="text-destructive">*</span>
                 </label>
                 <input
                   id="accountId"
@@ -234,13 +242,13 @@ export default function NewTransactionPage() {
                   value={formData.accountId}
                   onChange={(e) => handleChange("accountId", e.target.value)}
                   required
-                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
-                    errors.accountId ? "border-rose-400" : "border-slate-300"
+                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-primary focus:ring-ring text-sm ${
+                    errors.accountId ? "border-destructive" : "border-input"
                   }`}
                   placeholder="ID du compte"
                 />
                 {errors.accountId && (
-                  <p className="mt-1.5 text-xs text-rose-600">{errors.accountId}</p>
+                  <p className="mt-1.5 text-xs text-destructive">{errors.accountId}</p>
                 )}
               </div>
             </div>
@@ -249,7 +257,7 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="categoryId"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   Catégorie
                 </label>
@@ -258,7 +266,7 @@ export default function NewTransactionPage() {
                   type="text"
                   value={formData.categoryId || ""}
                   onChange={(e) => handleChange("categoryId", e.target.value)}
-                  className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                  className="mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                   placeholder="ID catégorie (optionnel)"
                 />
               </div>
@@ -266,7 +274,7 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="currency"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   Devise
                 </label>
@@ -274,7 +282,7 @@ export default function NewTransactionPage() {
                   id="currency"
                   value={formData.currency || "EUR"}
                   onChange={(e) => handleChange("currency", e.target.value)}
-                  className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                  className="mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                 >
                   <option value="EUR">EUR</option>
                   <option value="USD">USD</option>
@@ -286,7 +294,7 @@ export default function NewTransactionPage() {
             <div>
               <label
                 htmlFor="counterparty"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-foreground"
               >
                 Contrepartie
               </label>
@@ -295,7 +303,7 @@ export default function NewTransactionPage() {
                 type="text"
                 value={formData.counterparty || ""}
                 onChange={(e) => handleChange("counterparty", e.target.value)}
-                className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                className="mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                 placeholder="Nom du tiers"
               />
             </div>
@@ -303,7 +311,7 @@ export default function NewTransactionPage() {
             <div>
               <label
                 htmlFor="description"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-foreground"
               >
                 Description
               </label>
@@ -312,7 +320,7 @@ export default function NewTransactionPage() {
                 value={formData.description || ""}
                 onChange={(e) => handleChange("description", e.target.value)}
                 rows={3}
-                className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                className="mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                 placeholder="Description détaillée (optionnel)"
               />
             </div>
@@ -320,7 +328,7 @@ export default function NewTransactionPage() {
             <div>
               <label
                 htmlFor="reference"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-foreground"
               >
                 Référence
               </label>
@@ -329,7 +337,7 @@ export default function NewTransactionPage() {
                 type="text"
                 value={formData.reference || ""}
                 onChange={(e) => handleChange("reference", e.target.value)}
-                className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                className="mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
                 placeholder="Référence (optionnel)"
               />
             </div>
