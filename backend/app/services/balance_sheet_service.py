@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.balance_sheet import BalanceSheetTemplate, BalanceSheetDraft, BalanceSheetItem
-from app.core.exceptions import NotFoundException
+from app.core.exceptions import NotFoundException, ValidationException
 
 
 class BalanceSheetCalculationService:
@@ -483,24 +483,6 @@ class BalanceSheetTemplateService:
                     )
                     self.db.add(item)
 
-        # Add equity items
-        equity_items = [
-            ("101", "Capital social", "equity"),
-            ("106", "Primes liées au capital", "equity"),
-            ("11", "Réserves", "equity"),
-            ("12", "Résultat de l'exercice", "equity"),
-        ]
-        for code, name, cat in equity_items:
-            item = BalanceSheetItem(
-                draft_id=draft.id,
-                category=cat,
-                account_code=code,
-                account_name=name,
-                amount=Decimal("0"),
-                is_calculated=False,
-            )
-            self.db.add(item)
-
         await self.db.flush()
 
     async def get_draft(self, draft_id: UUID) -> BalanceSheetDraft:
@@ -538,9 +520,9 @@ class BalanceSheetTemplateService:
             draft.status = data["status"]
         if "data" in data:
             draft.data = {**draft.data, **data["data"]}
-            draft.calculated_totals = self.calculate_totals(draft.data)
+            draft.calculated_totals = await self.calculate_totals(draft.data)
 
-        draft.updated_at = date.today()
+        draft.updated_at = datetime.now(timezone.utc)
         await self.db.flush()
         return draft
 
@@ -614,15 +596,20 @@ class BalanceSheetTemplateService:
 
     async def finalize_draft(self, draft_id: UUID) -> BalanceSheetDraft:
         draft = await self.get_draft(draft_id)
+        totals = await self.calculate_totals(draft.data)
+        if not totals["equilibre"]:
+            raise ValidationException(
+                f"Bilan déséquilibré: différence de {totals['difference']} (actif != passif + capitaux propres)"
+            )
         draft.status = "completed"
-        draft.calculated_totals = await self.calculate_totals(draft.data)
-        draft.finalized_at = datetime.now()
+        draft.calculated_totals = totals
+        draft.finalized_at = datetime.now(timezone.utc)
         await self.db.flush()
         return draft
 
     async def delete_draft(self, draft_id: UUID) -> None:
         draft = await self.get_draft(draft_id)
-        draft.deleted_at = date.today()
+        draft.deleted_at = datetime.now(timezone.utc)
         draft.status = "archived"
         await self.db.flush()
 
@@ -726,10 +713,17 @@ class BalanceSheetTemplateService:
 
     async def update_draft_status(self, draft_id: UUID, status: str) -> BalanceSheetDraft:
         draft = await self.get_draft(draft_id)
-        draft.status = status
-        draft.updated_at = date.today()
+        totals = None
         if status == "completed":
-            draft.finalized_at = datetime.now()
-            draft.calculated_totals = await self.calculate_totals(draft.data)
+            totals = await self.calculate_totals(draft.data)
+            if not totals["equilibre"]:
+                raise ValidationException(
+                    f"Bilan déséquilibré: différence de {totals['difference']} (actif != passif + capitaux propres)"
+                )
+        draft.status = status
+        draft.updated_at = datetime.now(timezone.utc)
+        if status == "completed":
+            draft.finalized_at = datetime.now(timezone.utc)
+            draft.calculated_totals = totals
         await self.db.flush()
         return draft
