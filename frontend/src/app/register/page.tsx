@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Calculator } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -62,15 +63,21 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card>
+    <Card className="w-full max-w-md rounded-3xl border-slate-200/80 bg-white shadow-2xl">
       <CardHeader className="text-center">
+        <div
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md"
+          aria-label="Comptable"
+        >
+          <Calculator className="h-6 w-6" aria-hidden="true" />
+        </div>
         <CardTitle className="text-2xl">Créer un compte</CardTitle>
         <p className="text-sm text-muted-foreground">Rejoignez l&apos;application comptable</p>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {serverError && (
-            <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert">
               {serverError}
             </div>
           )}
@@ -83,6 +90,7 @@ export default function RegisterPage() {
               required
               autoComplete="name"
               aria-invalid={!!errors.name}
+              className="border-slate-200 focus-visible:ring-indigo-600"
             />
             {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
           </div>
@@ -95,6 +103,7 @@ export default function RegisterPage() {
               required
               autoComplete="email"
               aria-invalid={!!errors.email}
+              className="border-slate-200 focus-visible:ring-indigo-600"
             />
             {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
           </div>
@@ -107,6 +116,7 @@ export default function RegisterPage() {
               required
               autoComplete="new-password"
               aria-invalid={!!errors.password}
+              className="border-slate-200 focus-visible:ring-indigo-600"
             />
             {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}
           </div>
@@ -119,10 +129,15 @@ export default function RegisterPage() {
               required
               autoComplete="new-password"
               aria-invalid={!!errors.confirmPassword}
+              className="border-slate-200 focus-visible:ring-indigo-600"
             />
             {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword}</p>}
           </div>
-          <Button type="submit" className="w-full" disabled={register.isPending}>
+          <Button
+            type="submit"
+            className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500"
+            disabled={register.isPending}
+          >
             {register.isPending ? 'Création...' : 'Créer mon compte'}
           </Button>
           <p className="text-center text-sm text-muted-foreground">

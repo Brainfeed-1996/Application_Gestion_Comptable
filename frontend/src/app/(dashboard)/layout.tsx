@@ -20,7 +20,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <Providers>
       <ToastProvider position="top-right">
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-slate-100 text-slate-900">
           <Sidebar pathname={pathname} />
           <div className={cn('transition-[margin] duration-200', sidebarOpen ? 'ml-0' : 'ml-64')}>
             <Header
