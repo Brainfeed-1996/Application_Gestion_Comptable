@@ -7,7 +7,10 @@ class Settings(BaseSettings):
     version: str = "1.0.0"
     api_prefix: str = "/api/v1"
     database_url: str = "sqlite+aiosqlite:///./comptable.db"
-    auth_disabled: bool = False
+    # Application locale (exe/lancement local) : aucun compte requis, l'app
+    # s'utilise directement. Definir AUTH_DISABLED=false dans .env pour
+    # reactiver l'authentification JWT (deploiement multi-utilisateurs).
+    auth_disabled: bool = True
     redis_url: str = "redis://localhost:6379/0"
     secret_key: str = "secret-key-change-in-production"
     jwt_secret_key: str = "secret-key-change-in-production"
