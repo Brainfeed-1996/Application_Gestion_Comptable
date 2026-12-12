@@ -1,0 +1,181 @@
+# Application Comptable - Build Desktop
+
+Ce dossier contient les scripts et la configuration pour créer un exécutable Windows autonome (`Application_Comptable.exe`) qui embarque :
+
+- **Backend FastAPI** (uvicorn) avec base SQLite locale
+- **Frontend Next.js standalone** servi par un runtime Node.js embarqué (`node.exe`)
+- **Données démo** seedées automatiquement au premier lancement
+
+## Architecture de l'exécutable
+
+```
+Application_Comptable.exe (onefile PyInstaller)
+├── Python runtime + Backend: app/ (FastAPI + SQLAlchemy + aiosqlite)
+├── Frontend: frontend_standalone/ (Next.js standalone) + node.exe embarqué
+├── Launcher: launcher.py (orchestration + proxy same-origin)
+└── Dépendances: uvicorn, aiosqlite, pyinstaller, + backend requirements
+```
+
+### Flux au lancement
+
+1. **Détection ressources** : `sys._MEIPASS` (mode PyInstaller) ou dossier projet (dev)
+2. **Port libre** : Scan 8000→8137, bind 127.0.0.1
+3. **Environnement** :
+   - `DATABASE_URL=sqlite+aiosqlite:///%APPDATA%/Application_Comptable/comptable.db`
+   - `AUTH_DISABLED=true` (accès direct sans login, mode same-origin donc pas de CORS à configurer)
+4. **Backend** : `uvicorn.Server` dans un thread daemon, `app.main:app`
+5. **Frontend** : le launcher démarre `node.exe` sur un port interne (3100+) avec le bundle Next.js standalone, puis proxifie same-origin : pages/assets vers Next.js, `/api/v1` + `/health` + `/docs` vers FastAPI (un seul port public, aucun CORS requis)
+6. **Health check** : Attente `/health` (max 30s)
+7. **Seed démo** : Si DB vide → crée utilisateur demo@comptable.com + org + comptes + catégories
+8. **Navigateur** : `webbrowser.open(http://127.0.0.1:<port>/)` (sauf `--no-browser`)
+9. **Arrêt propre** : `SIGINT`/`SIGTERM` → `server.should_exit = True` → `join()`
+
+## Fichiers
+
+| Fichier | Description |
+|---------|-------------|
+| `launcher.py` | Point d'entrée principal (orchestration backend + frontend + navigateur) |
+| `build_exe.ps1` | Script de build complet (venv, deps, frontend, PyInstaller, copy) |
+| `build_exe.bat` | Wrapper Windows pour lancer le .ps1 (ExecutionPolicy Bypass) |
+| `Application_Comptable.spec` | Spec PyInstaller (datas : backend/app + frontend_standalone + node.exe) |
+| `requirements-desktop.txt` | Dépendances desktop (pyinstaller, uvicorn, aiosqlite, -r ../backend/requirements.txt) |
+| `README_DESKTOP.md` | Ce fichier |
+
+## Prérequis
+
+- **Windows 10/11** (x64)
+- **Python 3.10+** (depuis python.org ou Microsoft Store)
+- **Node.js 18+** + npm (requis pour builder le frontend standalone ; le `node.exe` copié dans l'exe sert ensuite le frontend sur le poste utilisateur)
+- **Git** (optionnel, pour cloner)
+
+## Build rapide
+
+```powershell
+# Depuis la racine du projet
+cd desktop
+.\build_exe.bat
+```
+
+Ou directement PowerShell :
+```powershell
+cd desktop
+powershell -ExecutionPolicy Bypass -File build_exe.ps1
+```
+
+### Options de build
+
+```powershell
+# Nettoyage complet avant build
+.\build_exe.ps1 -Clean
+
+# Skip build frontend (réutilise le bundle standalone déjà assemblé sous TEMP)
+.\build_exe.ps1 -SkipFrontend
+
+# Skip install backend deps (si venv déjà à jour)
+.\build_exe.ps1 -SkipBackendDeps
+
+# Dossier de sortie personnalisé
+.\build_exe.ps1 -OutputDir "..\mon_dossier_sortie"
+```
+
+## Sortie
+
+L'exécutable final est copié dans :
+```
+E:\Application_Gestion_Comptable-main\dist_exe\Application_Comptable.exe
+```
+
+Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend standalone + node.exe)
+
+## Test de l'exécutable
+
+```powershell
+# Test aide
+dist_exe\Application_Comptable.exe --help
+
+# Lancement normal (ouvre navigateur)
+dist_exe\Application_Comptable.exe
+
+# Sans navigateur (pour tests CI/headless)
+dist_exe\Application_Comptable.exe --no-browser
+
+# Port forcé
+dist_exe\Application_Comptable.exe --port 8080
+```
+
+## Données persistantes
+
+- **Base de données** : `%APPDATA%\Application_Comptable\comptable.db` (SQLite + aiosqlite)
+- **Jamais** dans le dossier d'installation (Program Files, etc.)
+- **Seed démo** : Au premier lancement si DB vide :
+- User démo : `demo@comptable.local` (accès direct, `AUTH_DISABLED=true`, aucun mot de passe requis)
+- Organisation : "Ma PME (démo)"
+- 3 comptes (courant, caisse, épargne)
+- 12 catégories de transactions
+
+## Intégration Frontend Next.js
+
+Le packaging desktop utilise le mode **standalone** de Next.js (l'export statique `output: 'export'` a été abandonné : les routes dynamiques types `/transactions/[id]`, `/bilan/[id]/export` ne peuvent pas y être pré-rendues).
+
+`build_exe.ps1` automatise tout :
+
+1. Copie les sources `frontend/` vers un dossier de build sous `%TEMP%\kilo\comptable\frontend-build` (les `node_modules` et `.next` restent hors de la clé/disque projet)
+2. Force `output: 'standalone'` dans la `next.config.js` de cette copie
+3. `npm run build`, puis assemble `%TEMP%\kilo\comptable\frontend-standalone` (`.next/standalone` + `.next/static` + `public/`)
+4. PyInstaller embarque ce bundle (`frontend_standalone/`) et le `node.exe` système (résolu via `NODE_EXE_PATH`, `node` dans le PATH, ou `C:\Program Files\nodejs\node.exe`)
+
+Au lancement, `launcher.py` démarre le serveur Node standalone sur un port interne et proxifie same-origin vers FastAPI pour `/api/v1`, `/health` et `/docs`. Le frontend utilise des URLs API relatives (`/api/v1`) : il fonctionne donc quel que soit le port public attribué.
+
+## Dépannage
+
+### PyInstaller : "ModuleNotFoundError" au runtime
+- Vérifier `hiddenimports` dans `Application_Comptable.spec`
+- Ajouter les modules manquants (ex: `app.models.xxx`, `app.api.v1.endpoints.xxx`)
+
+### Antivirus bloque l'exécutable
+- Onefile PyInstaller extrait en temp → faux positifs possibles
+- Solution : signer le code (codesign) ou distribuer via installateur MSI/NSIS
+- Alternative : `--onedir` au lieu de `--onefile` (plus gros, moins suspect)
+
+### aiosqlite / SQLite verrouillé
+- Une seule instance à la fois (fichier DB verrouillé)
+- Vérifier qu'aucun autre processus n'accède à `%APPDATA%\Application_Comptable\comptable.db`
+
+### Frontend non servi (page minimale affichée)
+- Vérifier que le bundle standalone existe : `%TEMP%\kilo\comptable\frontend-standalone\server.js`
+- Vérifier que `node.exe` est trouvable (installation Node.js sur la machine de build)
+- Relancer `.\build_exe.ps1` sans `-SkipFrontend` pour reconstruire le bundle
+
+### Port déjà utilisé
+- L'exécutable scanne 8000-8137
+- Forcer : `Application_Comptable.exe --port 8080`
+
+## Développement / Debug
+
+```powershell
+# Mode dev (sans PyInstaller) - depuis racine projet
+cd desktop
+python launcher.py --log-level DEBUG
+
+# Avec backend/frontend sources locales
+# (nécessite venv avec deps installées)
+```
+
+## Structure des dossiers à l'exécution
+
+```
+%APPDATA%\Application_Comptable\
+├── comptable.db          # SQLite database (persistante)
+└── logs/                 # (futur) fichiers de log
+```
+
+## Sécurité
+
+- **AUTH_DISABLED=true** : Pas d'authentification (mode kiosque/local)
+- **CORS ouvert localhost** : Nécessaire pour frontend servi par même origine
+- **Secret keys** : Valeurs par défaut (changer en production via variables d'env)
+- **Base locale** : Données restent sur la machine utilisateur
+
+## Licence
+
+Propriétaire - Usage interne uniquement.
