@@ -64,14 +64,14 @@ export function PaymentForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <Card>
+    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
         <CardHeader>
-          <CardTitle>Nouveau paiement</CardTitle>
+          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Nouveau paiement</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="invoice_id">Facture</Label>
+            <Label className="mb-1.5 block text-slate-700" htmlFor="invoice_id">Facture</Label>
             <Select
               id="invoice_id"
               value={formData.invoice_id}
@@ -93,13 +93,13 @@ export function PaymentForm({
               ))}
             </Select>
             {errors.invoice_id && (
-              <p className="text-xs text-destructive">{errors.invoice_id}</p>
+              <p className="mt-1.5 text-xs text-rose-600">{errors.invoice_id}</p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="amount">Montant</Label>
+              <Label className="mb-1.5 block text-slate-700" htmlFor="amount">Montant</Label>
               <Input
                 id="amount"
                 type="number"
@@ -111,10 +111,10 @@ export function PaymentForm({
                 }
                 aria-invalid={!!errors.amount}
               />
-              {errors.amount && <p className="text-xs text-destructive">{errors.amount}</p>}
+              {errors.amount && <p className="mt-1.5 text-xs text-rose-600">{errors.amount}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="method">Mode de paiement</Label>
+              <Label className="mb-1.5 block text-slate-700" htmlFor="method">Mode de paiement</Label>
               <Select
                 id="method"
                 value={formData.method}
@@ -129,9 +129,9 @@ export function PaymentForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="payment_date">Date de paiement</Label>
+              <Label className="mb-1.5 block text-slate-700" htmlFor="payment_date">Date de paiement</Label>
               <Input
                 id="payment_date"
                 type="date"
@@ -140,11 +140,11 @@ export function PaymentForm({
                 aria-invalid={!!errors.payment_date}
               />
               {errors.payment_date && (
-                <p className="text-xs text-destructive">{errors.payment_date}</p>
+                <p className="mt-1.5 text-xs text-rose-600">{errors.payment_date}</p>
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="reference">Référence (optionnel)</Label>
+              <Label className="mb-1.5 block text-slate-700" htmlFor="reference">Référence (optionnel)</Label>
               <Input
                 id="reference"
                 value={formData.reference || ''}
@@ -155,7 +155,7 @@ export function PaymentForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes (optionnel)</Label>
+            <Label className="mb-1.5 block text-slate-700" htmlFor="notes">Notes (optionnel)</Label>
             <Input
               id="notes"
               value={formData.notes || ''}
@@ -165,15 +165,15 @@ export function PaymentForm({
           </div>
 
           {selectedInvoice && (
-            <div className={cn('rounded-lg p-4 bg-muted')}>
-              <p className="text-sm font-medium">Récapitulatif</p>
-              <p className="text-sm text-muted-foreground">
+            <div className={cn('rounded-xl border border-indigo-100 bg-indigo-50/60 p-4')}>
+              <p className="text-sm font-semibold text-slate-900">Récapitulatif</p>
+              <p className="text-sm text-slate-600">
                 Facture : {selectedInvoice.invoice_number}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm tabular-nums text-slate-600">
                 Total dû : {formatFrenchCurrency(selectedInvoice.total)}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm tabular-nums text-slate-600">
                 Montant payé : {formatFrenchCurrency(formData.amount)}
               </p>
             </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTransactions } from "@/hooks/use-transactions";
 import type { TransactionCreate } from "@/types/transaction";
+import { Button } from "@/components/ui/button";
 
 interface FormErrors {
   label?: string;
@@ -94,37 +95,37 @@ export default function NewTransactionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-[28px] font-bold tracking-tight text-slate-900">
               Nouvelle transaction
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Créer une nouvelle transaction
             </p>
           </div>
         </div>
 
         {generalError && (
-          <div className="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-600">
+          <div className="mb-4 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
             {generalError}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="rounded-lg bg-white shadow border border-gray-200 p-6 space-y-6">
-            <h2 className="text-lg font-semibold text-gray-900">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft space-y-6">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900">
               Informations de la transaction
             </h2>
 
             <div>
               <label
                 htmlFor="label"
-                className="block text-sm font-medium text-gray-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
-                Libellé <span className="text-red-500">*</span>
+                Libellé <span className="text-rose-500">*</span>
               </label>
               <input
                 id="label"
@@ -132,13 +133,13 @@ export default function NewTransactionPage() {
                 value={formData.label}
                 onChange={(e) => handleChange("label", e.target.value)}
                 required
-                className={`mt-1 block w-full rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm ${
-                  errors.label ? "border-red-300" : "border-gray-300"
+                className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
+                  errors.label ? "border-rose-400" : "border-slate-300"
                 }`}
                 placeholder="Ex: Facture fournisseur"
               />
               {errors.label && (
-                <p className="mt-1 text-sm text-red-600">{errors.label}</p>
+                <p className="mt-1.5 text-xs text-rose-600">{errors.label}</p>
               )}
             </div>
 
@@ -146,9 +147,9 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="amount"
-                  className="block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
-                  Montant <span className="text-red-500">*</span>
+                  Montant <span className="text-rose-500">*</span>
                 </label>
                 <input
                   id="amount"
@@ -160,37 +161,37 @@ export default function NewTransactionPage() {
                     handleChange("amount", parseFloat(e.target.value))
                   }
                   required
-                  className={`mt-1 block w-full rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm ${
-                    errors.amount ? "border-red-300" : "border-gray-300"
+                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
+                    errors.amount ? "border-rose-400" : "border-slate-300"
                   }`}
                   placeholder="0.00"
                 />
                 {errors.amount && (
-                  <p className="mt-1 text-sm text-red-600">{errors.amount}</p>
+                  <p className="mt-1.5 text-xs text-rose-600">{errors.amount}</p>
                 )}
               </div>
 
               <div>
                 <label
                   htmlFor="direction"
-                  className="block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
-                  Type <span className="text-red-500">*</span>
+                  Type <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="direction"
                   value={formData.direction}
                   onChange={(e) => handleChange("direction", e.target.value)}
                   required
-                  className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm ${
-                    errors.direction ? "border-red-300" : ""
+                  className={`mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
+                    errors.direction ? "border-rose-400" : ""
                   }`}
                 >
                   <option value="debit">Débit</option>
                   <option value="credit">Crédit</option>
                 </select>
                 {errors.direction && (
-                  <p className="mt-1 text-sm text-red-600">{errors.direction}</p>
+                  <p className="mt-1.5 text-xs text-rose-600">{errors.direction}</p>
                 )}
               </div>
             </div>
@@ -199,9 +200,9 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="transactionDate"
-                  className="block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
-                  Date <span className="text-red-500">*</span>
+                  Date <span className="text-rose-500">*</span>
                 </label>
                 <input
                   id="transactionDate"
@@ -209,12 +210,12 @@ export default function NewTransactionPage() {
                   value={formData.transactionDate}
                   onChange={(e) => handleChange("transactionDate", e.target.value)}
                   required
-                  className={`mt-1 block w-full rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm ${
-                    errors.transactionDate ? "border-red-300" : "border-gray-300"
+                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
+                    errors.transactionDate ? "border-rose-400" : "border-slate-300"
                   }`}
                 />
                 {errors.transactionDate && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1.5 text-xs text-rose-600">
                     {errors.transactionDate}
                   </p>
                 )}
@@ -223,9 +224,9 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="accountId"
-                  className="block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
-                  Compte <span className="text-red-500">*</span>
+                  Compte <span className="text-rose-500">*</span>
                 </label>
                 <input
                   id="accountId"
@@ -233,13 +234,13 @@ export default function NewTransactionPage() {
                   value={formData.accountId}
                   onChange={(e) => handleChange("accountId", e.target.value)}
                   required
-                  className={`mt-1 block w-full rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm ${
-                    errors.accountId ? "border-red-300" : "border-gray-300"
+                  className={`mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm ${
+                    errors.accountId ? "border-rose-400" : "border-slate-300"
                   }`}
                   placeholder="ID du compte"
                 />
                 {errors.accountId && (
-                  <p className="mt-1 text-sm text-red-600">{errors.accountId}</p>
+                  <p className="mt-1.5 text-xs text-rose-600">{errors.accountId}</p>
                 )}
               </div>
             </div>
@@ -248,7 +249,7 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="categoryId"
-                  className="block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
                   Catégorie
                 </label>
@@ -257,7 +258,7 @@ export default function NewTransactionPage() {
                   type="text"
                   value={formData.categoryId || ""}
                   onChange={(e) => handleChange("categoryId", e.target.value)}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                  className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
                   placeholder="ID catégorie (optionnel)"
                 />
               </div>
@@ -265,7 +266,7 @@ export default function NewTransactionPage() {
               <div>
                 <label
                   htmlFor="currency"
-                  className="block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
                   Devise
                 </label>
@@ -273,7 +274,7 @@ export default function NewTransactionPage() {
                   id="currency"
                   value={formData.currency || "EUR"}
                   onChange={(e) => handleChange("currency", e.target.value)}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                  className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
                 >
                   <option value="EUR">EUR</option>
                   <option value="USD">USD</option>
@@ -285,7 +286,7 @@ export default function NewTransactionPage() {
             <div>
               <label
                 htmlFor="counterparty"
-                className="block text-sm font-medium text-gray-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Contrepartie
               </label>
@@ -294,7 +295,7 @@ export default function NewTransactionPage() {
                 type="text"
                 value={formData.counterparty || ""}
                 onChange={(e) => handleChange("counterparty", e.target.value)}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
                 placeholder="Nom du tiers"
               />
             </div>
@@ -302,7 +303,7 @@ export default function NewTransactionPage() {
             <div>
               <label
                 htmlFor="description"
-                className="block text-sm font-medium text-gray-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Description
               </label>
@@ -311,7 +312,7 @@ export default function NewTransactionPage() {
                 value={formData.description || ""}
                 onChange={(e) => handleChange("description", e.target.value)}
                 rows={3}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
                 placeholder="Description détaillée (optionnel)"
               />
             </div>
@@ -319,7 +320,7 @@ export default function NewTransactionPage() {
             <div>
               <label
                 htmlFor="reference"
-                className="block text-sm font-medium text-gray-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Référence
               </label>
@@ -328,27 +329,23 @@ export default function NewTransactionPage() {
                 type="text"
                 value={formData.reference || ""}
                 onChange={(e) => handleChange("reference", e.target.value)}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                className="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
                 placeholder="Référence (optionnel)"
               />
             </div>
           </div>
 
           <div className="flex items-center justify-end gap-3">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => router.push("/transactions")}
-              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
               Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            >
+            </Button>
+            <Button type="submit" isLoading={isSubmitting}>
               {isSubmitting ? "Création..." : "Créer la transaction"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

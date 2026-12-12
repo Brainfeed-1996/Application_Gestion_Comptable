@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd';
 import type { Category } from '@/types/transaction';
+import { FolderOpen, Pencil, Trash2 } from 'lucide-react';
 
 export interface CategoryTreeNode {
   id: string;
@@ -114,13 +115,13 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
         <CardHeader>
-          <CardTitle>Ajouter une catégorie</CardTitle>
+          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Ajouter une catégorie</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="cat-name" className="text-sm font-medium">Nom</label>
+            <label htmlFor="cat-name" className="mb-1.5 block text-sm font-medium text-slate-700">Nom</label>
             <Input
               id="cat-name"
               value={categoryName}
@@ -130,9 +131,9 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <label htmlFor="cat-parent" className="text-sm font-medium">Catégorie parente</label>
+              <label htmlFor="cat-parent" className="mb-1.5 block text-sm font-medium text-slate-700">Catégorie parente</label>
               <Select value={parentId} onValueChange={setParentId} aria-label="Catégorie parente">
                 <option value="">Aucune</option>
                 {flatCategories.map((c) => (
@@ -143,14 +144,14 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Couleur</label>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Couleur</label>
               <div className="flex gap-2" role="radiogroup" aria-label="Choix de couleur">
                 {CATEGORY_COLORS.map((color) => (
                   <button
                     key={color}
                     className={cn(
                       'h-8 w-8 rounded-full border-2 transition-all',
-                      selectedColor === color ? 'border-gray-900 scale-110' : 'border-transparent'
+                      selectedColor === color ? 'border-indigo-600 scale-110 ring-2 ring-indigo-600/30' : 'border-transparent hover:scale-105'
                     )}
                     style={{ backgroundColor: color }}
                     onClick={() => setSelectedColor(color)}
@@ -164,14 +165,14 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Icône</label>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">Icône</label>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Choix d'icône">
               {CATEGORY_ICONS.map((icon) => (
                 <button
                   key={icon}
                   className={cn(
                     'h-10 w-10 flex items-center justify-center rounded-lg border transition-all text-lg',
-                    selectedIcon === icon ? 'border-primary bg-primary/10' : 'border-input'
+                    selectedIcon === icon ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white hover:border-indigo-300 hover:bg-indigo-50/40'
                   )}
                   onClick={() => setSelectedIcon(icon)}
                   role="radio"
@@ -190,9 +191,9 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
         <CardHeader>
-          <CardTitle>Arborescence des catégories</CardTitle>
+          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Arborescence des catégories</CardTitle>
         </CardHeader>
         <CardContent>
           <DragDropContext onDragEnd={handleDragEnd}>
@@ -212,8 +213,8 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
                           className={cn(
-                            'flex items-center gap-3 rounded-lg border p-3 hover:bg-accent',
-                            'focus:outline-none focus:ring-2 focus:ring-ring'
+                            'flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3 shadow-soft transition hover:bg-indigo-50/40',
+                            'focus:outline-none focus:ring-2 focus:ring-indigo-500'
                           )}
                         >
                           <span
@@ -222,7 +223,7 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
                             aria-hidden="true"
                           />
                           <span aria-hidden="true">{node.icon}</span>
-                          <span className="font-medium">{node.name}</span>
+                          <span className="font-medium text-slate-900">{node.name}</span>
                           <Badge variant="secondary">{node.transactionCount}</Badge>
                           {node.parentId && (
                             <Badge variant="outline" className="ml-auto">
@@ -242,16 +243,16 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
                               }}
                               aria-label={`Modifier ${node.name}`}
                             >
-                              ✏️
+                              <Pencil className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(node.id)}
                               aria-label={`Supprimer ${node.name}`}
-                              className="text-destructive"
+                              className="text-rose-600 hover:text-rose-700"
                             >
-                              🗑️
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </Button>
                           </div>
                         </li>
@@ -263,6 +264,14 @@ export function CategoryManager({ categories, onCategoriesChange }: CategoryMana
               )}
             </Droppable>
           </DragDropContext>
+          {tree.length === 0 && (
+            <div className="flex flex-col items-center gap-3 py-10 text-center text-slate-500">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                <FolderOpen className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="text-sm">Aucune catégorie pour le moment</p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -22,7 +22,11 @@ export default function NewPaymentPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+        Chargement...
+      </div>
+    );
   }
 
   const handleSubmit = (data: PaymentCreate) => {
@@ -35,8 +39,11 @@ export default function NewPaymentPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Nouveau paiement</h2>
+      <div className="mx-auto w-full max-w-3xl space-y-6">
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Nouveau paiement</h2>
+          <p className="text-sm text-slate-500 mt-1">Enregistrer un paiement reçu sur une facture</p>
+        </div>
         <PaymentForm
           onSubmit={handleSubmit}
           onCancel={() => router.push('/payments')}

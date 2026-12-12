@@ -31,62 +31,63 @@ export function InvoiceDetail({
 }: InvoiceDetailProps) {
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="rounded-2xl border-slate-200/80 shadow-soft">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Facture {invoice.number}</CardTitle>
-          <Badge variant={STATUS_VARIANTS[invoice.status] || 'default'}>
+          <CardTitle className="text-lg font-semibold tracking-tight text-slate-900">Facture {invoice.number}</CardTitle>
+          <Badge variant={STATUS_VARIANTS[invoice.status] || 'default'} className="gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
             {invoice.status}
           </Badge>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Client</h3>
-              <p className="font-medium">{invoice.clientName}</p>
-              <p className="text-sm text-muted-foreground">{invoice.clientEmail}</p>
-              <p className="text-sm text-muted-foreground">{invoice.clientAddress}</p>
+              <h3 className="text-sm font-medium text-slate-500">Client</h3>
+              <p className="font-medium text-slate-900">{invoice.clientName}</p>
+              <p className="text-sm text-slate-500">{invoice.clientEmail}</p>
+              <p className="text-sm text-slate-500">{invoice.clientAddress}</p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Dates</h3>
+              <h3 className="text-sm font-medium text-slate-500">Dates</h3>
               <p><time dateTime={invoice.issueDate}>{formatFrenchDate(invoice.issueDate)}</time></p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-slate-500">
                 Échéance: <time dateTime={invoice.dueDate}>{formatFrenchDate(invoice.dueDate)}</time>
               </p>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-slate-200/80">
             <table className="w-full text-sm" role="table" aria-label="Lignes de facture">
-              <thead className="border-b">
+              <thead className="bg-slate-50">
                 <tr>
-                  <th className="text-left py-2" scope="col">Description</th>
-                  <th className="text-center py-2" scope="col">Qté</th>
-                  <th className="text-right py-2" scope="col">P.U.</th>
-                  <th className="text-center py-2" scope="col">TVA %</th>
-                  <th className="text-right py-2" scope="col">HT</th>
-                  <th className="text-right py-2" scope="col">TVA</th>
-                  <th className="text-right py-2" scope="col">TTC</th>
+                  <th className="px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Description</th>
+                  <th className="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">Qté</th>
+                  <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">P.U.</th>
+                  <th className="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">TVA %</th>
+                  <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">HT</th>
+                  <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">TVA</th>
+                  <th className="px-3 py-2 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500" scope="col">TTC</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200/80 bg-white">
                 {invoice.lines.map((line) => (
-                  <tr key={line.id} className="border-b">
-                    <td className="py-2">{line.description}</td>
-                    <td className="py-2 text-center">{line.quantity}</td>
-                    <td className="py-2 text-right">{formatFrenchCurrency(line.unitPrice)}</td>
-                    <td className="py-2 text-center">{line.tvaRate}%</td>
-                    <td className="py-2 text-right">{formatFrenchCurrency(line.totalHT)}</td>
-                    <td className="py-2 text-right">{formatFrenchCurrency(line.totalTVA)}</td>
-                    <td className="py-2 text-right font-medium">{formatFrenchCurrency(line.totalTTC)}</td>
+                  <tr key={line.id} className="transition-colors hover:bg-indigo-50/40">
+                    <td className="px-3 py-2 text-slate-900">{line.description}</td>
+                    <td className="px-3 py-2 text-center tabular-nums text-slate-700">{line.quantity}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">{formatFrenchCurrency(line.unitPrice)}</td>
+                    <td className="px-3 py-2 text-center tabular-nums text-slate-700">{line.tvaRate}%</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">{formatFrenchCurrency(line.totalHT)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">{formatFrenchCurrency(line.totalTVA)}</td>
+                    <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">{formatFrenchCurrency(line.totalTTC)}</td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot>
+              <tfoot className="border-t border-slate-200/80 bg-slate-50">
                 <tr>
                   <td colSpan={4}></td>
-                  <td className="py-3 text-right font-medium">{formatFrenchCurrency(invoice.totalHT)}</td>
-                  <td className="py-3 text-right font-medium">{formatFrenchCurrency(invoice.totalTVA)}</td>
-                  <td className="py-3 text-right font-bold text-primary">{formatFrenchCurrency(invoice.totalTTC)}</td>
+                  <td className="px-3 py-3 text-right font-medium tabular-nums text-slate-900">{formatFrenchCurrency(invoice.totalHT)}</td>
+                  <td className="px-3 py-3 text-right font-medium tabular-nums text-slate-900">{formatFrenchCurrency(invoice.totalTVA)}</td>
+                  <td className="px-3 py-3 text-right font-bold tabular-nums text-indigo-600">{formatFrenchCurrency(invoice.totalTTC)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -96,20 +97,20 @@ export function InvoiceDetail({
             <div className="space-y-2">
               {invoice.notes && (
                 <div>
-                  <h4 className="text-sm font-medium">Notes</h4>
-                  <p className="text-sm text-muted-foreground">{invoice.notes}</p>
+                  <h4 className="text-sm font-medium text-slate-900">Notes</h4>
+                  <p className="text-sm text-slate-500">{invoice.notes}</p>
                 </div>
               )}
               {invoice.terms && (
                 <div>
-                  <h4 className="text-sm font-medium">Conditions</h4>
-                  <p className="text-sm text-muted-foreground">{invoice.terms}</p>
+                  <h4 className="text-sm font-medium text-slate-900">Conditions</h4>
+                  <p className="text-sm text-slate-500">{invoice.terms}</p>
                 </div>
               )}
             </div>
           )}
 
-          <div className="flex gap-2 border-t pt-4">
+          <div className="flex flex-wrap gap-2 border-t border-slate-200/80 pt-4">
             {invoice.status === 'draft' && (
               <>
                 <Button onClick={onEdit}>Modifier</Button>
@@ -128,7 +129,7 @@ export function InvoiceDetail({
             {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
               <Button variant="destructive" onClick={onCancel}>Annuler</Button>
             )}
-            <Button variant="ghost" onClick={onDelete} className="text-destructive">Supprimer</Button>
+            <Button variant="ghost" onClick={onDelete} className="text-rose-600 hover:text-rose-700">Supprimer</Button>
           </div>
         </CardContent>
       </Card>

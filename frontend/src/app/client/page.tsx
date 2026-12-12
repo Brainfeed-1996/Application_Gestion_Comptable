@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useClients } from "@/hooks/use-clients";
 import { deleteClient } from "@/services/clients.service";
 import type { Client } from "@/types/client";
+import { Users } from "lucide-react";
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("fr-FR", {
@@ -70,30 +71,30 @@ export default function ClientsPage() {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Clients</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="text-[28px] font-bold tracking-tight text-slate-900">Clients</h1>
+            <p className="text-sm text-slate-500 mt-1">
               {total} client{total !== 1 ? "s" : ""}
             </p>
           </div>
           <Link
             href="/client/new"
-            className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
             Ajouter un client
           </Link>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-600">
+          <div className="mb-4 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-600">
             Erreur lors du chargement des clients
           </div>
         )}
 
-        <div className="mb-4 flex flex-col sm:flex-row gap-3">
+        <div className="mb-4 flex flex-col sm:flex-row gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-soft">
           <div className="flex-1">
             <input
               type="text"
@@ -103,7 +104,7 @@ export default function ClientsPage() {
                 setPage(1);
               }}
               placeholder="Rechercher par nom, email, téléphone ou SIREN..."
-              className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
           </div>
           <div>
@@ -113,7 +114,7 @@ export default function ClientsPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded-md border border-gray-300 px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             >
               <option value="">Tous les statuts</option>
               <option value="active">Actif</option>
@@ -124,85 +125,97 @@ export default function ClientsPage() {
 
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-soft">
+            <table className="min-w-full divide-y divide-slate-200/80">
+              <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     Nom
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     Email
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     Téléphone
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     SIREN
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     Statut
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     Créé le
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-white divide-y divide-slate-200/80">
                 {clients.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-6 py-12 text-center text-sm text-gray-500"
+                      className="px-6 py-12 text-center text-sm text-slate-500"
                     >
-                      Aucun client trouvé
+                      <div className="flex flex-col items-center gap-3">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                          <Users className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <p>Aucun client trouvé</p>
+                        <Link
+                          href="/client/new"
+                          className="text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        >
+                          Ajouter un client
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ) : (
                   clients.map((client) => (
-                    <tr key={client.id} className="hover:bg-gray-50">
+                    <tr key={client.id} className="transition-colors hover:bg-indigo-50/40">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <Link
                           href={`/client/${client.id}`}
-                          className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                          className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
                         >
                           {client.name}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                         {client.email}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                         {client.phone || "—"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 font-mono">
                         {client.siren || "—"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             client.isActive
                               ? "bg-emerald-100 text-emerald-800"
-                              : "bg-gray-100 text-gray-800"
+                              : "bg-slate-100 text-slate-700"
                           }`}
                         >
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                           {client.isActive ? "Actif" : "Inactif"}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                         {formatDate(client.createdAt)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end gap-2">
                           <Link
                             href={`/client/${client.id}`}
-                            className="text-blue-600 hover:text-blue-800"
+                            className="text-indigo-600 hover:text-indigo-800"
                           >
                             Voir
                           </Link>
@@ -211,13 +224,13 @@ export default function ClientsPage() {
                               <button
                                 onClick={() => handleDelete(client.id)}
                                 disabled={isDeleting}
-                                className="text-red-600 hover:text-red-800 font-medium disabled:opacity-50"
+                                className="text-rose-600 hover:text-rose-800 font-medium disabled:opacity-50"
                               >
                                 {isDeleting ? "Suppression..." : "Confirmer"}
                               </button>
                               <button
                                 onClick={() => setDeleteConfirm(null)}
-                                className="text-gray-500 hover:text-gray-700 font-medium"
+                                className="text-slate-500 hover:text-slate-700 font-medium"
                               >
                                 Annuler
                               </button>
@@ -225,7 +238,7 @@ export default function ClientsPage() {
                           ) : (
                             <button
                               onClick={() => setDeleteConfirm(client.id)}
-                              className="text-red-600 hover:text-red-800"
+                              className="text-rose-600 hover:text-rose-800"
                             >
                               Supprimer
                             </button>
@@ -241,22 +254,22 @@ export default function ClientsPage() {
         )}
 
         {totalPages > 1 && (
-          <div className="mt-4 flex items-center justify-between">
-            <p className="text-sm text-gray-500">
+          <div className="mt-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-soft">
+            <p className="text-sm text-slate-500">
               Page {page} / {totalPages}
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded-md border border-gray-300 bg-white px-3 py-1 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
               >
                 Précédent
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="rounded-md border border-gray-300 bg-white px-3 py-1 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
               >
                 Suivant
               </button>

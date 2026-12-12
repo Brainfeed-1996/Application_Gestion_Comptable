@@ -20,7 +20,11 @@ export default function QuotesPage() {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
-    return <div>Chargement...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+        Chargement...
+      </div>
+    );
   }
 
   return (
@@ -28,8 +32,8 @@ export default function QuotesPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold">Devis</h2>
-            <p className="text-muted-foreground">Gérez vos devis et propositions</p>
+            <h2 className="text-[28px] font-bold tracking-tight text-slate-900">Devis</h2>
+            <p className="text-sm text-slate-500 mt-1">Gérez vos devis et propositions</p>
           </div>
           <Modal>
             <ModalTrigger asChild>
@@ -44,9 +48,9 @@ export default function QuotesPage() {
 
         <InvoicesTable invoices={[]} isLoading={false} />
 
-        <div className="rounded-lg border p-6 bg-muted/50">
-          <h3 className="font-medium mb-4">Conversion devis → facture</h3>
-          <p className="text-sm text-muted-foreground mb-4">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft">
+          <h3 className="font-semibold tracking-tight text-slate-900 mb-4">Conversion devis → facture</h3>
+          <p className="text-sm text-slate-500 mb-4">
             Sélectionnez un devis accepté pour le convertir en facture.
           </p>
           <Button variant="outline">Convertir en facture</Button>

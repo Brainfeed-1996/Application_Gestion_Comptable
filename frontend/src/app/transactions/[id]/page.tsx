@@ -33,7 +33,7 @@ export default function TransactionDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <Spinner />
       </div>
     );
@@ -41,10 +41,10 @@ export default function TransactionDetailPage() {
 
   if (error || !transaction) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-        <div className="w-full max-w-md rounded-lg border border-red-200 bg-white p-6 text-center">
-          <h1 className="text-xl font-semibold text-red-700">Transaction indisponible</h1>
-          <p className="mt-2 text-sm text-gray-600">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="w-full max-w-md rounded-2xl border border-rose-200/80 bg-white p-6 text-center shadow-soft">
+          <h1 className="text-xl font-semibold text-rose-700">Transaction indisponible</h1>
+          <p className="mt-2 text-sm text-slate-600">
             {error?.message || "La transaction demandée est introuvable."}
           </p>
           <Button onClick={() => router.push("/transactions")} className="mt-5">
@@ -63,7 +63,7 @@ export default function TransactionDetailPage() {
   const amountLabel = `${transaction.direction === "credit" ? "+" : "-"} ${formatFrenchCurrency(transaction.amount)}`;
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8">
+    <main className="min-h-screen bg-slate-50 px-4 py-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -71,14 +71,14 @@ export default function TransactionDetailPage() {
               ← Retour
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Détails de la transaction</h1>
-              <p className="mt-1 text-sm text-gray-500">Référence : {transaction.id}</p>
+              <h1 className="text-[28px] font-bold tracking-tight text-slate-900">Détails de la transaction</h1>
+              <p className="mt-1 text-sm text-slate-500">Référence : {transaction.id}</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               href={`/transactions/${transaction.id}/edit`}
-              className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             >
               Modifier
             </Link>
@@ -93,58 +93,62 @@ export default function TransactionDetailPage() {
         </div>
 
         {deleteError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+          <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
             {deleteError.message}
           </div>
         )}
 
-        <section className="rounded-lg border border-gray-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-gray-200 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-soft">
+          <div className="flex flex-col gap-3 border-b border-slate-200/80 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-500">Libellé</p>
-              <h2 className="mt-1 text-2xl font-semibold text-gray-900">{transaction.label}</h2>
+              <p className="text-sm font-medium text-slate-500">Libellé</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{transaction.label}</h2>
             </div>
-            <Badge variant={status.variant}>{status.label}</Badge>
+            <Badge variant={status.variant} className="gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+              {status.label}
+            </Badge>
           </div>
 
           <div className="grid gap-6 p-6 md:grid-cols-2">
             <div>
-              <p className="text-sm font-medium text-gray-500">Date</p>
-              <p className="mt-1 text-base text-gray-900">
+              <p className="text-sm font-medium text-slate-500">Date</p>
+              <p className="mt-1 text-base text-slate-900">
                 <time dateTime={transaction.transactionDate}>
                   {formatFrenchDate(transaction.transactionDate)}
                 </time>
               </p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-500">Type</p>
+              <p className="text-sm font-medium text-slate-500">Type</p>
               <div className="mt-1">
-                <Badge variant={transaction.direction === "credit" ? "success" : "error"}>
+                <Badge variant={transaction.direction === "credit" ? "success" : "error"} className="gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                   {typeLabel}
                 </Badge>
               </div>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-500">Montant</p>
-              <p className={`mt-1 text-2xl font-bold ${transaction.direction === "credit" ? "text-green-700" : "text-red-700"}`}>
+              <p className="text-sm font-medium text-slate-500">Montant</p>
+              <p className={`mt-1 text-2xl font-bold tabular-nums ${transaction.direction === "credit" ? "text-emerald-600" : "text-rose-600"}`}>
                 {amountLabel}
               </p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-500">Compte</p>
-              <p className="mt-1 text-base text-gray-900">{transaction.accountName || transaction.accountId || "-"}</p>
+              <p className="text-sm font-medium text-slate-500">Compte</p>
+              <p className="mt-1 text-base text-slate-900">{transaction.accountName || transaction.accountId || "-"}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-500">Catégorie</p>
-              <p className="mt-1 text-base text-gray-900">{transaction.categoryName || transaction.categoryId || "-"}</p>
+              <p className="text-sm font-medium text-slate-500">Catégorie</p>
+              <p className="mt-1 text-base text-slate-900">{transaction.categoryName || transaction.categoryId || "-"}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-500">Devise</p>
-              <p className="mt-1 text-base text-gray-900">{transaction.currency || "-"}</p>
+              <p className="text-sm font-medium text-slate-500">Devise</p>
+              <p className="mt-1 text-base text-slate-900">{transaction.currency || "-"}</p>
             </div>
             <div className="md:col-span-2">
-              <p className="text-sm font-medium text-gray-500">Description</p>
-              <p className="mt-1 whitespace-pre-wrap text-base text-gray-900">
+              <p className="text-sm font-medium text-slate-500">Description</p>
+              <p className="mt-1 whitespace-pre-wrap text-base text-slate-900">
                 {transaction.description || "-"}
               </p>
             </div>
@@ -152,11 +156,11 @@ export default function TransactionDetailPage() {
         </section>
 
         {showDeleteConfirm && (
-          <section className="rounded-lg border border-red-200 bg-red-50 p-6" role="alert" aria-labelledby="delete-confirmation-title">
-            <h2 id="delete-confirmation-title" className="text-lg font-semibold text-red-800">
+          <section className="rounded-2xl border border-rose-200/80 bg-rose-50 p-6" role="alert" aria-labelledby="delete-confirmation-title">
+            <h2 id="delete-confirmation-title" className="text-lg font-semibold text-rose-800">
               Confirmer la suppression
             </h2>
-            <p className="mt-2 text-sm text-red-700">
+            <p className="mt-2 text-sm text-rose-700">
               Voulez-vous vraiment supprimer la transaction « {transaction.label} » ? Cette action est irréversible.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">

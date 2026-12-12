@@ -128,9 +128,9 @@ export default function EditTransactionPage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-        <div className="flex items-center gap-3 text-gray-600">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="flex items-center gap-3 text-slate-600">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
           Chargement...
         </div>
       </main>
@@ -139,10 +139,10 @@ export default function EditTransactionPage() {
 
   if (error || !transaction || !formData) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-        <div className="w-full max-w-md rounded-lg border border-red-200 bg-white p-6 text-center">
-          <h1 className="text-xl font-semibold text-red-700">Transaction indisponible</h1>
-          <p className="mt-2 text-sm text-gray-600">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="w-full max-w-md rounded-2xl border border-rose-200/80 bg-white p-6 text-center shadow-soft">
+          <h1 className="text-xl font-semibold text-rose-700">Transaction indisponible</h1>
+          <p className="mt-2 text-sm text-slate-600">
             {error?.message || "La transaction demandée est introuvable."}
           </p>
           <Button onClick={() => router.push("/transactions")} className="mt-5">
@@ -156,12 +156,12 @@ export default function EditTransactionPage() {
   const errorMessage = updateError?.message || generalError;
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8">
+    <main className="min-h-screen bg-slate-50 px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Modifier la transaction</h1>
-            <p className="mt-1 text-sm text-gray-500">Transaction {transaction.id}</p>
+            <h1 className="text-[28px] font-bold tracking-tight text-slate-900">Modifier la transaction</h1>
+            <p className="mt-1 text-sm text-slate-500">Transaction {transaction.id}</p>
           </div>
           <Button variant="ghost" onClick={() => router.push(`/transactions/${id}`)}>
             Annuler
@@ -169,19 +169,19 @@ export default function EditTransactionPage() {
         </div>
 
         {errorMessage && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+          <div className="rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
             {errorMessage}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">Informations de la transaction</h2>
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900">Informations de la transaction</h2>
 
             <div className="mt-6 space-y-6">
               <div>
-                <label htmlFor="label" className="block text-sm font-medium text-gray-700">
-                  Libellé <span className="text-red-500">*</span>
+                <label htmlFor="label" className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Libellé <span className="text-rose-500">*</span>
                 </label>
                 <Input
                   id="label"
@@ -192,15 +192,15 @@ export default function EditTransactionPage() {
                   placeholder="Ex: Facture fournisseur"
                   aria-invalid={!!errors.label}
                   aria-describedby={errors.label ? "label-error" : undefined}
-                  className={`mt-1 ${errors.label ? "border-red-300" : ""}`}
+                  className={`mt-1 ${errors.label ? "border-rose-400" : ""}`}
                 />
-                {errors.label && <p id="label-error" className="mt-1 text-sm text-red-600">{errors.label}</p>}
+                {errors.label && <p id="label-error" className="mt-1.5 text-xs text-rose-600">{errors.label}</p>}
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <label htmlFor="amount" className="block text-sm font-medium text-gray-700">
-                    Montant <span className="text-red-500">*</span>
+                  <label htmlFor="amount" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Montant <span className="text-rose-500">*</span>
                   </label>
                   <Input
                     id="amount"
@@ -213,14 +213,14 @@ export default function EditTransactionPage() {
                     placeholder="0.00"
                     aria-invalid={!!errors.amount}
                     aria-describedby={errors.amount ? "amount-error" : undefined}
-                    className={`mt-1 ${errors.amount ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.amount ? "border-rose-400" : ""}`}
                   />
-                  {errors.amount && <p id="amount-error" className="mt-1 text-sm text-red-600">{errors.amount}</p>}
+                  {errors.amount && <p id="amount-error" className="mt-1.5 text-xs text-rose-600">{errors.amount}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="direction" className="block text-sm font-medium text-gray-700">
-                    Type <span className="text-red-500">*</span>
+                  <label htmlFor="direction" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Type <span className="text-rose-500">*</span>
                   </label>
                   <Select
                     id="direction"
@@ -229,19 +229,19 @@ export default function EditTransactionPage() {
                     required
                     aria-invalid={!!errors.direction}
                     aria-describedby={errors.direction ? "direction-error" : undefined}
-                    className={`mt-1 ${errors.direction ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.direction ? "border-rose-400" : ""}`}
                   >
                     <option value="debit">Dépense (débit)</option>
                     <option value="credit">Recette (crédit)</option>
                   </Select>
-                  {errors.direction && <p id="direction-error" className="mt-1 text-sm text-red-600">{errors.direction}</p>}
+                  {errors.direction && <p id="direction-error" className="mt-1.5 text-xs text-rose-600">{errors.direction}</p>}
                 </div>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <label htmlFor="transactionDate" className="block text-sm font-medium text-gray-700">
-                    Date <span className="text-red-500">*</span>
+                  <label htmlFor="transactionDate" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Date <span className="text-rose-500">*</span>
                   </label>
                   <Input
                     id="transactionDate"
@@ -251,13 +251,13 @@ export default function EditTransactionPage() {
                     required
                     aria-invalid={!!errors.transactionDate}
                     aria-describedby={errors.transactionDate ? "transaction-date-error" : undefined}
-                    className={`mt-1 ${errors.transactionDate ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.transactionDate ? "border-rose-400" : ""}`}
                   />
-                  {errors.transactionDate && <p id="transaction-date-error" className="mt-1 text-sm text-red-600">{errors.transactionDate}</p>}
+                  {errors.transactionDate && <p id="transaction-date-error" className="mt-1.5 text-xs text-rose-600">{errors.transactionDate}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="valueDate" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="valueDate" className="mb-1.5 block text-sm font-medium text-slate-700">
                     Date de valeur
                   </label>
                   <Input
@@ -267,16 +267,16 @@ export default function EditTransactionPage() {
                     onChange={(event) => handleChange("valueDate", event.target.value)}
                     aria-invalid={!!errors.valueDate}
                     aria-describedby={errors.valueDate ? "value-date-error" : undefined}
-                    className={`mt-1 ${errors.valueDate ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.valueDate ? "border-rose-400" : ""}`}
                   />
-                  {errors.valueDate && <p id="value-date-error" className="mt-1 text-sm text-red-600">{errors.valueDate}</p>}
+                  {errors.valueDate && <p id="value-date-error" className="mt-1.5 text-xs text-rose-600">{errors.valueDate}</p>}
                 </div>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <label htmlFor="accountId" className="block text-sm font-medium text-gray-700">
-                    Compte <span className="text-red-500">*</span>
+                  <label htmlFor="accountId" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Compte <span className="text-rose-500">*</span>
                   </label>
                   <Input
                     id="accountId"
@@ -287,13 +287,13 @@ export default function EditTransactionPage() {
                     placeholder="ID du compte"
                     aria-invalid={!!errors.accountId}
                     aria-describedby={errors.accountId ? "account-id-error" : undefined}
-                    className={`mt-1 ${errors.accountId ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.accountId ? "border-rose-400" : ""}`}
                   />
-                  {errors.accountId && <p id="account-id-error" className="mt-1 text-sm text-red-600">{errors.accountId}</p>}
+                  {errors.accountId && <p id="account-id-error" className="mt-1.5 text-xs text-rose-600">{errors.accountId}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="categoryId" className="mb-1.5 block text-sm font-medium text-slate-700">
                     Catégorie
                   </label>
                   <Input
@@ -304,15 +304,15 @@ export default function EditTransactionPage() {
                     placeholder="ID de catégorie"
                     aria-invalid={!!errors.categoryId}
                     aria-describedby={errors.categoryId ? "category-id-error" : undefined}
-                    className={`mt-1 ${errors.categoryId ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.categoryId ? "border-rose-400" : ""}`}
                   />
-                  {errors.categoryId && <p id="category-id-error" className="mt-1 text-sm text-red-600">{errors.categoryId}</p>}
+                  {errors.categoryId && <p id="category-id-error" className="mt-1.5 text-xs text-rose-600">{errors.categoryId}</p>}
                 </div>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <label htmlFor="currency" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="currency" className="mb-1.5 block text-sm font-medium text-slate-700">
                     Devise
                   </label>
                   <Select
@@ -321,17 +321,17 @@ export default function EditTransactionPage() {
                     onChange={(event) => handleChange("currency", event.target.value)}
                     aria-invalid={!!errors.currency}
                     aria-describedby={errors.currency ? "currency-error" : undefined}
-                    className={`mt-1 ${errors.currency ? "border-red-300" : ""}`}
+                    className={`mt-1 ${errors.currency ? "border-rose-400" : ""}`}
                   >
                     <option value="EUR">EUR</option>
                     <option value="USD">USD</option>
                     <option value="GBP">GBP</option>
                   </Select>
-                  {errors.currency && <p id="currency-error" className="mt-1 text-sm text-red-600">{errors.currency}</p>}
+                  {errors.currency && <p id="currency-error" className="mt-1.5 text-xs text-rose-600">{errors.currency}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="counterparty" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="counterparty" className="mb-1.5 block text-sm font-medium text-slate-700">
                     Contrepartie
                   </label>
                   <Input
@@ -346,7 +346,7 @@ export default function EditTransactionPage() {
               </div>
 
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-slate-700">
                   Description
                 </label>
                 <textarea
@@ -355,12 +355,12 @@ export default function EditTransactionPage() {
                   onChange={(event) => handleChange("description", event.target.value)}
                   rows={5}
                   placeholder="Description détaillée"
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                 />
               </div>
 
               <div>
-                <label htmlFor="reference" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="reference" className="mb-1.5 block text-sm font-medium text-slate-700">
                   Référence
                 </label>
                 <Input
