@@ -2122,3 +2122,62 @@ Note : ce document est un document vivant.
 
 - Exe desktop: rebuild avec le nouveau visuel en cours (agent), release
   v1.1.0 ensuite. Puis tranche mypy/2FA/Alembic déjà programmée.
+
+## Tranche 7 — v2 sans connexion, guides FR, intégration (2026-12-12)
+
+### Décision produit
+
+- Suppression totale de la connexion/inscription : usage local direct
+  mono-utilisateur, plus aucun écran d'authentification ni logout.
+- Carte blanche visuelle v2 : fond ivoire, vert cabinet, or, titres serif
+  Fraunces + Inter, et explications en français sur chaque page métier.
+
+### Backend sans-auth
+
+- `auth_disabled=True` par défaut dans `backend/app/config.py` (réactivable
+  via `AUTH_DISABLED=false` dans `.env`) ; `resolve_org_id` auto-crée
+  l'organisation démo quand l'auth est désactivée.
+- QA sur SQLite jetable sans token : `/auth/me`, organisations, comptes,
+  transactions, factures, brouillons bilan en 200 ; créations métier en 201 ;
+  aucun 401/403/500. pytest 250 passed, ruff vert. Push `76c3e3e`.
+
+### Frontend v2 par zones (logique inchangée)
+
+- Zone A : tokens HSL light/dark vert cabinet/or, `brand`/`gold`/
+  `font-display`/`shadow-warm` dans Tailwind, Fraunces + Inter, primitives
+  `components/ui` modernisées à API inchangée.
+- Zone B : utilisateur local synchrone (`LOCAL_USER`, `isAuthenticated: true`
+  permanent), pages login/register/2FA/oauth redirigées vers `/dashboard`,
+  sidebar dégradée verte avec lien `/aide`, badge « Mode local ».
+- Zone C : dashboard guidé (hero, 8 cartes modules expliquées, premiers pas,
+  activité récente sur hooks réels, aucune valeur fictive).
+- Zone D : 11 pages métier + 5 composants, bandeaux FR vérifiés contre le
+  code réel, empty states pédagogiques, correctif enveloppe drafts
+  (bug `.slice`) inclus.
+- Zone E : bilan (wizard phrase par étape), rapports, settings,
+  notifications ; page d'impression du bilan jamais éditée (SHA256 inchangé).
+- Guide : page unique `/aide` (14 ancres, sommaire, glossaire, FAQ), statique,
+  aucun appel API. Doublon `(dashboard)/aide` supprimé par le root.
+- Commits : `41c67c4` (A), `1f8fc91` (B), `83eac6b` (D), `acb954c` (E),
+  `38d0447` (intégration C + guide + restes), `41d5e1f` (nettoyage).
+
+### Intégration et nettoyage
+
+- Vérifs centrales sur copie NTFS : tsc 0 erreur, ESLint 0 erreur, Jest 8/8,
+  `npm run build` vert avec `BACKEND_URL`, UTF-8 strict OK sur tout `src`.
+- Artefact d'agent détecté à l'intégration : un répertoire jonction
+  `frontend/%TEMP%/kilo/frontend-v2zoneB/...` en boucle avait synchronisé
+  90 fichiers parasites, commités par erreur dans `38d0447`. Purgé dans E:,
+  le clone et la copie centrale, retrait commité (`41d5e1f`), clone propre.
+- Stack locale vérifiée : `/dashboard` sert le nouveau hero guidé, `/aide`
+  sert le guide complet, `/login` redirige, `/api/v1/auth/me` répond 200
+  sans token (`demo@comptable.local`).
+- CI GitHub verte sur `41d5e1f` (run `49038364830`, succès).
+
+### Reste
+
+- Rebuild exe desktop v2 (visuel cabinet) + smoke test port 18099, puis
+  GitHub Release v1.1.0 avec exe téléchargeable et `SHA256SUMS.txt` régénéré.
+- Différés hors mode sans-auth (session ultérieure) : mypy progressif par
+  module, endpoints backend 2FA/OAuth, migration Alembic initiale des
+  31 tables, persistance des lignes de facture, partie double réelle.
