@@ -2079,3 +2079,46 @@ Note : ce document est un document vivant.
 - tsc frontend -> 0 puis retirer `ignoreBuildErrors` ; lint frontend -> 0
   puis réactiver le gate CI ; mypy progressif ; rebuild exe final + Release ;
   pages backend 2FA/OAuth toujours absentes.
+
+## Tranche 6 — 2026-12-12, fix .slice + refonte visuelle complète (root + 5 agents)
+
+### Bug console corrigé
+
+- `TypeError: .slice is not a function` au chargement du dashboard :
+  `GET /balance-sheet/drafts` retourne une enveloppe paginée
+  `{data,page,limit,total}`, le hook `useBalanceSheetDrafts` la typait comme
+  tableau nu et le dashboard appelait `.slice()` sur l'objet. Hook corrigé
+  (déballage `r.data.data` + garde `Array.isArray`), vérifié en conditions
+  réelles (proxy frontend -> drafts 200, plus d'exception).
+
+### Refonte visuelle (5 agents zones disjointes, logique inchangée)
+
+- Cause du rendu cassé: `globals.css` ne définissait que ~6 variables alors
+  que la config Tailwind en référence 22 — fonds transparents, contrastes
+  faux. Zone A: jeu complet de tokens HSL light/dark, ombres soft/lifted,
+  couleurs success/warning, primitives ui/ modernisées (boutons indigo
+  rounded-xl focus rings, cartes rounded-2xl border slate-200/80, badges,
+  tables, dialogs...).
+- Zone B: sidebar sombre dégradée slate-950->900 (logo gradient, nav
+  groupée, actif pilule indigo), header sticky backdrop-blur, login/register
+  en carte blanche sur fond dégradé indigo-950 avec halos, gardes isLoading
+  conservées.
+- Zone C: dashboard et graphiques harmonisés (KPI cards icônes soft,
+  brouillons récents badgés, skeletons, empty states; aucune valeur fictive
+  ajoutée, hardcodés préexistants signalés).
+- Zone D: transactions/factures/clients/paiements/devis (headers standard,
+  tables tabular-nums, formulaires sectionnés) + garde Array.isArray sur
+  ClientDetail.transactions.slice.
+- Zone E: bilan (stepper wizard), rapports (KPI + empty states démockés
+  conservés), settings (nav latérale), notifications (dot indigo); print
+  du bilan jamais édité, @media print intact.
+- Intégration root: tsc 0, ESLint 0 erreur, Jest 8/8, build vert sur copie
+  NTFS. Un fichier agent (layout.tsx) était encodé en Windows-1252
+  (em-dash 0x97) cassant le build webpack — transcodé en UTF-8 par le root.
+  103 fichiers, 6 commits poussés (`52099b7`), CI verte. Stack locale
+  redémarrée avec le nouveau visuel (vérifié dans le HTML servi).
+
+### Reste
+
+- Exe desktop: rebuild avec le nouveau visuel en cours (agent), release
+  v1.1.0 ensuite. Puis tranche mypy/2FA/Alembic déjà programmée.
