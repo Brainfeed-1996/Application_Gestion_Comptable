@@ -11,9 +11,9 @@ from app.repositories.invoice import InvoiceRepository
 from app.schemas.invoice import (
     InvoiceResponse,
     InvoiceCreate,
-    InvoiceUpdate,
     InvoiceStatusUpdate,
 )
+from app.services.audit_service import write_audit_log
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
@@ -43,7 +43,12 @@ async def create_invoice(
     db: AsyncSession = Depends(get_session),
 ):
     repo = InvoiceRepository(db)
-    invoice = await repo.create(current_user.organization_id, data)
+    try:
+        invoice = await repo.create(current_user.organization_id, data)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        )
     return invoice
 
 
@@ -54,7 +59,7 @@ async def get_invoice(
     db: AsyncSession = Depends(get_session),
 ):
     repo = InvoiceRepository(db)
-    invoice = await repo.get_by_id(invoice_id)
+    invoice = await repo.get_by_id(invoice_id, current_user.organization_id)
     if not invoice:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -71,11 +76,26 @@ async def update_invoice_status(
     db: AsyncSession = Depends(get_session),
 ):
     repo = InvoiceRepository(db)
-    invoice = await repo.get_by_id(invoice_id)
+    invoice = await repo.get_by_id(invoice_id, current_user.organization_id)
     if not invoice:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Invoice not found",
         )
-    invoice = await repo.update_status(invoice, data.status)
+    old_status = invoice.status
+    try:
+        invoice = await repo.update_status(invoice, data.status)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        )
+    await write_audit_log(
+        db,
+        user=current_user,
+        action="invoice.status_change",
+        resource_type="invoices",
+        resource_id=invoice.id,
+        old_value={"status": old_status},
+        new_value={"status": invoice.status},
+    )
     return invoice

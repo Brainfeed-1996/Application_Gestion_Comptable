@@ -1,7 +1,7 @@
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_session
@@ -12,6 +12,7 @@ from app.schemas.payment import (
     PaymentResponse,
     PaymentCreate,
 )
+from app.services.audit_service import write_audit_log
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 
@@ -45,5 +46,22 @@ async def create_payment(
     db: AsyncSession = Depends(get_session),
 ):
     repo = PaymentRepository(db)
-    payment = await repo.create(current_user.organization_id, data)
+    try:
+        payment = await repo.create(current_user.organization_id, data)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        )
+    await write_audit_log(
+        db,
+        user=current_user,
+        action="payment.create",
+        resource_type="payments",
+        resource_id=payment.id,
+        new_value={
+            "amount": payment.amount,
+            "status": payment.status,
+            "currency": payment.currency,
+        },
+    )
     return payment
