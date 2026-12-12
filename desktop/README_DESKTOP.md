@@ -90,8 +90,8 @@ E:\Application_Gestion_Comptable-main\dist_exe\Application_Comptable.exe
 | Attribut | Valeur |
 |----------|--------|
 | Fichier | `dist_exe\Application_Comptable.exe` |
-| Taille | **80.25 MB** (84 152 006 octets) |
-| SHA256 | `EF669C9805AA2C831FEC7319227214E4B933496F1E21EF2EEF0BC68DE9CC3FC7` |
+| Taille | **80.18 MB** (84 079 894 octets) |
+| SHA256 | `36E3A14A5144DF1F2AE52B39620196FBB32A07A80F4C1D07DD49DA2CAC02DB1E` |
 | Port détecté | 8000-8137 (auto, premier libre) |
 
 > **Limite GitHub** : 80.25 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution à un ami, déposez l'exe comme **GitHub Release Asset** (pas de commit dans le dépôt). Ne commitez pas le .exe.
