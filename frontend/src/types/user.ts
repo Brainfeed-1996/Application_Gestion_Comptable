@@ -8,8 +8,10 @@ export interface User {
   isActive: boolean;
   avatar?: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
 }
+
+export type UserRole = 'admin' | 'accountant' | 'viewer' | 'client';
 
 export interface UserLogin {
   email: string;

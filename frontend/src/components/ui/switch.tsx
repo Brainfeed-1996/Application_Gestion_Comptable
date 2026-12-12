@@ -4,18 +4,26 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface SwitchProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
   checked: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  onChange?: (checked: boolean) => void;
 }
 
 const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
-  ({ className, checked, ...props }, ref) => {
+  ({ className, checked, onCheckedChange, onChange, onClick, ...props }, ref) => {
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onCheckedChange?.(!checked);
+      onChange?.(!checked);
+      onClick?.(event);
+    };
     return (
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         ref={ref}
+        onClick={handleClick}
         className={cn(
           'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           checked

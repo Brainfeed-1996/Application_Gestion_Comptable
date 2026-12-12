@@ -32,7 +32,7 @@ export const useStore = create<RootState>()(
     setDarkMode: (enabled: boolean) => {
       useUIStore.getState().setDarkMode(enabled);
     },
-    addNotification: (notification) => {
+    addNotification: (notification: Omit<Notification, 'id' | 'createdAt'>) => {
       return useUIStore.getState().addNotification(notification);
     },
     removeNotification: (id: string) => {

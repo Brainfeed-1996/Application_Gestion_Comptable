@@ -25,9 +25,14 @@ interface InvoicesTableProps {
 const STATUS_VARIANTS: Record<InvoiceStatus, 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info'> = {
   draft: 'default',
   sent: 'info',
+  viewed: 'info',
+  partial: 'warning',
+  partially_paid: 'warning',
   paid: 'success',
   cancelled: 'destructive',
   overdue: 'warning',
+  void: 'secondary',
+  refunded: 'secondary',
 };
 
 export function InvoicesTable({

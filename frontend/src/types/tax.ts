@@ -13,6 +13,40 @@ export interface Tax {
 
 export type TaxType = "vat" | "gst" | "sales_tax" | "income_tax" | "withholding" | "other";
 
+export interface TaxCreate {
+  name: string;
+  code?: string;
+  rate: number;
+  type: TaxType;
+  tax_type?: string;
+  isActive?: boolean;
+  is_active?: boolean;
+  is_default?: boolean;
+  country?: string;
+  region?: string;
+}
+
+export type TaxUpdate = Partial<TaxCreate>;
+
+export interface BilanItemData {
+  id: string;
+  label: string;
+  code: string;
+  amount: number;
+}
+
+export interface BilanSection {
+  items: BilanItemData[];
+  total: number;
+}
+
+export interface BilanData {
+  date: string;
+  assets: BilanSection;
+  liabilities: BilanSection;
+  equity: BilanSection;
+}
+
 export interface TaxRate {
   id: string;
   name: string;

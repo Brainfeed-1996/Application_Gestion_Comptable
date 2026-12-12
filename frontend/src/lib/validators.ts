@@ -13,6 +13,8 @@ export const registerSchema = z.object({
   lastName: z.string().min(1, 'Nom requis'),
 });
 
+export type RegisterInput = z.infer<typeof registerSchema>;
+
 export const transactionSchema = z.object({
   date: z.string().min(1, 'Date requise'),
   description: z.string().min(1, 'Description requise'),

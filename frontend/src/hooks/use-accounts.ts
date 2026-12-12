@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getClients, getClientById } from '@/services/clients.service';
+import { getClients, getClientById, createClient } from '@/services/clients.service';
 import type { ClientFull } from '@/services/clients.service';
 
 export function useClients() {
@@ -11,7 +11,7 @@ export function useClients() {
 
   const create = useMutation({
     mutationFn: (data: Omit<ClientFull, 'id' | 'balance' | 'status' | 'createdAt'>) =>
-      data,
+      createClient(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
     },

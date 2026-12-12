@@ -69,12 +69,12 @@ export function TransactionsTable({
               return (
                 <tr key={t.id} className="border-t hover:bg-accent">
                   <td className="px-4 py-3">
-                    <time dateTime={t.date}>{formatFrenchDate(t.date)}</time>
+                    <time dateTime={t.date ?? t.transactionDate}>{formatFrenchDate(t.date ?? t.transactionDate)}</time>
                   </td>
                   <td className="px-4 py-3">{t.label}</td>
                   <td className="px-4 py-3">
                     <Badge variant={t.type === 'credit' ? 'success' : 'destructive'}>
-                      {TYPE_LABELS[t.type]}
+                      {TYPE_LABELS[t.type ?? t.direction]}
                     </Badge>
                   </td>
                   <td

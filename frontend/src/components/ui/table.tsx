@@ -2,6 +2,11 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {}
+export interface TableSectionProps extends React.HTMLAttributes<HTMLTableSectionElement> {}
+export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {}
+export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableHeaderCellElement> {}
+export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableDataCellElement> {}
+export interface TableCaptionProps extends React.HTMLAttributes<HTMLTableCaptionElement> {}
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, ...props }, ref) => (
@@ -16,21 +21,21 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
 );
 Table.displayName = 'Table';
 
-const TableHeader = React.forwardRef<HTMLTableSectionElement, TableProps>(
+const TableHeader = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
   ({ className, ...props }, ref) => (
     <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />
   )
 );
 TableHeader.displayName = 'TableHeader';
 
-const TableBody = React.forwardRef<HTMLTableSectionElement, TableProps>(
+const TableBody = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
   ({ className, ...props }, ref) => (
     <tbody className={cn('[&_tr:last-child]:border-0', className)} ref={ref} {...props} />
   )
 );
 TableBody.displayName = 'TableBody';
 
-const TableFooter = React.forwardRef<HTMLTableSectionElement, TableProps>(
+const TableFooter = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
   ({ className, ...props }, ref) => (
     <tfoot
       ref={ref}
@@ -41,7 +46,7 @@ const TableFooter = React.forwardRef<HTMLTableSectionElement, TableProps>(
 );
 TableFooter.displayName = 'TableFooter';
 
-const TableRow = React.forwardRef<HTMLTableRowElement, TableProps>(
+const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
@@ -55,7 +60,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableProps>(
 );
 TableRow.displayName = 'TableRow';
 
-const TableHead = React.forwardRef<HTMLTableCellElement, TableProps>(
+const TableHead = React.forwardRef<HTMLTableHeaderCellElement, TableHeadProps>(
   ({ className, ...props }, ref) => (
     <th
       ref={ref}
@@ -69,7 +74,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableProps>(
 );
 TableHead.displayName = 'TableHead';
 
-const TableCell = React.forwardRef<HTMLTableCellElement, TableProps>(
+const TableCell = React.forwardRef<HTMLTableDataCellElement, TableCellProps>(
   ({ className, ...props }, ref) => (
     <td
       ref={ref}
@@ -80,7 +85,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableProps>(
 );
 TableCell.displayName = 'TableCell';
 
-const TableCaption = React.forwardRef<HTMLTableCaptionElement, TableProps>(
+const TableCaption = React.forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
   ({ className, ...props }, ref) => (
     <caption
       ref={ref}

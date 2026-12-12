@@ -3,6 +3,8 @@
 import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { exportToCSV, exportToExcel, printBilan, type ExportRow } from "@/lib/utils/export";
+
+export type { ExportRow };
 import { cn } from "@/lib/utils";
 
 export interface BilanExportProps {

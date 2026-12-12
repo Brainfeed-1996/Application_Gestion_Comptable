@@ -44,7 +44,7 @@ export function BilanItemRow({
   );
 
   const handleBlur = useCallback(() => {
-    onUpdate(item.id, localValues);
+    onUpdate(item.id ?? "", localValues);
   }, [item.id, localValues, onUpdate]);
 
   const handleKeyDown = useCallback(
@@ -163,7 +163,7 @@ export function BilanItemRow({
       {onDelete && (
         <td className="px-4 py-3 text-right">
           <button
-            onClick={() => onDelete(item.id)}
+            onClick={() => onDelete(item.id ?? "")}
             type="button"
             className="text-gray-400 hover:text-red-600 transition-colors"
             aria-label="Supprimer"

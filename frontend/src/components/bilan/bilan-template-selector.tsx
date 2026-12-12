@@ -216,13 +216,13 @@ function TemplateCard({
             <ul className="mt-2 space-y-1">
               {template.sections.map((section, index) => (
                 <li
-                  key={section}
+                  key={`${section.code}-${index}`}
                   className="flex items-center gap-2 text-xs text-gray-600"
                 >
                   <span className="flex h-5 w-5 items-center justify-center rounded bg-blue-100 text-blue-700 font-medium">
                     {index + 1}
                   </span>
-                  {section}
+                  {section.code} - {section.label}
                 </li>
               ))}
             </ul>

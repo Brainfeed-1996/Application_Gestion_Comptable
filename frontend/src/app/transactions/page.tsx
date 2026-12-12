@@ -47,6 +47,7 @@ export default function TransactionsPage() {
     async (data: TransactionFormData) => {
       const result = await create({
         date: data.date,
+        transactionDate: data.date,
         label: data.label,
         amount: data.amount,
         direction: data.type,
@@ -247,7 +248,7 @@ export default function TransactionsPage() {
                 transactions.map((transaction) => (
                   <tr key={transaction.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(transaction.date).toLocaleDateString("fr-FR")}
+                      {new Date(transaction.date ?? transaction.transactionDate ?? "").toLocaleDateString("fr-FR")}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {transaction.label}

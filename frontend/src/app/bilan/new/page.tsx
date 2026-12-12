@@ -92,9 +92,7 @@ export default function NewBilanPage() {
                           id: config.template.id,
                           name: config.template.name,
                           description: `Modèle ${config.label}`,
-                          sections: config.template.sections.map(
-                            (s) => s.code + " - " + s.label
-                          ),
+                          sections: config.template.sections,
                           createdAt: new Date().toISOString(),
                           updatedAt: new Date().toISOString(),
                         })

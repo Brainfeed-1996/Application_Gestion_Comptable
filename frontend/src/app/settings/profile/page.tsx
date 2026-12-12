@@ -116,14 +116,14 @@ export default function ProfilePage() {
   const handleChange = (field: keyof ProfileFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field as string]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
   const handlePasswordChange = (field: keyof PasswordFormData, value: string) => {
     setPasswordData((prev) => ({ ...prev, [field]: value }));
     if (errors[field as string]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 

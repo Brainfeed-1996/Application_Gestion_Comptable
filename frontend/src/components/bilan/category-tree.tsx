@@ -119,7 +119,7 @@ interface TreeNodeProps {
   expanded: Set<string>;
   onToggle: (id: string) => void;
   onAccountClick: (node: CategoryTreeNode) => void;
-  currency: string;
+  currency?: string;
   formatAmount: (amount: number) => string;
 }
 

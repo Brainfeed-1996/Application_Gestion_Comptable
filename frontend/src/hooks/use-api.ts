@@ -39,8 +39,9 @@ export function useApiQuery<T>(
   queryFn: () => Promise<T>,
   options?: Record<string, unknown>
 ) {
+  const normalizedKey: readonly unknown[] = Array.isArray(queryKey) ? queryKey : [queryKey];
   return useQuery<T>({
-    queryKey,
+    queryKey: normalizedKey,
     queryFn,
     ...(options || {}),
   });

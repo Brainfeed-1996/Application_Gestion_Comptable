@@ -14,8 +14,13 @@ const NAV_LINKS = [
   { href: "/settings", label: "Settings" },
 ];
 
-export default function Sidebar() {
-  const pathname = usePathname();
+export interface SidebarProps {
+  pathname?: string;
+}
+
+export default function Sidebar({ pathname: pathnameProp }: SidebarProps = {}) {
+  const hookPathname = usePathname();
+  const pathname = pathnameProp ?? hookPathname;
   const { isLoading } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
 

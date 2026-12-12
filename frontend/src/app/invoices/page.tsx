@@ -19,17 +19,27 @@ import type { Invoice, InvoiceStatus } from '@/types/invoice';
 const STATUS_VARIANTS: Record<InvoiceStatus, 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info'> = {
   draft: 'default',
   sent: 'info',
+  viewed: 'info',
+  partial: 'warning',
+  partially_paid: 'warning',
   paid: 'success',
   cancelled: 'destructive',
   overdue: 'warning',
+  void: 'secondary',
+  refunded: 'secondary',
 };
 
 const STATUS_LABELS: Record<InvoiceStatus, string> = {
   draft: 'Brouillon',
   sent: 'Envoyée',
+  viewed: 'Consultée',
+  partial: 'Partiellement payée',
+  partially_paid: 'Partiellement payée',
   paid: 'Payée',
   cancelled: 'Annulée',
   overdue: 'En retard',
+  void: 'Annulée',
+  refunded: 'Remboursée',
 };
 
 interface InvoiceFilters {
@@ -262,10 +272,10 @@ export default function InvoicesPage() {
                           <td className="px-4 py-3 font-medium">{inv.invoice_number}</td>
                           <td className="px-4 py-3">{inv.client_name}</td>
                           <td className="px-4 py-3">
-                            <time dateTime={inv.issue_date}>{formatFrenchDate(inv.issue_date)}</time>
+                            <time dateTime={inv.issue_date ?? inv.issueDate}>{formatFrenchDate(inv.issue_date ?? inv.issueDate)}</time>
                           </td>
                           <td className="px-4 py-3">
-                            <time dateTime={inv.due_date}>{formatFrenchDate(inv.due_date)}</time>
+                            <time dateTime={inv.due_date ?? inv.dueDate}>{formatFrenchDate(inv.due_date ?? inv.dueDate)}</time>
                           </td>
                           <td className="px-4 py-3 text-right font-medium">
                             {formatFrenchCurrency(inv.total)}

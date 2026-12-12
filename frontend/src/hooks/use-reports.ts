@@ -52,7 +52,7 @@ export function useFecExport(start: string, end: string) {
   return useApiMutation<Blob, { start: string; end: string }>(
     () => reportsService.fecExport(start, end),
     {
-      onSuccess: (blob) => {
+      onSuccess: (blob: Blob) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;

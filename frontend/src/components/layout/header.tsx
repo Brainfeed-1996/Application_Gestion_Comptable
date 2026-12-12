@@ -13,7 +13,12 @@ const NAV_LINKS = [
   { href: "/settings", label: "Settings" },
 ];
 
-export default function Header() {
+export interface HeaderProps {
+  title?: string;
+  onMenuClick?: () => void;
+}
+
+export default function Header({ title, onMenuClick }: HeaderProps = {}) {
   const pathname = usePathname();
   const { user, isLoading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -37,7 +42,7 @@ export default function Header() {
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-8">
           <Link href="/dashboard" className="text-xl font-bold text-gray-900">
-            Comptable
+            {title ?? "Comptable"}
           </Link>
           <nav className="hidden md:flex md:gap-6" aria-label="Principal">
             {NAV_LINKS.map((link) => {
@@ -101,7 +106,10 @@ export default function Header() {
 
           <button
             type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
+            onClick={() => {
+              setIsMenuOpen((prev) => !prev);
+              onMenuClick?.();
+            }}
             className="md:hidden rounded-md p-2 text-gray-700 hover:bg-gray-100"
             aria-label="Menu"
             aria-expanded={isMenuOpen}

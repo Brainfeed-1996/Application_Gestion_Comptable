@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { formatFrenchCurrency, formatFrenchDate } from '@/lib/formatters';
 import type { Invoice } from '@/types/invoice';
 
@@ -25,7 +26,11 @@ export function ClientPortal({ invoices }: ClientPortalProps) {
   const handlePayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!paymentInvoiceId || !paymentAmount) return;
-    setPaidIds((prev) => new Set([...prev, paymentInvoiceId]));
+    setPaidIds((prev) => {
+      const next = new Set(prev);
+      next.add(paymentInvoiceId);
+      return next;
+    });
     setPaymentInvoiceId('');
     setPaymentAmount('');
   };

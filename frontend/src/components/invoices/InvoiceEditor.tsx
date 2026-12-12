@@ -46,7 +46,11 @@ export function InvoiceEditor({
   const [notes, setNotes] = useState(initialData?.notes || '');
   const [terms, setTerms] = useState(initialData?.terms || '');
   const [lines, setLines] = useState<InvoiceLine[]>(
-    initialData?.lines?.map((l, i) => ({ ...l, id: l.id || `line_${i}` })) || [
+    initialData?.lines?.map((l, i) => {
+      const totalHT = l.quantity * l.unitPrice;
+      const totalTVA = totalHT * (l.tvaRate / 100);
+      return { ...l, id: `line_${i}`, totalHT, totalTVA, totalTTC: totalHT + totalTVA };
+    }) || [
       { id: 'line_0', description: '', quantity: 1, unitPrice: 0, tvaRate: 20, totalHT: 0, totalTVA: 0, totalTTC: 0 },
     ]
   );

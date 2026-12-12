@@ -90,7 +90,7 @@ export function TransactionForm({
       setFormData((prev) => ({ ...prev, [field]: value }));
       setTouched((prev) => ({ ...prev, [field]: true }));
       const error = validateField(field, value);
-      setErrors((prev) => ({ ...prev, [field]: error }));
+      setErrors((prev) => ({ ...prev, [field]: error ?? '' }));
     },
     [validateField]
   );

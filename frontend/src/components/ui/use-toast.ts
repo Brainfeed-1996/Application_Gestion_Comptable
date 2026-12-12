@@ -3,7 +3,17 @@
 import { useToastContext } from "./toast-provider";
 import { ToastPosition, ToastType } from "./toast";
 
-export interface UseToastReturn {
+export interface ToastOptions {
+  title?: string;
+  message?: string;
+  description?: string;
+  type?: ToastType;
+  duration?: number;
+  position?: ToastPosition;
+}
+
+export interface ToastFn {
+  (options: ToastOptions): string;
   success: (message: string, duration?: number) => string;
   error: (message: string, duration?: number) => string;
   warning: (message: string, duration?: number) => string;
@@ -13,6 +23,10 @@ export interface UseToastReturn {
   warningWithTitle: (title: string, message: string, duration?: number, position?: ToastPosition) => string;
   infoWithTitle: (title: string, message: string, duration?: number, position?: ToastPosition) => string;
   dismiss: (id: string) => void;
+}
+
+export interface UseToastReturn extends ToastFn {
+  toast: ToastFn;
 }
 
 const typeLabels: Record<ToastType, string> = {
@@ -77,7 +91,25 @@ export function useToast(): UseToastReturn {
     return addToast("info", title, message, duration, position);
   };
 
-  return {
+  const toastFn = ((options: ToastOptions = {}): string => {
+    const type = options.type ?? "info";
+    const title = options.title ?? typeLabels[type];
+    const message = options.message ?? options.description ?? "";
+    return addToast(type, title, message, options.duration, options.position);
+  }) as ToastFn;
+
+  toastFn.success = success;
+  toastFn.error = error;
+  toastFn.warning = warning;
+  toastFn.info = info;
+  toastFn.successWithTitle = successWithTitle;
+  toastFn.errorWithTitle = errorWithTitle;
+  toastFn.warningWithTitle = warningWithTitle;
+  toastFn.infoWithTitle = infoWithTitle;
+  toastFn.dismiss = removeToast;
+
+  return Object.assign(toastFn, {
+    toast: toastFn,
     success,
     error,
     warning,
@@ -87,5 +119,5 @@ export function useToast(): UseToastReturn {
     warningWithTitle,
     infoWithTitle,
     dismiss: removeToast,
-  };
+  });
 }

@@ -53,7 +53,7 @@ const SETTINGS_ITEMS = [
 ];
 
 export default function SettingsPage() {
-  const { theme, setTheme } = useLocalStorage<'light' | 'dark'>('theme', 'light');
+  const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('theme', 'light');
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');

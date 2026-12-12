@@ -9,14 +9,14 @@ export interface Notification {
   createdAt: number;
 }
 
-interface UIState {
+export interface UIState {
   sidebarOpen: boolean;
   darkMode: boolean;
   notifications: Notification[];
   mobileMenuOpen: boolean;
 }
 
-interface UIActions {
+export interface UIActions {
   toggleSidebar: () => void;
   setDarkMode: (enabled: boolean) => void;
   addNotification: (notification: Omit<Notification, 'id' | 'createdAt'>) => string;

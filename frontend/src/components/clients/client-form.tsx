@@ -186,7 +186,7 @@ export function ClientForm({
                 <Switch
                   id="c-type"
                   checked={formData.type === 'supplier'}
-                  onChange={(e) => handleChange('type', e.target.checked ? 'supplier' : 'customer')}
+                  onChange={(checked) => handleChange('type', checked ? 'supplier' : 'customer')}
                   aria-label="Type client"
                 />
                 <span className="text-sm font-medium">

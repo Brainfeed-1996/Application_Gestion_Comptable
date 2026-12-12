@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { BilanStatusBadge, type BilanStatus } from "./bilan-status-badge";
 import { useBalanceSheetDrafts, useUpdateDraft, useCreateQuickBilan } from "@/hooks/use-balance-sheet";
+import { useQueryClient } from "@tanstack/react-query";
 import { useToastContext } from "@/components/ui/toast-provider";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +56,7 @@ export function BilanStatusActions({
   disabled,
 }: BilanStatusActionsProps) {
   const { addToast } = useToastContext();
-  const queryClient = useBalanceSheetDrafts().queryClient;
+  const queryClient = useQueryClient();
   const updateDraft = useUpdateDraft(draftId);
   const createQuickBilan = useCreateQuickBilan();
 

@@ -20,5 +20,5 @@ export interface PaymentCreate {
   notes?: string;
 }
 
-export type PaymentMethod = "cash" | "card" | "transfer" | "check";
+export type PaymentMethod = "cash" | "card" | "transfer" | "check" | "cheque";
 export type PaymentStatus = "pending" | "completed" | "failed" | "refunded";

@@ -24,10 +24,10 @@ export function Dashboard360() {
 
   const metrics = useMemo(
     () => [
-      { label: 'Total Solde', value: 125430.5, change: 5.2, icon: '💰', color: 'default' },
-      { label: 'Revenus', value: 45200, change: 12.5, icon: '📈', color: 'success' },
-      { label: 'Dépenses', value: 28750, change: -3.1, icon: '📉', color: 'destructive' },
-      { label: 'TVA Due', value: 7450, change: 2.0, icon: '📋', color: 'warning' },
+      { label: 'Total Solde', value: 125430.5, change: 5.2, icon: '💰', color: 'default' as const },
+      { label: 'Revenus', value: 45200, change: 12.5, icon: '📈', color: 'success' as const },
+      { label: 'Dépenses', value: 28750, change: -3.1, icon: '📉', color: 'destructive' as const },
+      { label: 'TVA Due', value: 7450, change: 2.0, icon: '📋', color: 'warning' as const },
     ],
     []
   );

@@ -21,8 +21,8 @@ export interface CategoryTreeNode {
 }
 
 interface CategoryManagerProps {
-  categories: CategoryTreeNode[];
-  onCategoriesChange?: (categories: CategoryTreeNode[]) => void;
+  categories: Category[];
+  onCategoriesChange?: (categories: Category[]) => void;
 }
 
 const CATEGORY_COLORS = [

@@ -23,16 +23,28 @@ export async function getTransactions(params?: {
 
   const query = searchParams.toString();
   return apiClient
-    .get<{ items: Transaction[]; total: number; page: number; limit: number; totalPages: number }>(
-      `/transactions${query ? `?${query}` : ""}`,
-    )
-    .then((r) => ({
-      items: r.data,
-      total: 0,
-      page: 1,
-      limit: 20,
-      totalPages: 0,
-    }));
+    .get<unknown>(`/transactions${query ? `?${query}` : ""}`)
+    .then((r) => {
+      const data = r.data as
+        | Transaction[]
+        | { items?: Transaction[]; total?: number; page?: number; limit?: number; totalPages?: number };
+      if (Array.isArray(data)) {
+        return {
+          items: data,
+          total: data.length,
+          page: params?.page ?? 1,
+          limit: params?.limit ?? 20,
+          totalPages: 1,
+        };
+      }
+      return {
+        items: data.items ?? [],
+        total: data.total ?? 0,
+        page: data.page ?? params?.page ?? 1,
+        limit: data.limit ?? params?.limit ?? 20,
+        totalPages: data.totalPages ?? 0,
+      };
+    });
 }
 
 export async function getTransactionById(id: string): Promise<Transaction> {

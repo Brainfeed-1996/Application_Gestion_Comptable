@@ -13,7 +13,7 @@ import { BilanCalculatedView } from "@/components/bilan/bilan-calculated-view";
 import { BilanForm } from "@/components/bilan/bilan-form";
 import { BilanExport } from "@/components/bilan/bilan-export";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -253,7 +253,7 @@ export default function BilanDetailPage() {
       </Dialog>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "details" | "history" | "export")} className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="details">Détails</TabsTrigger>
             <TabsTrigger value="history">Historique</TabsTrigger>

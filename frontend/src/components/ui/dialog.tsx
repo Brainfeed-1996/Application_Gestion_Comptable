@@ -68,5 +68,6 @@ export function Dialog({ open, onClose, title, children, footer, className = "" 
         )}
       </div>
     </div>,
+    document.body,
   );
 }

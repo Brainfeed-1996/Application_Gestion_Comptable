@@ -21,6 +21,7 @@ export interface BalanceSheetDraft {
 }
 
 export interface BalanceSheetItem {
+  id?: string;
   draft_id: string;
   category: BilanCategory;
   account_code: string;
@@ -29,7 +30,11 @@ export interface BalanceSheetItem {
   is_calculated: boolean;
 }
 
+export type BilanItem = BalanceSheetItem;
+
 export type BilanCategory = 'actif' | 'passif' | 'capitaux_propres';
+
+export type BalanceSheetCategory = BilanCategory;
 
 export interface BilanTotals {
   actif: number;

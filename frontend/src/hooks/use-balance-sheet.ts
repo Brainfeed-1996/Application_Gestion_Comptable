@@ -2,12 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import type { BalanceSheetSection } from "@/lib/constants/balance-sheet";
 
 export interface BalanceSheetTemplate {
   id: string;
   name: string;
   description?: string;
-  sections: string[];
+  sections: BalanceSheetSection[];
   createdAt: string;
   updatedAt: string;
 }

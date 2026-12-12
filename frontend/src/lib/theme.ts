@@ -1,5 +1,5 @@
 const THEME_STORAGE_KEY = "theme";
-type Theme = "light" | "dark";
+export type Theme = "light" | "dark";
 
 export function getTheme(): Theme {
   if (typeof window === "undefined") return "light";

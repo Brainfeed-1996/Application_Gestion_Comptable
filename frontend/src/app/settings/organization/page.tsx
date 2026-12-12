@@ -88,7 +88,7 @@ export default function OrganizationPage() {
   const handleChange = (field: keyof OrganizationFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field as string]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 

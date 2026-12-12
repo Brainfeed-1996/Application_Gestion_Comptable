@@ -18,9 +18,12 @@ const STATUS_COLORS: Record<Invoice['status'], string> = {
   sent: 'bg-blue-100 text-blue-800',
   viewed: 'bg-purple-100 text-purple-800',
   partial: 'bg-yellow-100 text-yellow-800',
+  partially_paid: 'bg-yellow-100 text-yellow-800',
   paid: 'bg-green-100 text-green-800',
+  cancelled: 'bg-red-100 text-red-800',
   overdue: 'bg-red-100 text-red-800',
   void: 'bg-neutral-100 text-neutral-800',
+  refunded: 'bg-neutral-100 text-neutral-800',
 };
 
 const STATUS_LABELS: Record<Invoice['status'], string> = {
@@ -28,9 +31,12 @@ const STATUS_LABELS: Record<Invoice['status'], string> = {
   sent: 'Envoyée',
   viewed: 'Consultée',
   partial: 'Partiellement payée',
+  partially_paid: 'Partiellement payée',
   paid: 'Payée',
+  cancelled: 'Annulée',
   overdue: 'En retard',
   void: 'Annulée',
+  refunded: 'Remboursée',
 };
 
 export function InvoiceTable({

@@ -42,4 +42,33 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 );
 Select.displayName = 'Select';
 
+// Compat API Radix (imports historiques) : rendus passthrough sur éléments natifs.
+export function SelectTrigger({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn('flex items-center', className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export function SelectValue({ children, className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={className} {...props}>
+      {children}
+    </span>
+  );
+}
+
+export function SelectContent({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={className} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export function SelectItem({ children, ...props }: React.OptionHTMLAttributes<HTMLOptionElement>) {
+  return <option {...props}>{children}</option>;
+}
+
 export { Select };

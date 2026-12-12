@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
 import { registerSchema, type RegisterInput } from '@/lib/validators';
 import { cn } from '@/lib/utils';
-import { Link } from 'next/link';
+import Link from 'next/link';
 
 export default function RegisterPage() {
   const router = useRouter();

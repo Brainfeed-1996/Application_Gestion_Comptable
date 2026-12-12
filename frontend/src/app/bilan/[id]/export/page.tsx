@@ -52,7 +52,7 @@ export default function BilanExportPage() {
   };
 
   const filteredData = dummyExportData.filter((row) =>
-    selectedSections.includes(row.categorie.toLowerCase() as Section),
+    selectedSections.includes(String(row.categorie ?? "").toLowerCase() as Section),
   );
 
   const handleExport = () => {

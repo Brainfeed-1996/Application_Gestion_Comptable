@@ -24,6 +24,7 @@ const METHOD_LABELS: Record<PaymentMethod, string> = {
   card: 'Carte bancaire',
   transfer: 'Virement',
   cheque: 'Chèque',
+  check: 'Chèque',
 };
 
 const STATUS_LABELS: Record<PaymentStatus, string> = {

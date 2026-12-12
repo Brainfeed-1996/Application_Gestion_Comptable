@@ -36,7 +36,7 @@ export function ThemeSettings() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
 
-  const [selectedTheme, setSelectedTheme] = useState(theme);
+  const [selectedTheme, setSelectedTheme] = useState<'light' | 'dark' | 'system'>(theme);
   const [primaryColor, setPrimaryColor] = useState('#3b82f6');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
