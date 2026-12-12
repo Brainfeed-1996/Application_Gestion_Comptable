@@ -7,7 +7,7 @@ build:
 	docker compose -f ../infra/docker/docker-compose.yml build
 
 test:
-	pytest tests/ -v --cov=app
+	pytest app/tests -v --cov=app
 
 lint:
 	ruff check app/ && mypy app/

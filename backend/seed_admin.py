@@ -4,7 +4,7 @@ import asyncio
 import sys
 import os
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,10 +16,12 @@ from app.models.user import User
 
 
 ADMIN_EMAIL = "admin@comptable.com"
-ADMIN_PASSWORD = "AdminPass2024!"
+ADMIN_PASSWORD = os.environ.get("ADMIN_SEED_PASSWORD", "")
 
 
 async def seed_admin():
+    if not ADMIN_PASSWORD:
+        raise SystemExit("ADMIN_SEED_PASSWORD environment variable is required")
     await create_tables()
 
     async with async_session_maker() as session:
@@ -50,7 +52,6 @@ async def seed_admin():
         session.add(admin)
         await session.commit()
         print(f"Admin user created: {ADMIN_EMAIL}")
-        print(f"Password: {ADMIN_PASSWORD}")
 
 
 if __name__ == "__main__":

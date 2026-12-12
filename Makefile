@@ -16,7 +16,7 @@ build: ## Build all Docker images
 
 # Test
 test: ## Run backend tests
-	cd backend && python -m pytest tests/ -v --cov=app --cov-report=html
+	cd backend && python -m pytest app/tests -v --cov=app --cov-report=html
 
 test-frontend: ## Run frontend tests
 	cd frontend && npm test -- --coverage

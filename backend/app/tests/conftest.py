@@ -9,10 +9,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import UUID, uuid4
 
 import pytest
-import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.models.organization import Organization
 from app.models.user import User
 
@@ -110,6 +108,7 @@ def make_user():
             failed_login_count=kwargs.pop("failed_login_count", 0),
             created_at=kwargs.pop("created_at", datetime.now(timezone.utc)),
             updated_at=kwargs.pop("updated_at", datetime.now(timezone.utc)),
+            **kwargs,
         )
         return user
 
