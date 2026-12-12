@@ -58,11 +58,11 @@ function SummarySkeleton() {
         {[0, 1, 2].map((item) => (
           <div
             key={item}
-            className="h-20 animate-pulse rounded-xl bg-slate-100"
+            className="h-20 animate-pulse rounded-xl bg-muted"
           />
         ))}
       </div>
-      <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+      <div className="h-16 animate-pulse rounded-xl bg-muted" />
     </div>
   );
 }
@@ -115,8 +115,8 @@ export function BilanSummary({
   const statusContent = {
     pending: {
       label: "En attente",
-      classes: "bg-slate-100 text-slate-700",
-      dotClasses: "bg-slate-500",
+      classes: "bg-muted text-foreground",
+      dotClasses: "bg-muted/500",
       icon: <Clock3 className="h-3.5 w-3.5" />,
     },
     balanced: {
@@ -144,24 +144,24 @@ export function BilanSummary({
       ? "text-emerald-700"
       : summary.result < 0
         ? "text-rose-700"
-        : "text-slate-900";
+        : "text-foreground";
 
   return (
     <Card
-      className={cn("relative overflow-hidden rounded-2xl border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md", className)}
+      className={cn("relative overflow-hidden rounded-2xl border-border bg-white shadow-sm transition-shadow hover:shadow-md", className)}
       aria-busy={isLoading || isFetching || undefined}
     >
       <CardHeader className="space-y-4 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Landmark className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Bilan
               </p>
-              <h3 className="text-lg font-semibold tracking-tight">
+              <h3 className="font-display text-lg font-semibold tracking-tight">
                 Synthèse du bilan
               </h3>
             </div>
@@ -170,7 +170,7 @@ export function BilanSummary({
           <div className="flex flex-col items-end gap-2">
             {isFetching && (
               <RefreshCw
-                className="h-4 w-4 animate-spin text-indigo-600"
+                className="h-4 w-4 animate-spin text-primary"
                 aria-label="Actualisation en cours"
               />
             )}
@@ -195,7 +195,7 @@ export function BilanSummary({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
             Dernière mise à jour :{" "}
@@ -216,59 +216,59 @@ export function BilanSummary({
               "rounded-xl border border-dashed p-5 text-center",
               error
                 ? "border-rose-200 bg-rose-50"
-                : "border-slate-200 bg-slate-50",
+                : "border-border bg-muted/50",
             )}
           >
             <Landmark
               className={cn(
                 "mx-auto h-7 w-7",
-                error ? "text-rose-500" : "text-slate-400",
+                error ? "text-rose-500" : "text-muted-foreground",
               )}
               aria-hidden="true"
             />
-            <p className="mt-2 text-sm font-medium text-slate-700">
+            <p className="mt-2 text-sm font-medium text-foreground">
               {error
                 ? "Impossible de charger le bilan."
                 : "Aucun bilan calculé pour le moment."}
             </p>
             {error && (
-              <p className="mt-1 text-xs text-slate-500">{error.message}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{error.message}</p>
             )}
           </div>
         ) : (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+              <div className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-muted-foreground">
                     Total actif
                   </p>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <WalletCards className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-3 text-xl font-bold tabular-nums tracking-tight text-slate-950">
+                <p className="mt-3 text-xl font-bold tabular-nums tracking-tight text-foreground">
                   {formatCurrency(summary.assets, currency)}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+              <div className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-muted-foreground">
                     Total passif
                   </p>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-50 text-violet-600">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
                     <Landmark className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-3 text-xl font-bold tabular-nums tracking-tight text-slate-950">
+                <p className="mt-3 text-xl font-bold tabular-nums tracking-tight text-foreground">
                   {formatCurrency(summary.liabilities, currency)}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+              <div className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-muted-foreground">
                     Résultat
                   </p>
                   <span
@@ -291,23 +291,23 @@ export function BilanSummary({
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50 p-4">
+            <div className="mt-5 rounded-xl border border-border bg-muted/50 p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-sm font-semibold text-foreground">
                     État d&apos;équilibre
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Actif comparé au passif et aux capitaux propres
                   </p>
                 </div>
-                <span className="shrink-0 text-sm font-bold tabular-nums text-slate-800">
+                <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
                   {formatPercentage(summary.progress)}
                 </span>
               </div>
 
               <div
-                className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200"
+                className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -327,7 +327,7 @@ export function BilanSummary({
                 />
               </div>
 
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {summary.isBalanced
                   ? "Les totaux sont concordants."
                   : `Écart de ${formatCurrency(
@@ -340,10 +340,10 @@ export function BilanSummary({
         )}
       </CardContent>
 
-      <CardFooter className="border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+      <CardFooter className="border-t border-border bg-muted/50/70 px-6 py-4">
         <Link
           href={bilanHref}
-          className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-primary transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Voir le bilan complet
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

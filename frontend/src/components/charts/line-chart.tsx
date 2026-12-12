@@ -14,13 +14,13 @@ export default function LineChart({
   height = 320,
   showPoints = true,
   showArea = true,
-  color = "#6366f1",
+  color = "#0E7A5F",
   strokeDash = false,
 }: LineChartProps) {
   if (!data || data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
+        className="flex items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-sm text-muted-foreground"
         style={{ height }}
       >
         Aucune donnée
@@ -80,14 +80,14 @@ export default function LineChart({
               y1={t.y}
               x2={chartW - padding.right}
               y2={t.y}
-              stroke="#e2e8f0"
+              stroke="#E7E0D2"
               strokeWidth={1}
             />
             <text
               x={padding.left - 6}
               y={t.y + 4}
               textAnchor="end"
-              className="fill-slate-500"
+              className="fill-[#6B645A]"
               style={{ fontSize: 11 }}
             >
               {t.value.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}
@@ -132,7 +132,7 @@ export default function LineChart({
               x={p.x}
               y={chartH - padding.bottom + 20}
               textAnchor="middle"
-              className="fill-slate-600"
+              className="fill-[#6B645A]"
               style={{ fontSize: 11 }}
             >
               {d.label}

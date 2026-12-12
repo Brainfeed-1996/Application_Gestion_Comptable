@@ -7,40 +7,42 @@ interface QuickAction {
   label: string;
   href: string;
   icon: typeof ArrowDownUp;
-  color: 'indigo' | 'emerald' | 'violet' | 'amber';
+  color: 'primary' | 'emerald' | 'gold' | 'amber';
 }
 
+/* Liens vérifiés dans src/app : /transactions/new, /invoices, /bilan/new,
+   /compte-rendu (route rapports réelle ; /reports n’existe pas). */
 const ACTIONS: QuickAction[] = [
   {
     label: 'Ajouter transaction',
     href: '/transactions/new',
-    color: 'indigo',
+    color: 'primary',
     icon: ArrowDownUp,
   },
   {
     label: 'Créer facture',
-    href: '/invoices/new',
+    href: '/invoices',
     color: 'emerald',
     icon: FileText,
   },
   {
     label: 'Nouveau bilan',
     href: '/bilan/new',
-    color: 'violet',
+    color: 'gold',
     icon: Scale,
   },
   {
     label: 'Voir rapports',
-    href: '/reports',
+    href: '/compte-rendu',
     color: 'amber',
     icon: BarChart3,
   },
 ];
 
 const COLOR_CLASSES: Record<QuickAction['color'], string> = {
-  indigo: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white',
+  primary: 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white',
   emerald: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white',
-  violet: 'bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white',
+  gold: 'bg-[#C9973F]/10 text-[#8F6B1F] group-hover:bg-[#C9973F] group-hover:text-white',
   amber: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white',
 };
 
@@ -53,7 +55,7 @@ export function QuickActions() {
           href={action.href}
           aria-label={action.label}
           className={cn(
-            'group flex flex-col items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2'
+            'group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 text-center shadow-soft transition hover:shadow-lifted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2'
           )}
         >
           <span
@@ -65,7 +67,7 @@ export function QuickActions() {
           >
             <action.icon className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900">
+          <span className="text-sm font-medium text-foreground/80 group-hover:text-foreground">
             {action.label}
           </span>
         </a>

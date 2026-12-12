@@ -12,13 +12,13 @@ export default function BarChart({
   data,
   height = 320,
   showValues = true,
-  color = "#6366f1",
+  color = "#0E7A5F",
   orientation = "vertical",
 }: BarChartProps) {
   if (!data || data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
+        className="flex items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-sm text-muted-foreground"
         style={{ height }}
       >
         Aucune donnée
@@ -51,7 +51,7 @@ export default function BarChart({
                 y1={y}
                 x2={totalWidth}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="#E7E0D2"
                 strokeWidth={1}
               />
             );
@@ -77,7 +77,7 @@ export default function BarChart({
                     x={x + barWidth / 2}
                     y={y - 6}
                     textAnchor="middle"
-                    className="fill-slate-700 text-xs"
+                    className="fill-[#3F3A33] text-xs"
                     style={{ fontSize: 12 }}
                   >
                     {d.value.toLocaleString("fr-FR")}
@@ -87,7 +87,7 @@ export default function BarChart({
                   x={x + barWidth / 2}
                   y={labelY}
                   textAnchor="middle"
-                  className="fill-slate-600"
+                  className="fill-[#6B645A]"
                   style={{ fontSize: 11 }}
                 >
                   {d.label}
@@ -122,7 +122,7 @@ export default function BarChart({
               y1={y}
               x2={totalWidth}
               y2={y}
-              stroke="#e2e8f0"
+              stroke="#E7E0D2"
               strokeWidth={1}
             />
           );
@@ -152,7 +152,7 @@ export default function BarChart({
                   x={x + barWidth / 2}
                   y={isNegative ? y - 6 : y - 6}
                   textAnchor="middle"
-                  className="fill-slate-700"
+                  className="fill-[#3F3A33]"
                   style={{ fontSize: 12 }}
                 >
                   {d.value.toLocaleString("fr-FR")}
@@ -162,7 +162,7 @@ export default function BarChart({
                 x={x + barWidth / 2}
                 y={baselineY + 16}
                 textAnchor="middle"
-                className="fill-slate-600"
+                className="fill-[#6B645A]"
                 style={{ fontSize: 11 }}
               >
                 {d.label}

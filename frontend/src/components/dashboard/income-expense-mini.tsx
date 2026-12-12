@@ -45,34 +45,34 @@ export function IncomeExpenseMini({
   const net = totalIncome - totalExpense;
 
   return (
-    <Card className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+    <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
       <CardHeader>
-        <CardTitle className="text-slate-900">{title}</CardTitle>
+        <CardTitle className="text-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="mb-4 grid grid-cols-3 gap-4">
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="rounded-xl bg-muted/50 p-3">
             <div className="flex items-center gap-1.5">
               <TrendingUp className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Revenus</p>
+              <p className="text-xs text-muted-foreground">Revenus</p>
             </div>
             <p className="mt-1 text-sm font-bold tabular-nums text-emerald-600">
               {formatFrenchCurrency(totalIncome)}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="rounded-xl bg-muted/50 p-3">
             <div className="flex items-center gap-1.5">
               <TrendingDown className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Dépenses</p>
+              <p className="text-xs text-muted-foreground">Dépenses</p>
             </div>
             <p className="mt-1 text-sm font-bold tabular-nums text-rose-600">
               {formatFrenchCurrency(totalExpense)}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="rounded-xl bg-muted/50 p-3">
             <div className="flex items-center gap-1.5">
-              <Wallet className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Net</p>
+              <Wallet className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">Net</p>
             </div>
             <p
               className={cn(
@@ -92,9 +92,9 @@ export function IncomeExpenseMini({
           orientation="horizontal"
         />
 
-        <div className="mt-4 flex items-center justify-center gap-6 text-xs text-slate-600">
+        <div className="mt-4 flex items-center justify-center gap-6 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-indigo-500" aria-hidden="true" />
+            <span className="h-3 w-3 rounded bg-primary/100" aria-hidden="true" />
             Revenus
           </div>
           <div className="flex items-center gap-1.5">

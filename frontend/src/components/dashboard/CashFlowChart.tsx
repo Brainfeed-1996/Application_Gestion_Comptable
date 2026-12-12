@@ -23,12 +23,12 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
 
   if (chartData.length === 0) {
     return (
-      <Card className="rounded-2xl border-dashed border-slate-300 bg-slate-50 shadow-none">
+      <Card className="rounded-2xl border-dashed border-border bg-muted/50 shadow-none">
         <CardContent className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Wallet className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Aucune donnée de flux chargée. Branchement à l’endpoint cash-flow en cours.
           </p>
         </CardContent>
@@ -56,7 +56,7 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
           <Select
             value={period}
             aria-label="Sélectionner la période du graphique"
-            className="border-slate-200 bg-white focus-visible:ring-indigo-600"
+            className="border-border bg-white focus-visible:ring-primary"
           >
             {PERIODS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -65,13 +65,13 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
             ))}
           </Select>
         </div>
-        <div className="flex gap-4 text-sm text-slate-700">
+        <div className="flex gap-4 text-sm text-foreground">
           <div className="flex items-center gap-1.5">
-            <div className="h-3 w-3 rounded bg-emerald-500" aria-hidden="true" />
+            <div className="h-3 w-3 rounded bg-[#0E7A5F]" aria-hidden="true" />
             <span>Entrants</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="h-3 w-3 rounded bg-rose-500" aria-hidden="true" />
+            <div className="h-3 w-3 rounded bg-[#C9973F]" aria-hidden="true" />
             <span>Sortants</span>
           </div>
         </div>
@@ -92,10 +92,10 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
                 y1={y}
                 x2={chartWidth - padding}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="#E7E0D2"
                 strokeWidth="1"
               />
-              <text x={padding - 5} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+              <text x={padding - 5} y={y + 4} textAnchor="end" fontSize="10" fill="#78716C">
                 {formatFrenchCurrency(maxValue * ratio)}
               </text>
             </g>
@@ -114,7 +114,7 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
                 y={padding + (chartHeight - padding * 2) - inflowHeight}
                 width={barWidth / 2 - 2}
                 height={inflowHeight}
-                fill="#10b981"
+                fill="#0E7A5F"
                 rx="3"
               />
               <rect
@@ -122,7 +122,7 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
                 y={padding + (chartHeight - padding * 2) - outflowHeight}
                 width={barWidth / 2 - 2}
                 height={outflowHeight}
-                fill="#f43f5e"
+                fill="#C9973F"
                 rx="3"
               />
               <text
@@ -130,7 +130,7 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
                 y={chartHeight - 10}
                 textAnchor="middle"
                 fontSize="10"
-                fill="#64748b"
+                fill="#78716C"
               >
                 {d.label}
               </text>
@@ -140,29 +140,29 @@ export function CashFlowChart({ period = 'month', data }: CashFlowChartProps) {
       </svg>
 
       <div className="grid grid-cols-3 gap-4">
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card className="rounded-2xl border-border shadow-sm">
           <CardContent className="pt-4">
             <div className="flex items-center gap-1.5">
               <TrendingUp className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Total Entrants</p>
+              <p className="text-xs text-muted-foreground">Total Entrants</p>
             </div>
             <p className="text-lg font-bold tabular-nums text-emerald-600">{formatFrenchCurrency(totalInflows)}</p>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card className="rounded-2xl border-border shadow-sm">
           <CardContent className="pt-4">
             <div className="flex items-center gap-1.5">
-              <TrendingDown className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Total Sortants</p>
+              <TrendingDown className="h-3.5 w-3.5 text-[#8F6B1F]" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">Total Sortants</p>
             </div>
-            <p className="text-lg font-bold tabular-nums text-rose-600">{formatFrenchCurrency(totalOutflows)}</p>
+            <p className="text-lg font-bold tabular-nums text-[#8F6B1F]">{formatFrenchCurrency(totalOutflows)}</p>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card className="rounded-2xl border-border shadow-sm">
           <CardContent className="pt-4">
             <div className="flex items-center gap-1.5">
-              <Wallet className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Net</p>
+              <Wallet className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">Net</p>
             </div>
             <p
               className={cn(

@@ -89,8 +89,8 @@ const SEVERITY_STYLES: Record<
     icon: AlertTriangle,
   },
   info: {
-    pastille: 'bg-indigo-50 text-indigo-600',
-    dot: 'bg-indigo-500',
+    pastille: 'bg-primary/10 text-primary',
+    dot: 'bg-primary/100',
     icon: Info,
   },
 };
@@ -119,7 +119,7 @@ export function AlertsList({ limit, filterType = 'all', filterStatus = 'all' }: 
             value={typeFilter}
             onValueChange={(v) => setTypeFilter(v as AlertType | 'all')}
             aria-label="Filtrer par type"
-            className="border-slate-200 bg-white focus-visible:ring-indigo-600"
+            className="border-border bg-white focus-visible:ring-primary"
           >
             <option value="all">Tous types</option>
             <option value="critical">Critique</option>
@@ -132,7 +132,7 @@ export function AlertsList({ limit, filterType = 'all', filterStatus = 'all' }: 
             value={statusFilter}
             onValueChange={(v) => setStatusFilter(v as AlertStatus | 'all')}
             aria-label="Filtrer par statut"
-            className="border-slate-200 bg-white focus-visible:ring-indigo-600"
+            className="border-border bg-white focus-visible:ring-primary"
           >
             <option value="all">Tous statuts</option>
             <option value="open">Ouvert</option>
@@ -150,7 +150,7 @@ export function AlertsList({ limit, filterType = 'all', filterStatus = 'all' }: 
             <li key={alert.id}>
               <div
                 className={cn(
-                  'flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 transition hover:bg-slate-50 hover:shadow-sm',
+                  'flex items-start gap-3 rounded-2xl border border-border bg-white p-3 transition hover:bg-muted/50 hover:shadow-sm',
                   alert.status === 'resolved' && 'opacity-50'
                 )}
                 role="alert"
@@ -175,13 +175,13 @@ export function AlertsList({ limit, filterType = 'all', filterStatus = 'all' }: 
                       />
                       {TYPE_LABELS[alert.type]}
                     </Badge>
-                    <Badge variant="secondary" className="bg-slate-100 text-slate-600">
+                    <Badge variant="secondary" className="bg-muted text-muted-foreground">
                       {STATUS_LABELS[alert.status]}
                     </Badge>
                   </div>
-                  <h4 className="mt-1 text-sm font-medium text-slate-900">{alert.title}</h4>
-                  <p className="text-xs text-slate-500">{alert.description}</p>
-                  <time className="mt-2 block text-xs tabular-nums text-slate-500">
+                  <h4 className="mt-1 text-sm font-medium text-foreground">{alert.title}</h4>
+                  <p className="text-xs text-muted-foreground">{alert.description}</p>
+                  <time className="mt-2 block text-xs tabular-nums text-muted-foreground">
                     {alert.date}
                   </time>
                 </div>
@@ -192,17 +192,17 @@ export function AlertsList({ limit, filterType = 'all', filterStatus = 'all' }: 
       </ul>
 
       {filtered.length === 0 && (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-8 text-center">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <BellRing className="h-5 w-5" aria-hidden="true" />
           </span>
-          <p className="text-sm text-slate-500">Aucune alerte</p>
+          <p className="text-sm text-muted-foreground">Aucune alerte</p>
         </div>
       )}
 
       <Button
         variant="outline"
-        className="w-full border-slate-200 bg-white focus-visible:ring-indigo-600"
+        className="w-full border-border bg-white focus-visible:ring-primary"
         aria-label="Voir toutes les alertes"
       >
         Voir toutes les alertes

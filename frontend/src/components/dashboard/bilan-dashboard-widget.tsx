@@ -34,13 +34,13 @@ export function BilanDashboardWidget({
   const isPositive = netWorth >= 0;
 
   return (
-    <Card className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+    <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Landmark className="h-4 w-4" aria-hidden="true" />
           </span>
-          <CardTitle className="text-slate-900">Bilan</CardTitle>
+          <CardTitle className="text-foreground">Bilan</CardTitle>
         </div>
         <Badge
           variant={isPositive ? 'success' : 'error'}
@@ -61,28 +61,28 @@ export function BilanDashboardWidget({
       </CardHeader>
       <CardContent>
         <div className="mb-4 grid grid-cols-3 gap-3">
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="rounded-xl bg-muted/50 p-3">
             <div className="flex items-center gap-1.5">
-              <WalletCards className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Actif</p>
+              <WalletCards className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">Actif</p>
             </div>
-            <p className="mt-1 text-sm font-bold tabular-nums text-indigo-600">
+            <p className="mt-1 text-sm font-bold tabular-nums text-primary">
               {formatFrenchCurrency(actif)}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="rounded-xl bg-muted/50 p-3">
             <div className="flex items-center gap-1.5">
-              <Landmark className="h-3.5 w-3.5 text-violet-600" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Passif</p>
+              <Landmark className="h-3.5 w-3.5 text-[#8F6B1F]" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">Passif</p>
             </div>
-            <p className="mt-1 text-sm font-bold tabular-nums text-violet-600">
+            <p className="mt-1 text-sm font-bold tabular-nums text-[#8F6B1F]">
               {formatFrenchCurrency(passif)}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="rounded-xl bg-muted/50 p-3">
             <div className="flex items-center gap-1.5">
-              <Scale className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-              <p className="text-xs text-slate-500">Net</p>
+              <Scale className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">Net</p>
             </div>
             <p
               className={cn(
@@ -107,7 +107,7 @@ export function BilanDashboardWidget({
           href={href}
           aria-label="Voir le bilan complet"
           className={cn(
-            'mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2'
+            'mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm transition hover:bg-muted/50 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2'
           )}
         >
           Voir le bilan complet

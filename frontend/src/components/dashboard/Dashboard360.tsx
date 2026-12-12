@@ -37,8 +37,8 @@ export function Dashboard360() {
     <div className="space-y-6" role="main" aria-label="Tableau de bord">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">Tableau de bord</h2>
-          <p className="text-sm text-slate-500">Vue d&apos;ensemble de votre activité comptable</p>
+          <h2 className="font-display text-[28px] font-bold leading-tight tracking-tight text-foreground">Tableau de bord</h2>
+          <p className="text-sm text-muted-foreground">Vue d&apos;ensemble de votre activité comptable</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-44 sm:w-48">
@@ -47,7 +47,7 @@ export function Dashboard360() {
             onValueChange={setPeriod}
             label="Période"
             aria-label="Sélectionner la période"
-            className="border-slate-200 bg-white focus-visible:ring-indigo-600"
+            className="border-border bg-white focus-visible:ring-primary"
           >
             {PERIODS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -61,7 +61,7 @@ export function Dashboard360() {
             onClick={() => setShowAlerts(!showAlerts)}
             aria-expanded={showAlerts}
             aria-controls="alerts-section"
-            className="focus-visible:ring-indigo-600"
+            className="focus-visible:ring-primary"
           >
             Alertes
           </Button>
@@ -71,9 +71,9 @@ export function Dashboard360() {
       <MetricsCards metrics={metrics} />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md md:col-span-2">
+        <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md md:col-span-2">
           <CardHeader>
-            <CardTitle className="text-slate-900">Flux de trésorerie</CardTitle>
+            <CardTitle className="text-foreground">Flux de trésorerie</CardTitle>
           </CardHeader>
           <CardContent>
             <CashFlowChart period={period} />
@@ -81,9 +81,9 @@ export function Dashboard360() {
         </Card>
 
         {showAlerts && (
-          <Card id="alerts-section" className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md md:col-span-1">
+          <Card id="alerts-section" className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md md:col-span-1">
             <CardHeader>
-              <CardTitle className="text-slate-900">Alertes récentes</CardTitle>
+              <CardTitle className="text-foreground">Alertes récentes</CardTitle>
             </CardHeader>
             <CardContent>
               <AlertsList limit={5} />
@@ -93,40 +93,40 @@ export function Dashboard360() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
-            <CardTitle className="text-slate-900">Revenus vs Dépenses</CardTitle>
+            <CardTitle className="text-foreground">Revenus vs Dépenses</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-emerald-500" aria-hidden="true" />
-                  <span className="text-slate-700">Revenus</span>
+                  <div className="h-3 w-3 rounded-full bg-[#0E7A5F]" aria-hidden="true" />
+                  <span className="text-foreground">Revenus</span>
                 </div>
-                <span className="font-medium tabular-nums text-slate-900">{formatFrenchCurrency(45200)}</span>
+                <span className="font-medium tabular-nums text-foreground">{formatFrenchCurrency(45200)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-rose-500" aria-hidden="true" />
-                  <span className="text-slate-700">Dépenses</span>
+                  <div className="h-3 w-3 rounded-full bg-[#C9973F]" aria-hidden="true" />
+                  <span className="text-foreground">Dépenses</span>
                 </div>
-                <span className="font-medium tabular-nums text-slate-900">{formatFrenchCurrency(28750)}</span>
+                <span className="font-medium tabular-nums text-foreground">{formatFrenchCurrency(28750)}</span>
               </div>
-              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+              <div className="flex items-center justify-between border-t border-border pt-4">
                 <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-indigo-500" aria-hidden="true" />
-                  <span className="text-slate-700">TVA Due</span>
+                  <div className="h-3 w-3 rounded-full bg-primary/100" aria-hidden="true" />
+                  <span className="text-foreground">TVA Due</span>
                 </div>
-                <span className="font-medium tabular-nums text-slate-900">{formatFrenchCurrency(7450)}</span>
+                <span className="font-medium tabular-nums text-foreground">{formatFrenchCurrency(7450)}</span>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md">
+        <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
-            <CardTitle className="text-slate-900">Dernières transactions</CardTitle>
+            <CardTitle className="text-foreground">Dernières transactions</CardTitle>
           </CardHeader>
           <CardContent>
             <RecentTransactions />
@@ -151,8 +151,8 @@ function RecentTransactions() {
       {transactions.map((t) => (
         <li key={t.id} className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-slate-900">{t.label}</p>
-            <p className="text-xs tabular-nums text-slate-500">{t.date}</p>
+            <p className="text-sm font-medium text-foreground">{t.label}</p>
+            <p className="text-xs tabular-nums text-muted-foreground">{t.date}</p>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant={t.type === 'credit' ? 'success' : 'destructive'}>

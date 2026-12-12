@@ -118,9 +118,9 @@ function TrendIndicator({
 }) {
   if (!trend) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100">
-          <span className="h-2.5 w-px bg-slate-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-muted">
+          <span className="h-2.5 w-px bg-muted-foreground" aria-hidden="true" />
         </span>
         <span>—</span>
       </span>
@@ -133,7 +133,7 @@ function TrendIndicator({
       ? "bg-emerald-50 text-emerald-700"
       : trend.direction === "down"
         ? "bg-rose-50 text-rose-700"
-        : "bg-slate-100 text-slate-600";
+        : "bg-muted text-muted-foreground";
   const Icon =
     trend.direction === "up"
       ? TrendingUp
@@ -166,7 +166,7 @@ function KpiSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Chargement des indicateurs">
       {[0, 1, 2].map((item) => (
-        <div key={item} className="h-32 animate-pulse rounded-xl bg-slate-100" />
+        <div key={item} className="h-32 animate-pulse rounded-xl bg-muted" />
       ))}
     </div>
   );
@@ -254,17 +254,17 @@ export function FinancialKpis({
 
   return (
     <Card
-      className={cn("relative overflow-hidden rounded-2xl border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md", className)}
+      className={cn("relative overflow-hidden rounded-2xl border-border bg-white shadow-sm transition-shadow hover:shadow-md", className)}
       aria-busy={isLoading || isFetching || undefined}
     >
       <CardHeader className="space-y-3 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Activity className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Performance
               </p>
               <h3 className="text-lg font-semibold tracking-tight">
@@ -275,13 +275,13 @@ export function FinancialKpis({
 
           {isFetching && (
             <RefreshCw
-              className="h-4 w-4 animate-spin text-indigo-600"
+              className="h-4 w-4 animate-spin text-primary"
               aria-label="Actualisation en cours"
             />
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
             Dernière mise à jour :{" "}
@@ -302,50 +302,50 @@ export function FinancialKpis({
               "rounded-xl border border-dashed p-5 text-center",
               error
                 ? "border-rose-200 bg-rose-50"
-                : "border-slate-200 bg-slate-50",
+                : "border-border bg-muted/50",
             )}
           >
             <Activity
               className={cn(
                 "mx-auto h-7 w-7",
-                error ? "text-rose-500" : "text-slate-400",
+                error ? "text-rose-500" : "text-muted-foreground",
               )}
               aria-hidden="true"
             />
-            <p className="mt-2 text-sm font-medium text-slate-700">
+            <p className="mt-2 text-sm font-medium text-foreground">
               {error
                 ? "Impossible de charger les indicateurs."
                 : "Aucune donnée financière disponible."}
             </p>
             {error && (
-              <p className="mt-1 text-xs text-slate-500">{error.message}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{error.message}</p>
             )}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Activity className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <TrendIndicator trend={kpis.liquidityTrend} />
               </div>
               <div className="mt-4">
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-muted-foreground">
                   Liquidité
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-slate-950">
+                <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                   {kpis.liquidity === undefined
                     ? "—"
                     : `${kpis.liquidity.toFixed(2)} x`}
                 </p>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Actif / passif exigible
               </p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                  className="h-full rounded-full bg-primary/100 transition-all duration-500"
                   style={{
                     width: `${Math.min(
                       100,
@@ -354,47 +354,47 @@ export function FinancialKpis({
                   }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-[11px] text-muted-foreground">
                 {kpis.liquidityTrend?.hasPrevious
                   ? "Évolution vs période précédente"
                   : `Position vs cible ${LIQUIDITY_TARGET.toFixed(1)} x`}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-50 text-violet-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <TrendIndicator trend={kpis.solvencyTrend} isPercentage />
               </div>
               <div className="mt-4">
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-muted-foreground">
                   Solvabilité
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-slate-950">
+                <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                   {kpis.solvency === undefined
                     ? "—"
                     : formatPercentage(kpis.solvency * 100)}
                 </p>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Capitaux propres / actif total
               </p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                  className="h-full rounded-full bg-primary/100 transition-all duration-500"
                   style={{ width: `${Math.min(100, Math.max(0, (kpis.solvency ?? 0) * 100))}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-[11px] text-muted-foreground">
                 {kpis.solvencyTrend?.hasPrevious
                   ? "Évolution vs période précédente"
                   : `Position vs cible ${formatPercentage(SOLVENCY_TARGET * 100)}`}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span
                   className={cn(
@@ -415,7 +415,7 @@ export function FinancialKpis({
                       ? "bg-rose-50 text-rose-700"
                       : kpis.result > 0
                         ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-600",
+                        : "bg-muted text-muted-foreground",
                   )}
                 >
                   {kpis.result < 0 ? (
@@ -433,23 +433,23 @@ export function FinancialKpis({
                 </span>
               </div>
               <div className="mt-4">
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-muted-foreground">
                   Résultat
                 </p>
                 <p
                   className={cn(
                     "mt-1 text-2xl font-bold tabular-nums tracking-tight",
-                    kpis.result < 0 ? "text-rose-700" : "text-slate-950",
+                    kpis.result < 0 ? "text-rose-700" : "text-foreground",
                   )}
                 >
                   {formatCurrency(kpis.result, currency)}
                 </p>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Actif moins passif · couverture{" "}
                 {formatPercentage(kpis.progress)}
               </p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
                   className={cn(
                     "h-full rounded-full transition-all duration-500",
@@ -458,7 +458,7 @@ export function FinancialKpis({
                   style={{ width: `${kpis.progress}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-[11px] text-muted-foreground">
                 {kpis.isBalanced
                   ? "Bilan équilibré"
                   : "Écart à régulariser"}

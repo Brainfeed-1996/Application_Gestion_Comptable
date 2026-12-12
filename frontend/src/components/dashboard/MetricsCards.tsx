@@ -18,11 +18,11 @@ interface MetricsCardsProps {
 }
 
 const PASTILLE_CLASSES: Record<Metric['color'], string> = {
-  default: 'bg-indigo-50 text-indigo-600',
+  default: 'bg-primary/10 text-primary',
   success: 'bg-emerald-50 text-emerald-600',
   warning: 'bg-amber-50 text-amber-600',
   destructive: 'bg-rose-50 text-rose-600',
-  info: 'bg-violet-50 text-violet-600',
+  info: 'bg-[#C9973F]/10 text-[#8F6B1F]',
 };
 
 export function MetricsCards({ metrics }: MetricsCardsProps) {
@@ -31,10 +31,10 @@ export function MetricsCards({ metrics }: MetricsCardsProps) {
       {metrics.map((metric) => (
         <Card
           key={metric.label}
-          className="rounded-2xl border-slate-200/80 shadow-sm transition-shadow hover:shadow-md"
+          className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md"
         >
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium text-slate-500">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               {metric.label}
             </CardTitle>
             <span
@@ -48,13 +48,13 @@ export function MetricsCards({ metrics }: MetricsCardsProps) {
             </span>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+            <div className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
               {formatFrenchCurrency(metric.value)}
             </div>
             {metric.change !== undefined && (
               <p className={cn('text-xs mt-1 tabular-nums', metric.change >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
                 {metric.change >= 0 ? '↑' : '↓'} {Math.abs(metric.change)}%
-                <span className="text-slate-500 ml-1">vs période précédente</span>
+                <span className="text-muted-foreground ml-1">vs période précédente</span>
               </p>
             )}
           </CardContent>

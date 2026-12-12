@@ -1,6 +1,20 @@
 "use client";
 
-import { getChartColor } from "@/lib/utils/charts";
+/* Palette v2 vert cabinet / or, déclinée en nuances chaudes. */
+const CHART_PALETTE = [
+  "#0E7A5F",
+  "#C9973F",
+  "#5FA88F",
+  "#D9B26A",
+  "#0B5C47",
+  "#B07D2B",
+  "#8FC1AE",
+  "#E3C98F",
+];
+
+function getChartColor(index: number): string {
+  return CHART_PALETTE[index % CHART_PALETTE.length];
+}
 
 interface PieChartProps {
   data: { label: string; value: number }[];
@@ -20,7 +34,7 @@ export default function PieChart({
   if (!data || data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
+        className="flex items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-sm text-muted-foreground"
         style={{ height }}
       >
         Aucune donnée
@@ -32,7 +46,7 @@ export default function PieChart({
   if (total === 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
+        className="flex items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-sm text-muted-foreground"
         style={{ height }}
       >
         Total nul
@@ -122,13 +136,13 @@ export default function PieChart({
       {/* Legend */}
       <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2">
         {slices.map((s, i) => (
-          <li key={i} className="flex items-center gap-1.5 text-xs text-slate-700">
+          <li key={i} className="flex items-center gap-1.5 text-xs text-foreground">
             <span
               className="inline-block h-3 w-3 rounded-[4px]"
               style={{ backgroundColor: s.color }}
             />
             {s.label}
-            <span className="tabular-nums text-slate-500">
+            <span className="tabular-nums text-muted-foreground">
               ({s.value.toLocaleString("fr-FR")} - {s.percent}%)
             </span>
           </li>
