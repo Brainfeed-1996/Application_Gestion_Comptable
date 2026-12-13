@@ -3,8 +3,9 @@
 Ce dossier contient les scripts et la configuration pour créer un exécutable Windows autonome (`Application_Comptable.exe`) qui embarque :
 
 - **Backend FastAPI** (uvicorn) avec base SQLite locale
-- **Frontend Next.js standalone** servi par un runtime Node.js embarqué (`node.exe`)
+- **Frontend Next.js standalone** (v2 : visuel cabinet vert/or) servi par un runtime Node.js embarqué (`node.exe`)
 - **Données démo** seedées automatiquement au premier lancement
+- **Mode v2 sans connexion** : aucune dépendance réseau externe requise au runtime
 
 ## Architecture de l'exécutable
 
@@ -82,19 +83,21 @@ powershell -ExecutionPolicy Bypass -File build_exe.ps1
 
 L'exécutable final est copié dans :
 ```
-E:\Application_Gestion_Comptable-main\dist_exe\Application_Comptable.exe
+C:\Users\SCOTT_~1\AppData\Local\Temp\kilo\repo-push\dist_exe\Application_Comptable.exe
 ```
 
-### Build produit (référence)
+### Build produit v2 (référence)
 
 | Attribut | Valeur |
 |----------|--------|
 | Fichier | `dist_exe\Application_Comptable.exe` |
-| Taille | **80.18 MB** (84 079 894 octets) |
-| SHA256 | `36E3A14A5144DF1F2AE52B39620196FBB32A07A80F4C1D07DD49DA2CAC02DB1E` |
-| Port détecté | 8000-8137 (auto, premier libre) |
+| Version | v2 (visuel cabinet vert/or, sans connexion requise) |
+| Date de build | 2026-12-13 |
+| Taille | **79.76 MB** (83 633 491 octets) |
+| SHA256 | `782B2D4A0F53290A4F7D057325D056291D3E696713A8E6D01F3103AD8200BE8E` |
+| Port détecté | 8000-8137 (auto, premier libre ; utiliser --port 18099 si 8000 occupé) |
 
-> **Limite GitHub** : 80.25 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution à un ami, déposez l'exe comme **GitHub Release Asset** (pas de commit dans le dépôt). Ne commitez pas le .exe.
+> **Limite GitHub** : 79.76 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release v1.1.0 avec asset exe + SHA256SUMS). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
 
 Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
 
