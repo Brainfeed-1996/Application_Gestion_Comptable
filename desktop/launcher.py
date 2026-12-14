@@ -42,7 +42,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("launcher")
 
-APP_VERSION = "2.1.3"
+APP_VERSION = "2.2.0"
 
 
 def setup_file_logging() -> Path:

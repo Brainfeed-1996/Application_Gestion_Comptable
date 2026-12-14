@@ -2502,3 +2502,87 @@ Log PyInstaller conservé dans `%TEMP%`.
 - Exe non signé → SmartScreen (documenté, contournable utilisateur).
 - Verrou double-lancement : corrigé (`8da47f4`) et vérifié au re-smoke
   (voir ci-dessus).
+
+## Tranche 11 — Vague « application parfaite » : analytics, facture pro FR, échéancier/relances, stats client, cash-flow réel (2026-12-14)
+
+### Backend
+
+- `edcb207` : endpoints agrégés `/stats/overview`, `/stats/transactions-by-category`,
+  `/stats/transactions-by-month?months=12` (borné 1..24, mois à zéro),
+  `/stats/invoices-by-status` — montants JSON en nombres (jamais Decimal-as-string),
+  `amount` reste une magnitude positive, le signe est porté par `direction`.
+- `69a665d` : `/stats/transactions-by-month` portable SQLite — agrégation Python
+  par clé `YYYY-MM` (remplace `date_trunc` PostgreSQL qui levait un 500
+  « no such function » en réel).
+- `c52eddd` : lignes de facture persistées — table `invoice_items`,
+  `Invoice.items` (cascade delete-orphan, tri `sort_order,id`), totaux ligne
+  calculés (`total_ht`, `vat_amount`, `total_ttc`), totaux facture recalculés
+  à la création, réponse `items[]` exposée sans casser les champs existants.
+- `6fe7417` : `GET /clients/{id}/stats` (CA TTC/HT, encaissé, encours, impayés
+  échus, nombre de factures, délai moyen de paiement, dernière facture) —
+  rattachement par `customer_name` (trim + insensible à la casse, pas de FK).
+
+### Frontend
+
+- `643081f` : densité layout — shells flex pleine hauteur (sidebar sticky
+  `w-60`, `main` pleine largeur `p-4/md:p-6`, footer en flux une ligne),
+  classe opt-in `.table-dense`, nav Échéancier/Relances/Cash-flow.
+- `b46d09c` : analytics transactions (KPI strip, donuts revenus/dépenses par
+  catégorie, barres cash-flow par mois) avec repli par agrégation locale si
+  `/stats/*` échoue ; camembert bilan actif/passif après calcul.
+  `Math.abs()` défensif sur les totaux (`stats-api.ts`).
+- `5b7a3a1` : dashboard d'accueil piloté par les données (KPI `/stats`,
+  cash-flow 6 mois, donut dépenses, statuts factures, actions rapides),
+  repli par widget.
+- `e441e87` : document facture/devis professionnel A4 partagé
+  (`components/invoices/invoice-document.tsx`) — en-tête vendeur réel
+  (`GET /organizations/`, rien inventé), tableau détaillé, TVA ventilée par
+  taux, reste dû, mentions légales FR : SIREN indépendant du SIRET, escompte
+  « néant » par défaut, pénalités BCE+10 (plancher 3× taux légal), indemnité
+  forfaitaire 40 € ; `@page A4 12mm`, impression propre.
+- `045a422` : page échéancier trésorerie (horizons 30/60/90 j, projection
+  3 scénarios `/roadmap/cashflow/projection`, export CSV `;` UTF-8 BOM) et
+  page relances impayés (`/roadmap/relances`) + courrier de relance imprimable.
+- `ab7e00a` : statistiques client sur la fiche (`/clients/{id}/stats`) —
+  pas de badges en liste (évite N+1, `GET /clients` ne porte aucun champ stats).
+- `0a83869`, `5e3c173`, `a71602b` : lecture thème tolérante (anti-crash
+  `JSON.parse`), formateurs monétaires tolérants string/null/NaN, densité
+  `ui/table`+`ui/card`, cash-flow réel (`/reports/cashflow` — suppression des
+  montants codés en dur 45 200/28 750/16 450 €) et retrait des wrappers
+  `<DashboardLayout>` doublons (cash-flow, alerts).
+
+### Vérifications (intégration root, toutes prouvées)
+
+- Backend clone : pytest **290 passed** (276 + 10 stats + 1 invoice-items +
+  3 stats client), `ruff check app/` vert, `py_compile desktop/launcher.py` OK.
+- Frontend mirror NTFS : `tsc --noEmit` 0, ESLint fichiers touchés 0
+  (lint complet : warnings préexistants uniquement, exit 0), Jest **8/8**,
+  `next build` vert (43 pages dont `/echeancier`, `/relances`, `/cash-flow`).
+- Stack dev : frontend :3000 redémarré sur le nouveau build — attention,
+  les rewrites Next sont figées au build dans `routes-manifest.json` :
+  build sans `BACKEND_URL` = proxy figé sur `localhost:8000` (404 uvicorn
+  étrangers), rebuild avec `BACKEND_URL=http://127.0.0.1:8001` requis.
+  Smoke proxy réel : `/stats/*`, `/reports/cashflow`, pages
+  dashboard/transactions/échéancier/relances/cash-flow/alerts en 200,
+  E2E CRUD proxy **0 échec**.
+- API réelle (direct :8001 + proxy) : `/stats/transactions-by-month` 200
+  après fix SQLite ; POST facture avec lignes → totaux recalculés
+  (250,00 HT + 42,75 TVA = 292,75 TTC sur le cas de test) ; stats client
+  cohérentes avec les factures créées.
+
+### Artefact
+
+- Exe v2.2.0 rebuild depuis le clone (`desktop\build_exe.ps1`) — taille et
+  SHA256 consignés dans `desktop/README_DESKTOP.md` (build de release).
+
+### Reste (vague 2+)
+
+- Import de relevé bancaire CSV + rapprochement semi-automatique ;
+  sauvegarde/restauration SQLite depuis l'UI ; catalogue produits ;
+  génération des récurrents ; préparation PA/Factur-X (obligations
+  2026-09-01 réception / 2027-09-01 émission PME) ; boutons d'entrée
+  print devis/transactions depuis leurs listes ; select méthode de
+  paiement côté UI paiements ; Jest/E2E en CI ; mypy progressif ;
+  Alembic initiale ; 2FA/OAuth backend ; partie double réelle.
+- CD inchangé : secrets `DEV/STAGING/PROD_*` absents → déploiement SSH
+  en échec attendu après push GHCR (pattern prouvé v2.1.2/v2.1.3).
