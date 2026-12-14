@@ -16,6 +16,7 @@ from app.api.v1.endpoints.payments import router as payments_router
 from app.api.v1.endpoints.quotes import router as quotes_router
 from app.api.v1.endpoints.reports import router as reports_router
 from app.api.v1.endpoints.roadmap_modules import router as roadmap_router
+from app.api.v1.endpoints.stats import router as stats_router
 from app.api.v1.endpoints.system import router as system_router
 from app.api.v1.endpoints.taxes import router as taxes_router
 from app.api.v1.endpoints.transactions import router as transactions_router
@@ -39,6 +40,7 @@ api_router.include_router(payment_methods_router)
 api_router.include_router(quotes_router)
 api_router.include_router(reports_router)
 api_router.include_router(roadmap_router)
+api_router.include_router(stats_router)
 api_router.include_router(system_router)
 api_router.include_router(taxes_router)
 api_router.include_router(transactions_router)
