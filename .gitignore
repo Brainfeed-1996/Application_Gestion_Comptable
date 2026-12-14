@@ -31,3 +31,7 @@ desktop/dist/
 frontend/tsconfig.tsbuildinfo
 .pytest_cache/
 __pycache__/
+backend/.ruff_cache/
+backend/.mypy_cache/
+backend/htmlcov/
+backend/.coverage
