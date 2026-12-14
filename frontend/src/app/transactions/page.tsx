@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useTransactions } from "@/hooks/use-transactions";
 import type { Transaction } from "@/types/transaction";
@@ -43,6 +43,10 @@ export default function TransactionsPage() {
       setTransactions(result.items);
     }
   }, [fetchAll, search, filterType, filterCategory, filterAccount]);
+
+  useEffect(() => {
+    handleSearch();
+  }, [handleSearch]);
 
   const handleQuickAddSubmit = useCallback(
     async (data: TransactionFormData) => {
