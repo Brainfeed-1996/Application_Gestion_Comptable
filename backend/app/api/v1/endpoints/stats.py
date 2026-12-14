@@ -207,31 +207,32 @@ async def transactions_by_month(
     monthly_sums = {}
     for offset in range(months - 1, -1, -1):
         m_start = _add_months(current_month_start, -offset)
-        _add_months(m_start, 1)
         monthly_sums[m_start.strftime("%Y-%m")] = {"income": Decimal("0"), "expense": Decimal("0")}
 
+    # Aggregation en Python (pas de date_trunc : PostgreSQL seulement, or
+    # la base produit est SQLite). Volumes locaux faibles, sur cout negligeable.
     rows = (
         await db.execute(
             select(
                 Transaction.direction,
-                func.coalesce(func.sum(Transaction.amount), 0),
-                func.date_trunc("month", Transaction.transaction_date).label("month_start"),
-            )
-            .where(
+                Transaction.amount,
+                Transaction.transaction_date,
+            ).where(
                 Transaction.organization_id == org_id,
                 Transaction.deleted_at.is_(None),
                 Transaction.status == "posted",
                 Transaction.transaction_date >= _add_months(current_month_start, -(months - 1)),
                 Transaction.transaction_date < _add_months(current_month_start, 1),
             )
-            .group_by(Transaction.direction, func.date_trunc("month", Transaction.transaction_date))
         )
     ).all()
 
-    for direction, total, month_start in rows:
-        key = month_start.strftime("%Y-%m")
+    for direction, amount, tx_date in rows:
+        if tx_date is None:
+            continue
+        key = f"{tx_date.year:04d}-{tx_date.month:02d}"
         if key in monthly_sums:
-            value = Decimal(str(total or 0))
+            value = Decimal(str(amount or 0))
             if direction == "credit":
                 monthly_sums[key]["income"] += value
             elif direction == "debit":
