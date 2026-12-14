@@ -42,7 +42,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("launcher")
 
-APP_VERSION = "2.1.2"
+APP_VERSION = "2.1.3"
 
 
 def setup_file_logging() -> Path:
@@ -588,12 +588,25 @@ class FrontendProxyMiddleware:
                         }
                     )
                     response_started = True
+                    # Chaque chunk sauf le dernier doit porter more_body=True :
+                    # sans cela uvicorn prend le premier chunk pour la fin,
+                    # les suivants lèvent « Unexpected ASGI message ...
+                    # after response already completed » et la page est
+                    # tronquée en plein navigateur (erreurs en cascade).
                     async for chunk in response.aiter_bytes():
                         if chunk:
-                            await send({"type": "http.response.body", "body": chunk})
+                            await send(
+                                {"type": "http.response.body", "body": chunk, "more_body": True}
+                            )
+                    await send({"type": "http.response.body", "body": b"", "more_body": False})
         except Exception as exc:
             logger.error(f"Erreur proxy frontend vers Next.js ({method} {path}): {exc}")
-            if not response_started:
+            if response_started:
+                try:
+                    await send({"type": "http.response.body", "body": b"", "more_body": False})
+                except Exception:
+                    pass
+            else:
                 error_body = b"Frontend temporairement indisponible"
                 await send(
                     {
