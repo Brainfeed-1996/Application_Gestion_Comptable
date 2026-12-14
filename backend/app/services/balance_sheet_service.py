@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any, ClassVar
@@ -11,6 +13,82 @@ from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import NotFoundException, ValidationException
 from app.models.balance_sheet import BalanceSheetDraft, BalanceSheetItem, BalanceSheetTemplate
+
+BILAN_CATEGORY_LABELS: dict[str, str] = {
+    "actif": "Actif",
+    "passif": "Passif",
+    "capitaux_propres": "Capitaux propres",
+}
+
+_BILAN_CATEGORY_ALIASES: dict[str, str] = {
+    "asset": "actif",
+    "actif": "actif",
+    "liability": "passif",
+    "passif": "passif",
+    "equity": "capitaux_propres",
+    "capitaux": "capitaux_propres",
+    "capitaux_propres": "capitaux_propres",
+}
+
+
+def normalize_bilan_category(category: Any) -> str:
+    key = str(category or "").strip().lower()
+    return _BILAN_CATEGORY_ALIASES.get(key, key or "actif")
+
+
+def build_categories_payload(draft_id: Any, items: Any) -> dict[str, Any]:
+    safe_items = list(items) if isinstance(items, (list, tuple)) else []
+    groups: dict[str, dict[str, Any]] = {}
+    for cat in ("actif", "passif", "capitaux_propres"):
+        groups[cat] = {
+            "category": cat,
+            "label": BILAN_CATEGORY_LABELS[cat],
+            "accounts": [],
+            "total": Decimal("0"),
+        }
+    for item in safe_items:
+        cat = normalize_bilan_category(getattr(item, "category", "actif"))
+        if cat not in groups:
+            groups[cat] = {
+                "category": cat,
+                "label": str(cat),
+                "accounts": [],
+                "total": Decimal("0"),
+            }
+        amount = Decimal(str(getattr(item, "amount", 0) or 0))
+        groups[cat]["accounts"].append(item)
+        groups[cat]["total"] += amount
+    ordered = [groups[c] for c in ("actif", "passif", "capitaux_propres") if c in groups]
+    ordered += [g for c, g in groups.items() if c not in ("actif", "passif", "capitaux_propres")]
+    return {"draft_id": draft_id, "groups": ordered}
+
+
+def build_draft_csv(draft: Any, items: Any) -> str:
+    safe_items = list(items) if isinstance(items, (list, tuple)) else []
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
+    writer.writerow(["Bilan", str(getattr(draft, "name", "") or "")])
+    writer.writerow(["Exercice", str(getattr(draft, "fiscal_year", "") or "")])
+    writer.writerow([])
+    writer.writerow(["Categorie", "Code compte", "Nom du compte", "Montant", "Calcule"])
+    totals: dict[str, Decimal] = {}
+    for item in safe_items:
+        cat = normalize_bilan_category(getattr(item, "category", "actif"))
+        label = BILAN_CATEGORY_LABELS.get(cat, cat)
+        amount = Decimal(str(getattr(item, "amount", 0) or 0))
+        totals[cat] = totals.get(cat, Decimal("0")) + amount
+        writer.writerow([
+            label,
+            str(getattr(item, "account_code", "") or ""),
+            str(getattr(item, "account_name", "") or ""),
+            str(amount),
+            "oui" if getattr(item, "is_calculated", False) else "non",
+        ])
+    writer.writerow([])
+    for cat in ("actif", "passif", "capitaux_propres"):
+        if cat in totals:
+            writer.writerow([f"Total {BILAN_CATEGORY_LABELS[cat]}", "", "", str(totals[cat]), ""])
+    return buffer.getvalue()
 
 
 class BalanceSheetCalculationService:
@@ -55,19 +133,19 @@ class BalanceSheetCalculationService:
             category = item.category
             account_code = item.account_code
 
-            if category == "asset":
+            if category in ("asset", "actif"):
                 totals["actif"]["total"] += amount
                 cat_name = self._get_actif_category(account_code)
                 if cat_name:
                     totals["actif"]["categories"].setdefault(cat_name, Decimal("0"))
                     totals["actif"]["categories"][cat_name] += amount
-            elif category == "liability":
+            elif category in ("liability", "passif"):
                 totals["passif"]["total"] += amount
                 cat_name = self._get_passif_category(account_code)
                 if cat_name:
                     totals["passif"]["categories"].setdefault(cat_name, Decimal("0"))
                     totals["passif"]["categories"][cat_name] += amount
-            elif category == "equity":
+            elif category in ("equity", "capitaux_propres", "capitaux"):
                 totals["capitaux_propres"]["total"] += amount
                 cat_name = self._get_equite_category(account_code)
                 if cat_name:
@@ -393,14 +471,22 @@ class BalanceSheetTemplateService:
         for t in result.scalars().all():
             t.is_default = False
 
-    async def get_default_template(self) -> BalanceSheetTemplate | None:
-        query = select(BalanceSheetTemplate).where(
-            BalanceSheetTemplate.organization_id.in_([self.org_id, None]),
-            BalanceSheetTemplate.is_default.is_(True),
-            BalanceSheetTemplate.is_active.is_(True),
+    async def get_default_template(self) -> BalanceSheetTemplate:
+        query = (
+            select(BalanceSheetTemplate)
+            .where(
+                BalanceSheetTemplate.organization_id.in_([self.org_id, None]),
+                BalanceSheetTemplate.is_default.is_(True),
+                BalanceSheetTemplate.is_active.is_(True),
+            )
+            .order_by(BalanceSheetTemplate.created_at.asc(), BalanceSheetTemplate.name)
+            .limit(1)
         )
         result = await self.db.execute(query)
-        return result.scalar_one_or_none()
+        template = result.scalars().first()
+        if template is None:
+            raise NotFoundException("Default template not found")
+        return template
 
     async def create_default_templates(self) -> list[BalanceSheetTemplate]:
         templates = []
@@ -470,19 +556,32 @@ class BalanceSheetTemplateService:
 
     async def _initialize_items_from_template(self, draft: BalanceSheetDraft, template: BalanceSheetTemplate):
         structure = template.structure
-        for side_key, side_data in structure.items():
-            category = "asset" if side_key == "assets" else "liability"
-            for cat in side_data["categories"]:
-                for acc in cat["accounts"]:
-                    item = BalanceSheetItem(
-                        draft_id=draft.id,
-                        category=category,
-                        account_code=acc["code"],
-                        account_name=acc["name"],
-                        amount=Decimal("0"),
-                        is_calculated=False,
-                    )
-                    self.db.add(item)
+        if isinstance(structure, dict):
+            for side_key, side_data in structure.items():
+                if not isinstance(side_data, dict):
+                    continue
+                categories = side_data.get("categories")
+                if not isinstance(categories, list):
+                    continue
+                category = "asset" if side_key == "assets" else "liability"
+                for cat in categories:
+                    if not isinstance(cat, dict):
+                        continue
+                    accounts = cat.get("accounts")
+                    if not isinstance(accounts, list):
+                        continue
+                    for acc in accounts:
+                        if not isinstance(acc, dict) or not acc.get("code"):
+                            continue
+                        item = BalanceSheetItem(
+                            draft_id=draft.id,
+                            category=category,
+                            account_code=str(acc["code"]),
+                            account_name=str(acc.get("name") or acc["code"]),
+                            amount=Decimal("0"),
+                            is_calculated=False,
+                        )
+                        self.db.add(item)
 
         await self.db.flush()
         await self.db.refresh(draft, attribute_names=["items"])
@@ -501,6 +600,93 @@ class BalanceSheetTemplateService:
         if not draft:
             raise NotFoundException("Draft not found")
         return draft
+
+    async def create_item(self, draft_id: UUID, data: dict) -> BalanceSheetItem:
+        draft = await self.get_draft(draft_id)
+        item = BalanceSheetItem(
+            draft_id=draft.id,
+            category=normalize_bilan_category(data.get("category")),
+            account_code=str(data.get("account_code") or ""),
+            account_name=str(data.get("account_name") or ""),
+            amount=Decimal(str(data.get("amount") or 0)),
+            is_calculated=bool(data.get("is_calculated", False)),
+        )
+        if not item.account_code or not item.account_name:
+            raise ValidationException("account_code et account_name sont requis")
+        self.db.add(item)
+        await self.db.flush()
+        await self.db.refresh(item)
+        return item
+
+    async def update_item(self, draft_id: UUID, item_id: UUID, data: dict) -> BalanceSheetItem:
+        draft = await self.get_draft(draft_id)
+        item = next((i for i in (draft.items or []) if i.id == item_id), None)
+        if item is None:
+            raise NotFoundException("Item not found")
+        if data.get("category") is not None:
+            item.category = normalize_bilan_category(data["category"])
+        if data.get("account_code") is not None:
+            item.account_code = str(data["account_code"])
+        if data.get("account_name") is not None:
+            item.account_name = str(data["account_name"])
+        if data.get("amount") is not None:
+            item.amount = Decimal(str(data["amount"]))
+        if data.get("is_calculated") is not None:
+            item.is_calculated = bool(data["is_calculated"])
+        await self.db.flush()
+        await self.db.refresh(item)
+        return item
+
+    async def get_categories(self, draft_id: UUID) -> dict[str, Any]:
+        draft = await self.get_draft(draft_id)
+        return build_categories_payload(draft.id, draft.items or [])
+
+    async def update_category(self, draft_id: UUID, category: str, items_data: list[dict]) -> dict[str, Any]:
+        target = normalize_bilan_category(category)
+        draft = await self.get_draft(draft_id)
+        for item in list(draft.items or []):
+            if normalize_bilan_category(item.category) == target:
+                await self.db.delete(item)
+        await self.db.flush()
+        for raw in items_data or []:
+            if not isinstance(raw, dict) or not raw.get("account_code"):
+                continue
+            self.db.add(
+                BalanceSheetItem(
+                    draft_id=draft.id,
+                    category=target,
+                    account_code=str(raw["account_code"]),
+                    account_name=str(raw.get("account_name") or raw["account_code"]),
+                    amount=Decimal(str(raw.get("amount") or 0)),
+                    is_calculated=bool(raw.get("is_calculated", False)),
+                )
+            )
+        await self.db.flush()
+        await self.db.refresh(draft, attribute_names=["items"])
+        return build_categories_payload(draft.id, draft.items or [])
+
+    async def add_account_to_category(self, draft_id: UUID, category: str, data: dict) -> dict[str, Any]:
+        account_code = str(data.get("account_code") or "")
+        if not account_code:
+            raise ValidationException(
+                "account_code requis (le convertir depuis le compte sélectionné côté client)"
+            )
+        target = normalize_bilan_category(category)
+        await self.create_item(
+            draft_id,
+            {
+                "category": target,
+                "account_code": account_code,
+                "account_name": str(data.get("account_name") or account_code),
+                "amount": data.get("amount") or 0,
+                "is_calculated": False,
+            },
+        )
+        return await self.get_categories(draft_id)
+
+    async def export_draft_csv(self, draft_id: UUID) -> str:
+        draft = await self.get_draft(draft_id)
+        return build_draft_csv(draft, draft.items or [])
 
     async def list_drafts(self, page: int = 1, limit: int = 20, status: str | None = None) -> dict:
         conditions = [
