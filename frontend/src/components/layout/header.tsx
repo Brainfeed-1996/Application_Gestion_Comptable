@@ -50,13 +50,13 @@ export default function Header({ title, onMenuClick }: HeaderProps = {}) {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-[#F7F5F0]/80 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center border-b border-border bg-[#F7F5F0]/80 px-4 backdrop-blur md:px-6">
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="text-xl font-display font-bold tracking-tight text-foreground">
+        <div className="flex items-center gap-4 md:gap-5">
+          <Link href="/dashboard" className="text-lg font-display font-bold tracking-tight text-foreground">
             {title ?? "Comptable"}
           </Link>
-          <nav className="hidden md:flex md:gap-6" aria-label="Principal">
+          <nav className="hidden md:flex md:gap-4" aria-label="Principal">
             {NAV_LINKS.map((link) => {
               const isActive =
                 pathname === link.href || pathname?.startsWith(link.href + "/");
@@ -75,7 +75,7 @@ export default function Header({ title, onMenuClick }: HeaderProps = {}) {
           </nav>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-3">
           <div className="relative">
             <button
               type="button"
@@ -106,7 +106,7 @@ export default function Header({ title, onMenuClick }: HeaderProps = {}) {
             </button>
             {isUserMenuOpen && (
               <div className="absolute right-0 mt-1 w-48 rounded-xl border border-border bg-background py-1 shadow-lg">
-                <span className="block px-4 py-2 text-sm text-muted-foreground">
+                <span className="block px-3 py-1.5 text-sm text-muted-foreground">
                   Mode local — aucun compte requis
                 </span>
               </div>
@@ -150,8 +150,8 @@ export default function Header({ title, onMenuClick }: HeaderProps = {}) {
       </div>
 
       {isMenuOpen && (
-        <div className="border-t border-border py-4 md:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile">
+        <div className="w-full border-t border-border py-2 md:hidden">
+          <nav className="flex flex-col gap-1" aria-label="Mobile">
             {NAV_LINKS.map((link) => {
               const isActive =
                 pathname === link.href || pathname?.startsWith(link.href + "/");
@@ -159,7 +159,7 @@ export default function Header({ title, onMenuClick }: HeaderProps = {}) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-[#0E7A5F] text-white"
                       : "text-foreground hover:bg-accent"

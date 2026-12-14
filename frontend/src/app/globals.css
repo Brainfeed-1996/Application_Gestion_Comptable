@@ -64,6 +64,10 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
   ::selection {
     @apply bg-primary/20 text-foreground;
   }
@@ -87,5 +91,11 @@
   .scrollbar-slim {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .table-dense :where(th, td) {
+    padding: 0.375rem 0.75rem;
+  }
+  .table-dense th {
+    height: auto;
   }
 }
