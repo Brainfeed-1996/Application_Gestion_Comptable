@@ -2270,3 +2270,130 @@ Note : ce document est un document vivant.
   attendant), endpoints backend 2FA/OAuth, persistance des lignes de
   facture, partie double réelle, suppression du saut 307 proxy via un
   montage de routes double-slash côté backend si souhaité.
+
+## Tranche 9 — Bilan sans crash, selects réels, listes visibles, routes manquantes, zéro 307 + exe v2.1.2 (2026-12-14)
+
+### Signalement utilisateur
+
+- Crash `/bilan/new`, sélecteurs de modèles vides, listes invisibles après
+  création, formulaires à UUID texte libre. Travail mené par agents IA
+  parallèles (frontend, backend, exe, roadmap/CI) + intégration root,
+  commits atomiques dans le clone git propre (HEAD tranche 8 `13e8f8a`),
+  le worktree E: servait de source non commitée.
+
+### Causes racines
+
+1. Le backend renvoie les modèles bilan en `structure`
+   (`assets`/`liabilities` -> `categories` -> `accounts`), le frontend
+   attendait `sections[]` : `.length`/`.map` sur `undefined`.
+2. Listes backend en tableaux nus, services frontend attendant une
+   enveloppe `{items}` ; champs snake_case (`current_balance`,
+   `customer_name`) non lus (`undefined` à l'écran).
+3. `InvoiceResponse` ne renvoyait ni `customer_*` ni dates ni totaux
+   persistés ; `PaymentResponse.reference` ignorait `external_id` ;
+   `get_default_template` en `scalar_one_or_none()` -> 500 (prouvé :
+   `:3000/api/v1/balance-sheet/templates/default` = 500 avant correctif).
+4. Six routes bilan appelées par le frontend inexistantes côté backend
+   (catégories/items/export de brouillon) et aucun endpoint
+   `payment-methods` alors que `PaymentCreate.payment_method_id` est une
+   FK non nullable : paiements impossibles via l'API.
+5. Saut 307 proxy différé de la tranche 8 : le rewrite Next retire le
+   slash final, FastAPI répond 307 absolu vers `:8001` (prouvé au curl,
+   slash et sans-slash).
+6. Pages print nouvelles cassées : guillemets absents
+   (`router.push(/invoices/)`), endpoint devis en liste au lieu de
+   `/quotes/{id}`, CSS `@page{}` interprété comme JSX, accents en
+   Latin-1 rejetés par webpack (« stream did not contain valid UTF-8 »).
+
+### Correctifs
+
+- Frontend listes : helper unique `lib/api-list.ts` (`extractList`
+  tableau nu prioritaire + secours `data`/`items`, `normalizePaginated`) ;
+  services transactions/invoices/payments/clients unwrap + mapping
+  snake_case (`customer_name`, `current_balance`), type `Invoice`
+  enrichi `customer_*`.
+- Frontend bilan : `normalizeSections`/`sectionsFromStructure`/
+  `sectionsToStructure` (asset->actif, liability->passif,
+  equity->capitaux_propres), templates/drafts normalisés, gardes
+  `Array.isArray` partout ; export du détail bilan aligné CSV
+  (le backend ne produit pas de PDF, l'UI ne prétend plus le contraire).
+- Frontend selects réels (aucun UUID libre, aucun mock) : comptes dans
+  transaction-form, transactions/new, transactions/[id]/edit et
+  formulaires d'items bilan (nom pré-rempli) ; catégories via
+  `GET /transactions/categories` ; clients dans InvoiceEditor/
+  QuoteEditor ; chargement initial automatique de la liste transactions.
+- Frontend print : pages A4 facture (`useInvoice`, `customer_name`),
+  devis (`GET /quotes/{id}`, lignes `items`/`lines`) et transactions
+  (total de page), typées sans `any`, UTF-8 propre, bouton PDF sur le
+  détail facture.
+- Backend schemas : `InvoiceResponse` expose les champs persistés
+  (`invoice_number`, `customer_*`, dates, sous-totaux) ;
+  `PaymentResponse.reference` via `AliasChoices(reference, external_id)`.
+- Backend bilan : `get_default_template` ordonné + `limit(1)` + 404
+  propre (plus de 500), `_initialize_items_from_template` tolérant aux
+  structures non conformes, alias de catégories acceptés au calcul.
+- Backend routes manquantes : `POST/PUT /balance-sheet/drafts/{id}/items`,
+  `GET/PUT /drafts/{id}/categories[/{category}]`,
+  `POST …/categories/{category}/accounts` (code+nom requis),
+  `GET /drafts/{id}/export` CSV (`;`, totaux par catégorie) ;
+  `GET/POST /payment-methods/` avec seed par défaut au premier GET
+  (carte, virement, espèces, chèque).
+- Backend 307 : `SlashRedirectRewriteMiddleware` — intercepte les
+  307/308 slash-only de Starlette et rejoue la requête en interne
+  (corps en cache, POST préservés) ; plus aucune redirection exposée
+  ni URL `:8001` chez le client, slash et sans-slash confondus.
+- CI : `cd.yml` gagne `permissions: packages: write` (push GHCR refusé
+  prouvé sur le tag v1.1.1) + `fail-fast: false` ;
+  `security.yml` : `npm ci --legacy-peer-deps` aligné sur la CI.
+- Tests : roundtrip CRUD (6), items/catégories/export bilan (7),
+  payment-methods (3), middleware slash-redirect (5) ; script E2E
+  stdlib `scripts/e2e_crud_proxy.py` (18 contrôles, aucun suivi de
+  redirection hors proxy) ; `.gitignore` couvre les caches
+  ruff/mypy et la couverture backend.
+
+### Vérifications (intégration root, toutes prouvées)
+
+- Backend : pytest **276 passed** (255 tranche 8 + 21 nouveaux),
+  `ruff check app/` vert.
+- Frontend (copie NTFS `frontend-check`) : `tsc --noEmit` 0 erreur,
+  ESLint 0 erreur sur les fichiers touchés, `npm run build` vert
+  (routes `/invoices/[id]/print`, `/quotes/[id]/print`,
+  `/transactions/print` présentes), Jest 8/8.
+- Stack redémarrée (`lancer-local.ps1 -Demo`, backend :8001 nouveau
+  code, frontend :3000 nouveau build) : E2E proxy **18/18 PASS**
+  (comptes, catégories, client, transaction visible en liste,
+  facture `customer_name` écho, payment-methods seedés, paiement
+  `reference` écho, templates + default 200 sans 500, draft ->
+  catégories -> item POST/PUT -> export CSV -> suppression 204),
+  zéro 307 ; pages `/bilan/new`, print et `/invoices` en 200.
+- Exe v2.1.2 rebuilt depuis le clone (`desktop\build_exe.ps1`, CWD
+  correct, venv/node_modules TEMP réutilisés) : **83 944 795 octets**,
+  SHA256 `AF987103D43EF98E1BD056CAC7C2B9921FD2B30DF09C0152E72BB59E111EC498`,
+  `--help` OK ; copié dans `dist_exe\` E: (remplace le v1.1.0 du
+  12/12). Smoke port 18099 sur APPDATA isolé : `/health` 200
+  (version launcher 1.0.0, inchangée), `/`, `/login`, `/dashboard`,
+  `/aide`, `/docs` 200 (Next réel, pas la page minimale du launcher),
+  seed 3 comptes, payment-methods seedés, templates/default 200,
+  E2E exe **18/18 PASS** ; arrêt propre, 18099 libéré, :8000 intact.
+- Release : tag `v2.1.2` aligné sur la version produit (les releases
+  v1.1.0/v1.1.1 couvraient les exe v2/v2.1.1) — exe + `SHA256SUMS.txt`
+  en assets, jamais commités (gitignorés).
+
+### Reste
+
+- Relier les pages print devis/transactions depuis leurs listes/détails
+  (routes fonctionnelles, boutons d'entrée absents ; facture et bilan
+  ont les leurs).
+- CD : le tag `v*` déclenche `cd.yml` — le push GHCR est désormais
+  autorisé par les permissions, mais le déploiement SSH exige des
+  secrets (`DEV/STAGING/PROD_*`) et des fichiers `.env.dev/.staging/
+  .prod` absents du dépôt : run CD rouge attendu tant qu'ils ne sont
+  pas configurés. La release exe n'en dépend pas.
+- Hors CI toujours : Jest et le script E2E (preuves locales consignées
+  ici, à brancher ou assumer).
+- Icône exe : `favicon.ico` fait toujours 0 octet, l'exe est buildé
+  avec l'icône PyInstaller par défaut.
+- Différés inchangés : mypy progressif, Alembic initiale, endpoints
+  backend 2FA/OAuth, persistance des lignes de facture, partie double
+  réelle, select de méthode de paiement dans l'UI paiements (l'endpoint
+  `payment-methods` existe, le formulaire doit le consommer).
