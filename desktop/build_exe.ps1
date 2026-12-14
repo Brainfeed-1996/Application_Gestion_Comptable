@@ -166,12 +166,15 @@ if (-not $SkipFrontend) {
         exit 1
     }
 
-    if (-not (Test-Path (Join-Path $FrontendBuildDir "package.json"))) {
-        Write-Host "  Copie des sources frontend vers le dossier de build TEMP..."
-        New-Item -ItemType Directory -Force -Path $FrontendBuildDir | Out-Null
-        Get-ChildItem -LiteralPath $FrontendDir -Force |
-            Where-Object { $_.Name -notin @("node_modules", ".next", "out") } |
-            Copy-Item -Recurse -Force -Destination $FrontendBuildDir
+    # Mirror systématique des sources : une copie unique au premier build
+    # laissait le dossier de build sur d'anciennes sources (routes manquantes
+    # dans l'exe). node_modules/.next/out sont exclus et préservés tels quels.
+    Write-Host "  Synchronisation des sources frontend vers le dossier de build TEMP..."
+    New-Item -ItemType Directory -Force -Path $FrontendBuildDir | Out-Null
+    robocopy $FrontendDir $FrontendBuildDir /MIR /XD node_modules .next out /NFL /NDL /NJH /NJS | Out-Null
+    if ($LASTEXITCODE -gt 7) {
+        Write-Error "Echec de la synchronisation des sources frontend (robocopy exit $LASTEXITCODE)"
+        exit 1
     }
 
     $configPath = Join-Path $FrontendBuildDir "next.config.js"
