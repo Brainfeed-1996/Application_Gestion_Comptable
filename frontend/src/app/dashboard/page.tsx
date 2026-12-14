@@ -1,29 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import {
-  AlertCircle,
-  ArrowDownUp,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  ChevronRight,
-  CreditCard,
-  FileText,
-  FolderOpen,
-  LayoutTemplate,
-  Plus,
-  Receipt,
-  RefreshCw,
-  Scale,
-  Users,
-} from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+import { LayoutTemplate, FileText as FileTextIcon, Plus } from "lucide-react";
 import {
   useBalanceSheetTemplates,
   useBalanceSheetDrafts,
   type BalanceSheetDraft,
 } from "@/hooks/use-balance-sheet";
+import {
+  useStatsOverview,
+  useTransactionsByMonth,
+  useTransactionsByCategory,
+  useInvoicesByStatus,
+} from "@/hooks/use-stats";
+import { KPICards } from "@/components/dashboard/KPICards";
+import { CashFlowChartData } from "@/components/dashboard/CashFlowChartData";
+import { ExpensesByCategoryDonut } from "@/components/dashboard/ExpensesByCategoryDonut";
+import { InvoicesStatusList } from "@/components/dashboard/InvoicesStatusList";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import { RecentActivity } from "@/components/dashboard/RecentActivity";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const STATUS_LABELS: Record<BalanceSheetDraft["status"], string> = {
   draft: "Brouillon",
@@ -42,96 +37,6 @@ const STATUS_DOTS: Record<BalanceSheetDraft["status"], string> = {
   calculated: "bg-primary",
   finalized: "bg-emerald-500",
 };
-
-interface ModuleCard {
-  title: string;
-  description: string;
-  href: string;
-  icon: typeof Receipt;
-  accent: string;
-}
-
-/* Liens vérifiés dans src/app : /invoices, /payments, /transactions, /client,
-   /quotes, /bilan, /compte-rendu (rapport réel, /reports n’existe pas), /aide. */
-const MODULES: ModuleCard[] = [
-  {
-    title: "Factures",
-    description: "Créez et suivez vos factures clients jusqu’au paiement.",
-    href: "/invoices",
-    icon: Receipt,
-    accent: "bg-primary/10 text-primary",
-  },
-  {
-    title: "Paiements",
-    description: "Enregistrez les règlements reçus et rapprochez-les de vos factures.",
-    href: "/payments",
-    icon: CreditCard,
-    accent: "bg-[#C9973F]/10 text-[#8F6B1F]",
-  },
-  {
-    title: "Transactions",
-    description: "Suivez vos recettes et vos dépenses au quotidien.",
-    href: "/transactions",
-    icon: ArrowDownUp,
-    accent: "bg-primary/10 text-primary",
-  },
-  {
-    title: "Clients",
-    description: "Retrouvez les coordonnées et l’historique de vos clients.",
-    href: "/client",
-    icon: Users,
-    accent: "bg-[#C9973F]/10 text-[#8F6B1F]",
-  },
-  {
-    title: "Devis",
-    description: "Préparez vos devis, puis transformez-les en factures quand ils sont acceptés.",
-    href: "/quotes",
-    icon: FileText,
-    accent: "bg-primary/10 text-primary",
-  },
-  {
-    title: "Bilan",
-    description: "Préparez votre bilan pas à pas, vérifiez son équilibre et exportez-le.",
-    href: "/bilan",
-    icon: Scale,
-    accent: "bg-[#C9973F]/10 text-[#8F6B1F]",
-  },
-  {
-    title: "Rapports",
-    description: "Consultez votre compte de résultat et préparez vos déclarations (TVA, FEC).",
-    href: "/compte-rendu",
-    icon: BarChart3,
-    accent: "bg-primary/10 text-primary",
-  },
-  {
-    title: "Guide d’utilisation",
-    description: "Pas encore sûr de vous ? Suivez nos conseils pour bien démarrer.",
-    href: "/aide",
-    icon: BookOpen,
-    accent: "bg-[#C9973F]/10 text-[#8F6B1F]",
-  },
-];
-
-const FIRST_STEPS = [
-  {
-    title: "Renseignez votre organisation dans Paramètres",
-    description:
-      "Le nom et les coordonnées de votre organisation apparaîtront sur vos factures et vos bilans.",
-    href: "/settings/organization",
-  },
-  {
-    title: "Créez vos clients et comptes",
-    description:
-      "Ajoutez d’abord vos clients : vous pourrez ensuite leur adresser des devis et des factures.",
-    href: "/client",
-  },
-  {
-    title: "Émettez votre première facture",
-    description:
-      "Créez une facture, envoyez-la à votre client, puis suivez son paiement jusqu’à l’équilibre.",
-    href: "/invoices",
-  },
-];
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("fr-FR", {
@@ -164,7 +69,9 @@ function ErrorCard({
       className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-8 text-center"
     >
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-        <AlertCircle className="h-5 w-5" aria-hidden="true" />
+        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
       </span>
       <p className="text-sm font-medium text-rose-700">{message}</p>
       <button
@@ -172,7 +79,9 @@ function ErrorCard({
         onClick={onRetry}
         className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-700 shadow-sm transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
         Réessayer
       </button>
     </div>
@@ -180,8 +89,6 @@ function ErrorCard({
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
-
   const {
     data: templates,
     isLoading: templatesLoading,
@@ -196,271 +103,129 @@ export default function DashboardPage() {
     refetch: refetchDrafts,
   } = useBalanceSheetDrafts();
 
+  const {
+    data: overview,
+    isLoading: overviewLoading,
+    error: overviewError,
+    refetch: refetchOverview,
+  } = useStatsOverview();
+
+  const {
+    data: transactionsByMonth,
+    isLoading: transactionsByMonthLoading,
+  } = useTransactionsByMonth(6);
+
+  const {
+    data: transactionsByCategory,
+    isLoading: transactionsByCategoryLoading,
+  } = useTransactionsByCategory();
+
+  const {
+    data: invoicesByStatus,
+    isLoading: invoicesByStatusLoading,
+  } = useInvoicesByStatus();
+
   const templateCount = templates?.length ?? 0;
   const draftCount = drafts?.length ?? 0;
   const recentDrafts = (drafts ?? []).slice().sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   );
 
+  const hasStatsError = overviewError;
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav className="flex items-center gap-4">
-              <Link
-                href="/dashboard"
-                className="rounded-lg font-display text-lg font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                Application Comptable
-              </Link>
-              <Link
-                href="/bilan"
-                className="rounded-lg text-sm font-medium text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                Gestion des bilans
-              </Link>
-            </nav>
-            <div className="text-right">
-              <span className="mr-4 text-sm text-muted-foreground">
-                {user?.name || user?.email}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {user?.role}
-              </span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Hero / bienvenue */}
-        <section className="rounded-3xl border border-border border-l-4 border-l-[#C9973F] bg-card p-6 shadow-soft sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#8F6B1F]">
-            Votre espace comptable
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Bienvenue dans Comptable
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-            Gérez vos factures, paiements, transactions et votre bilan depuis
-            un seul endroit — vos données restent sur votre ordinateur.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/bilan/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Créer un bilan
-            </Link>
-            <Link
-              href="/aide"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              Lire le guide d’utilisation
-            </Link>
-          </div>
+      <main className="p-4 md:p-6" role="main" aria-label="Tableau de bord">
+        {/* KPI Row */}
+        <section aria-labelledby="kpi-title" className="mb-6">
+          <h2 id="kpi-title" className="sr-only">Indicateurs clés</h2>
+          <KPICards overview={overview ?? {
+            balance: 0,
+            total_income: 0,
+            total_expense: 0,
+            invoices_unpaid_amount: 0,
+            invoices_paid_count: 0,
+            invoices_count: 0,
+          }} isLoading={overviewLoading} />
         </section>
 
-        {/* Que voulez-vous faire ? */}
-        <section aria-labelledby="modules-title">
-          <h2
-            id="modules-title"
-            className="font-display text-2xl font-semibold tracking-tight text-foreground"
-          >
-            Que voulez-vous faire&nbsp;?
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Chaque module correspond à une tâche&nbsp;: choisissez celui qui
-            correspond à ce que vous souhaitez accomplir.
-          </p>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {MODULES.map((module) => (
-              <Link
-                key={module.href}
-                href={module.href}
-                className="group rounded-2xl border border-border bg-card p-5 shadow-soft transition hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                <span
-                  className={`flex h-11 w-11 items-center justify-center rounded-2xl ${module.accent}`}
-                >
-                  <module.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 font-display text-lg font-semibold text-foreground group-hover:text-primary">
-                  {module.title}
-                </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {module.description}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-                  Ouvrir
-                  <ArrowRight
-                    className="h-4 w-4 transition group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </Link>
-            ))}
-          </div>
+        {/* Charts Row */}
+        <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+          <CashFlowChartData
+            data={transactionsByMonth ?? []}
+            isLoading={transactionsByMonthLoading}
+          />
+          <ExpensesByCategoryDonut
+            data={transactionsByCategory ?? []}
+            isLoading={transactionsByCategoryLoading}
+            topN={6}
+          />
+          <InvoicesStatusList
+            data={invoicesByStatus ?? []}
+            isLoading={invoicesByStatusLoading}
+          />
         </section>
 
-        {/* Premiers pas */}
-        <section
-          aria-labelledby="first-steps-title"
-          className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8"
-        >
-          <h2
-            id="first-steps-title"
-            className="font-display text-2xl font-semibold tracking-tight text-foreground"
-          >
-            Premiers pas
+        {/* Quick Actions */}
+        <section aria-labelledby="quick-actions-title" className="mb-6">
+          <h2 id="quick-actions-title" className="font-display text-xl font-semibold tracking-tight text-foreground mb-4">
+            Actions rapides
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Trois étapes pour être prêt à travailler&nbsp;: votre organisation,
-            vos clients, puis votre première facture.
-          </p>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {FIRST_STEPS.map((step, index) => (
-              <li key={step.title}>
-                <Link
-                  href={step.href}
-                  className="group flex h-full gap-4 rounded-2xl border border-border bg-white p-5 transition hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                  <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-base font-bold text-primary-foreground"
-                    aria-hidden="true"
-                  >
-                    {index + 1}
-                  </span>
-                  <span>
-                    <span className="block font-display font-semibold text-foreground group-hover:text-primary">
-                      {step.title}
-                    </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">
-                      {step.description}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <QuickActions />
         </section>
 
-        {/* Votre activité récente */}
-        <section aria-labelledby="recent-title">
-          <h2
-            id="recent-title"
-            className="font-display text-2xl font-semibold tracking-tight text-foreground"
-          >
-            Votre activité récente
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Vos modèles et vos brouillons de bilan, tels que vous les avez
-            laissés la dernière fois.
-          </p>
-
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-soft transition-shadow hover:shadow-lifted">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-muted-foreground">
-                  Modèles de bilan
-                </p>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <LayoutTemplate className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-              {templatesLoading ? (
-                <div className="mt-3 h-9 w-16 animate-pulse rounded-lg bg-muted" />
-              ) : (
-                <p className="mt-1 font-display text-3xl font-bold tabular-nums tracking-tight text-foreground">
-                  {templateCount}
-                </p>
-              )}
-              <p className="mt-2 text-sm text-muted-foreground">
-                Des modèles réutilisables pour préparer vos prochains bilans
-                sans repartir de zéro.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-soft transition-shadow hover:shadow-lifted">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-muted-foreground">
-                  Brouillons de bilan
-                </p>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
-                  <FileText className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
+        {/* Recent Activity + Bilan Drafts */}
+        <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+          <RecentActivity limit={5} />
+          <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md md:col-span-2 lg:col-span-1">
+            <CardHeader>
+              <CardTitle className="text-foreground">Brouillons de bilan récents</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
               {draftsLoading ? (
-                <div className="mt-3 h-9 w-16 animate-pulse rounded-lg bg-muted" />
+                <SectionSkeleton rows={3} />
+              ) : draftsError ? (
+                <ErrorCard
+                  message="Impossible de charger les brouillons."
+                  onRetry={() => void refetchDrafts()}
+                />
+              ) : draftCount === 0 ? (
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-8 text-center">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
+                    <LayoutTemplate className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <p className="font-display text-base font-semibold text-foreground">
+                    Aucun brouillon pour le moment
+                  </p>
+                  <p className="max-w-md text-sm text-muted-foreground">
+                    Créez votre premier bilan pour commencer.
+                  </p>
+                  <a
+                    href="/bilan/new"
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Créer un bilan
+                  </a>
+                </div>
               ) : (
-                <p className="mt-1 font-display text-3xl font-bold tabular-nums tracking-tight text-foreground">
-                  {draftCount}
-                </p>
-              )}
-              <p className="mt-2 text-sm text-muted-foreground">
-                Vos bilans en cours de préparation, prêts à être repris à tout
-                moment.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
-                <FileText className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <h3 className="font-display text-xl font-semibold tracking-tight text-foreground">
-                Brouillons de bilan récents
-              </h3>
-            </div>
-            {draftsLoading ? (
-              <SectionSkeleton />
-            ) : draftsError ? (
-              <ErrorCard
-                message="Impossible de charger les brouillons."
-                onRetry={() => void refetchDrafts()}
-              />
-            ) : draftCount === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
-                  <FolderOpen className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="font-display text-lg font-semibold text-foreground">
-                  Créez votre premier bilan…
-                </p>
-                <p className="max-w-md text-sm text-muted-foreground">
-                  Un brouillon vous permet de préparer votre bilan étape par
-                  étape, de vérifier son équilibre, puis de l’exporter.
-                </p>
-                <Link
-                  href="/bilan"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Créer mon premier bilan
-                </Link>
-              </div>
-            ) : (
-              <ul className="space-y-3">
-                {recentDrafts.map((draft) => (
-                  <li key={draft.id}>
-                    <Link
-                      href={`/bilan/${draft.id}`}
-                      className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-soft transition hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-foreground group-hover:text-primary">
-                          {draft.name}
-                        </p>
-                        <p className="text-sm tabular-nums text-muted-foreground">
-                          Modifié le {formatDate(draft.updatedAt)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
+                <ul className="space-y-2">
+                  {recentDrafts.slice(0, 5).map((draft) => (
+                    <li key={draft.id}>
+                      <a
+                        href={`/bilan/${draft.id}`}
+                        className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-3 transition hover:bg-muted/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-foreground group-hover:text-primary">
+                            {draft.name}
+                          </p>
+                          <p className="text-xs tabular-nums text-muted-foreground">
+                            Modifié le {formatDate(draft.updatedAt)}
+                          </p>
+                        </div>
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[draft.status]}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium shrink-0 ${STATUS_COLORS[draft.status]}`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${STATUS_DOTS[draft.status]}`}
@@ -468,94 +233,118 @@ export default function DashboardPage() {
                           />
                           {STATUS_LABELS[draft.status]}
                         </span>
-                        <ChevronRight
-                          className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </section>
 
-          <div className="mt-8">
-            <div className="mb-4 flex items-center gap-3">
+        {/* Bilan Templates Summary */}
+        <section className="grid gap-4 md:grid-cols-2 mb-6">
+          <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-foreground">Modèles de bilan</CardTitle>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <LayoutTemplate className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h3 className="font-display text-xl font-semibold tracking-tight text-foreground">
-                Modèles de bilan
-              </h3>
-            </div>
-            <p className="mb-4 text-sm text-muted-foreground">
-              Un modèle est une structure réutilisable&nbsp;: créez-en un pour
-              aller plus vite lors de vos prochains bilans.
-            </p>
-            {templatesLoading ? (
-              <SectionSkeleton />
-            ) : templatesError ? (
-              <ErrorCard
-                message="Impossible de charger les modèles."
-                onRetry={() => void refetchTemplates()}
-              />
-            ) : templateCount === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <LayoutTemplate className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="font-display text-lg font-semibold text-foreground">
-                  Aucun modèle pour le moment
-                </p>
-                <p className="max-w-md text-sm text-muted-foreground">
-                  Créez votre premier modèle pour réutiliser la même structure
-                  d’une année sur l’autre.
-                </p>
-                <Link
-                  href="/bilan/templates/create"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Créer un modèle
-                </Link>
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
-                <table className="min-w-full divide-y divide-border">
-                  <thead className="bg-muted/50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Nom
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Sections
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Créé le
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {(templates ?? []).map((template) => (
-                      <tr key={template.id} className="transition-colors hover:bg-muted/50">
-                        <td className="px-4 py-3 text-sm font-medium text-foreground">
-                          {template.name}
-                        </td>
-                        <td className="px-4 py-3 text-sm tabular-nums text-muted-foreground">
-                          {template.sections?.length ?? 0}
-                        </td>
-                        <td className="px-4 py-3 text-sm tabular-nums text-muted-foreground">
-                          {formatDate(template.createdAt)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+            </CardHeader>
+            <CardContent className="pt-0">
+              {templatesLoading ? (
+                <div className="h-16 animate-pulse rounded bg-muted" />
+              ) : templatesError ? (
+                <ErrorCard
+                  message="Impossible de charger les modèles."
+                  onRetry={() => void refetchTemplates()}
+                />
+              ) : templateCount === 0 ? (
+                <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card p-6 text-center">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <LayoutTemplate className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <p className="font-display text-base font-semibold text-foreground">
+                    Aucun modèle pour le moment
+                  </p>
+                  <p className="max-w-md text-sm text-muted-foreground">
+                    Créez un modèle pour réutiliser la même structure.
+                  </p>
+                  <a
+                    href="/bilan/templates/create"
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Créer un modèle
+                  </a>
+                </div>
+              ) : (
+                <div>
+                  <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                    {templateCount}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Modèles réutilisables pour vos bilans
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-foreground">Brouillons en cours</CardTitle>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#C9973F]/10 text-[#8F6B1F]">
+                <FileTextIcon className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </CardHeader>
+            <CardContent className="pt-0">
+              {draftsLoading ? (
+                <div className="h-16 animate-pulse rounded bg-muted" />
+              ) : (
+                <div>
+                  <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                    {draftCount}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Bilans en cours de préparation
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </section>
+
+        {/* Stats Error Banner */}
+        {hasStatsError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </span>
+              <div>
+                <p className="text-sm font-medium text-rose-700">
+                  Impossible de charger les statistiques du tableau de bord.
+                </p>
+                <p className="mt-1 text-xs text-rose-600">
+                  Les données seront affichées dès que le service sera disponible.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void refetchOverview()}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 underline hover:text-rose-900"
+                >
+                  Réessayer
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
