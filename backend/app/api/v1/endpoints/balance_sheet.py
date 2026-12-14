@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import get_current_user
@@ -8,12 +8,18 @@ from app.database import get_session
 from app.models.user import User
 from app.schemas.balance_sheet import (
     BalanceSheetCalculatedResponse,
+    BalanceSheetCategoriesResponse,
+    BalanceSheetCategoryAccountCreate,
+    BalanceSheetCategoryUpdate,
     BalanceSheetDraftCreate,
     BalanceSheetDraftListResponse,
     BalanceSheetDraftResponse,
     BalanceSheetDraftStatusUpdate,
     BalanceSheetDraftUpdate,
     BalanceSheetDuplicateRequest,
+    BalanceSheetItemCreate,
+    BalanceSheetItemResponse,
+    BalanceSheetItemUpdate,
     BalanceSheetQuickCreate,
     BalanceSheetTemplateCreate,
     BalanceSheetTemplateResponse,
@@ -235,3 +241,75 @@ async def validate_draft(
     draft = await service.get_draft(draft_id)
     validation = await service.validate_balance(draft)
     return validation
+
+
+@router.post("/drafts/{draft_id}/items", response_model=BalanceSheetItemResponse, status_code=status.HTTP_201_CREATED)
+async def create_draft_item(
+    draft_id: UUID,
+    data: BalanceSheetItemCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    service = BalanceSheetTemplateService(db, current_user.organization_id)
+    return await service.create_item(draft_id, data.model_dump())
+
+
+@router.put("/drafts/{draft_id}/items/{item_id}", response_model=BalanceSheetItemResponse)
+async def update_draft_item(
+    draft_id: UUID,
+    item_id: UUID,
+    data: BalanceSheetItemUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    service = BalanceSheetTemplateService(db, current_user.organization_id)
+    return await service.update_item(draft_id, item_id, data.model_dump(exclude_unset=True))
+
+
+@router.get("/drafts/{draft_id}/categories", response_model=BalanceSheetCategoriesResponse)
+async def get_draft_categories(
+    draft_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    service = BalanceSheetTemplateService(db, current_user.organization_id)
+    return await service.get_categories(draft_id)
+
+
+@router.put("/drafts/{draft_id}/categories/{category}", response_model=BalanceSheetCategoriesResponse)
+async def update_draft_category(
+    draft_id: UUID,
+    category: str,
+    data: BalanceSheetCategoryUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    service = BalanceSheetTemplateService(db, current_user.organization_id)
+    return await service.update_category(draft_id, category, data.model_dump().get("items") or [])
+
+
+@router.post("/drafts/{draft_id}/categories/{category}/accounts", response_model=BalanceSheetCategoriesResponse)
+async def add_account_to_draft_category(
+    draft_id: UUID,
+    category: str,
+    data: BalanceSheetCategoryAccountCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    service = BalanceSheetTemplateService(db, current_user.organization_id)
+    return await service.add_account_to_category(draft_id, category, data.model_dump())
+
+
+@router.get("/drafts/{draft_id}/export")
+async def export_draft(
+    draft_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    service = BalanceSheetTemplateService(db, current_user.organization_id)
+    csv_content = await service.export_draft_csv(draft_id)
+    return Response(
+        content=csv_content,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="bilan-{draft_id}.csv"'},
+    )
