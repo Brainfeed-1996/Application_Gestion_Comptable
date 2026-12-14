@@ -26,7 +26,7 @@ Application_Comptable.exe (onefile PyInstaller)
    - `AUTH_DISABLED=true` (accès direct sans login, mode same-origin donc pas de CORS à configurer)
 4. **Backend** : `uvicorn.Server` dans un thread daemon, `app.main:app`
 5. **Frontend** : le launcher démarre `node.exe` sur un port interne (3100+) avec le bundle Next.js standalone, puis proxifie same-origin : pages/assets vers Next.js, `/api/v1` + `/health` + `/docs` vers FastAPI (un seul port public, aucun CORS requis)
-6. **Health check** : Attente `/health` (max 30s)
+6. **Health check** : Attente `/health` (max 90s)
 7. **Seed démo** : Si DB vide → crée utilisateur demo@comptable.com + org + comptes + catégories
 8. **Navigateur** : `webbrowser.open(http://127.0.0.1:<port>/)` (sauf `--no-browser`)
 9. **Arrêt propre** : `SIGINT`/`SIGTERM` → `server.should_exit = True` → `join()`
@@ -86,20 +86,26 @@ L'exécutable final est copié dans :
 C:\Users\SCOTT_~1\AppData\Local\Temp\kilo\repo-push\dist_exe\Application_Comptable.exe
 ```
 
-### Build produit v2 (référence)
+### Build produit v2.1.3 (référence)
 
 | Attribut | Valeur |
 |----------|--------|
 | Fichier | `dist_exe\Application_Comptable.exe` |
-| Version | v2.1.2 (tranche 9 : bilan sans crash, selects réels, listes visibles, pages print, routes items/catégories/payment-methods, zéro redirection 307 proxy) |
+| Version | v2.1.3 (tranche 9 : bilan sans crash, selects réels, listes visibles, pages print, routes items/catégories/payment-methods, zéro redirection 307 proxy ; correction vs v2.1.2 : proxy `more_body` — pages tronquées / `Unexpected ASGI message 'http.response.body'` — et durcissement launcher : `launcher.log`, verrou instance unique `application.lock`, console maintenue ouverte, health check 90 s, logs Node `frontend-node.log`) |
+| APP_VERSION | 2.1.3 |
 | Date de build | 2026-12-14 |
-| Taille | **80.06 MB** (83 944 795 octets) |
-| SHA256 | `AF987103D43EF98E1BD056CAC7C2B9921FD2B30DF09C0152E72BB59E111EC498` |
+| Taille | **87,06 MB** (91 291 422 octets) |
+| SHA256 | `688DC73FCFA0B0AC9B50DFAF1A3867732D536455D82FF455A7C1C382A961A177` |
+| Signature | Non signé (exe unsigned — voir la note SmartScreen ci-dessous) |
 | Port détecté | 8000-8137 (auto, premier libre ; utiliser --port 18099 si 8000 occupé) |
 
-> **Limite GitHub** : 80.06 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release v2.1.2 avec asset exe + SHA256SUMS). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
+Historique (résumé) :
+- **v2.1.3** : correction du proxy (`more_body`) qui tronquait les pages (`Unexpected ASGI message 'http.response.body'`) ; durcissement du launcher (logs `launcher.log` et `frontend-node.log`, verrou instance unique `application.lock`, console maintenue ouverte, health check porté à 90 s).
+- **v2.1.2** : release historique conservée telle quelle ; elle contient le bug proxy corrigé en v2.1.3 — ne pas la présenter comme remplacée ni comme à jour.
 
-Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
+> **Limite GitHub** : 87,06 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release **v2.1.3** avec asset exe + `SHA256SUMS.txt` au format `<SHA256>  Application_Comptable.exe`, soit `688DC73FCFA0B0AC9B50DFAF1A3867732D536455D82FF455A7C1C382A961A177  Application_Comptable.exe`). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
+
+Taille typique : **~87 MB** (91 291 422 octets ; onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
 
 ## Téléchargement et utilisation (utilisateur final)
 
@@ -195,7 +201,9 @@ python launcher.py --log-level DEBUG
 ```
 %APPDATA%\Application_Comptable\
 ├── comptable.db          # SQLite database (persistante)
-└── logs/                 # (futur) fichiers de log
+├── application.lock      # verrou instance unique du launcher
+├── launcher.log          # journal du launcher
+└── frontend-node.log     # journal du frontend Node.js
 ```
 
 ## Sécurité
