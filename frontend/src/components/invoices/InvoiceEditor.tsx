@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { formatFrenchCurrency } from '@/lib/formatters';
 import { Lightbulb, Plus, X } from 'lucide-react';
+import { getClients } from '@/services/clients.service';
+import type { ClientFull } from '@/services/clients.service';
 import type { InvoiceLine } from '@/types/invoice';
 
 interface InvoiceEditorProps {
@@ -42,6 +45,27 @@ export function InvoiceEditor({
   const [clientName, setClientName] = useState(initialData?.clientName || '');
   const [clientEmail, setClientEmail] = useState(initialData?.clientEmail || '');
   const [clientAddress, setClientAddress] = useState(initialData?.clientAddress || '');
+  const [clients, setClients] = useState<ClientFull[]>([]);
+  const [clientsLoading, setClientsLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    setClientsLoading(true);
+    getClients({ page: 1, limit: 200 })
+      .then((r) => {
+        if (mounted) setClients(r.items ?? []);
+      })
+      .catch(() => {
+        if (mounted) setClients([]);
+      })
+      .finally(() => {
+        if (mounted) setClientsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const [notes, setNotes] = useState(initialData?.notes || '');
   const [terms, setTerms] = useState(initialData?.terms || '');
   const [lines, setLines] = useState<InvoiceLine[]>(
@@ -139,13 +163,33 @@ export function InvoiceEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label className="mb-1.5 block text-foreground" htmlFor="clientId">ID Client</Label>
-                <Input
+                <Label className="mb-1.5 block text-foreground" htmlFor="clientId">
+                  Client
+                </Label>
+                <Select
                   id="clientId"
                   value={clientId}
-                  onChange={(e) => setClientId(e.target.value)}
-                  placeholder="ID client (optionnel)"
-                />
+                  onValueChange={(v) => {
+                    setClientId(v);
+                    const client = clients.find((c) => c.id === v);
+                    if (client) {
+                      setClientName(client.name);
+                      setClientEmail(client.email || "");
+                      setClientAddress(client.address || "");
+                    }
+                  }}
+                  disabled={clientsLoading}
+                >
+                  <option value="">Sélectionner un client</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </Select>
+                {clientsLoading && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Chargement des clients…
+                  </p>
+                )}
               </div>
             </div>
           </fieldset>
