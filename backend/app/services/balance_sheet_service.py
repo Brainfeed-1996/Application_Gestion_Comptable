@@ -457,8 +457,8 @@ class BalanceSheetTemplateService:
         draft = BalanceSheetDraft(
             organization_id=self.org_id,
             template_id=template_id,
-            name=data.get("name", f"Bilan {date.today().year}"),
-            fiscal_year=data.get("fiscal_year", date.today().year),
+            name=data.get("name") or f"Bilan {date.today().year}",
+            fiscal_year=data.get("fiscal_year") or date.today().year,
             status="draft",
             data=data.get("data", {}),
         )
