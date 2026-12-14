@@ -126,9 +126,10 @@ $venvPython = Join-Path $VenvDir "Scripts\python.exe"
 $venvPip = Join-Path $VenvDir "Scripts\pip.exe"
 $venvPyInstaller = Join-Path $VenvDir "Scripts\pyinstaller.exe"
 
-# 3. Upgrade pip/setuptools/wheel
+# 3. Upgrade pip/setuptools/wheel (via python -m pip : l'auto-upgrade
+# via pip.exe échoue avec « To modify pip, please run python -m pip ... »)
 Write-Step "Mise à jour pip/setuptools/wheel..."
-& $venvPip install --upgrade pip setuptools wheel -q
+& $venvPython -m pip install --upgrade pip setuptools wheel -q
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Échec de la mise à jour pip/setuptools/wheel (code $LASTEXITCODE) : build arrêté"
     exit 1
