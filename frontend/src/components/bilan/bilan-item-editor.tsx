@@ -5,11 +5,13 @@ import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { apiClient } from "@/lib/api";
 import { isUsableApiId } from "@/lib/api-url";
 import { handleApiError } from "@/lib/api";
 import { CATEGORY_LABELS } from "@/lib/constants/balance-sheet";
+import { useAccounts } from "@/hooks/use-accounts";
 import type { BalanceSheetCategory, BalanceSheetItem } from "@/types/balance-sheet";
 
 export interface BilanItemEditorProps {
@@ -38,6 +40,7 @@ export function BilanItemEditor({
   const [formData, setFormData] = useState<BalanceSheetItem | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: accounts = [], isLoading: accountsLoading } = useAccounts();
 
   useEffect(() => {
     if (open && item) {
@@ -159,20 +162,31 @@ export function BilanItemEditor({
           <Label htmlFor="account_code" className="block text-sm font-medium text-slate-700">
             Code de compte <span className="text-rose-500">*</span>
           </Label>
-          <Input
+          <Select
             id="account_code"
-            type="text"
             value={formData?.account_code || ""}
-            onChange={(e) => handleChange("account_code", e.target.value)}
-            placeholder="Ex: 101, 201, 401, 512..."
-            maxLength={20}
+            onValueChange={(v) => {
+              handleChange("account_code", v);
+              const account = accounts.find((a) => a.code === v || a.id === v);
+              if (account) {
+                handleChange("account_name", account.name || "");
+              }
+            }}
+            disabled={accountsLoading || isSubmitting || isLoading}
             required
-            disabled={isSubmitting || isLoading}
-            error={errors.account_code}
-          />
-          <p className="mt-1 text-xs text-slate-500">
-            Code selon le Plan Comptable Général
-          </p>
+          >
+            <option value="">Sélectionner un compte</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.code || a.id}>
+                {a.code ? `${a.code} - ${a.name}` : a.name}
+              </option>
+            ))}
+          </Select>
+          {accountsLoading && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Chargement des comptes…
+            </p>
+          )}
         </div>
 
         <div>

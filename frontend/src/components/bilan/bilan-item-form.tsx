@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { apiClient } from "@/lib/api";
 import { isUsableApiId } from "@/lib/api-url";
 import { handleApiError } from "@/lib/api";
 import { CATEGORY_LABELS } from "@/lib/constants/balance-sheet";
+import { useAccounts } from "@/hooks/use-accounts";
 import type { BalanceSheetCategory, BalanceSheetItem } from "@/types/balance-sheet";
 
 export interface BilanItemFormProps {
@@ -41,11 +43,11 @@ export function BilanItemForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(!isCompact);
   const formRef = useRef<HTMLFormElement>(null);
-  const firstInputRef = useRef<HTMLInputElement>(null);
+  const { data: accounts = [], isLoading: accountsLoading } = useAccounts();
 
   useEffect(() => {
-    if (showForm && firstInputRef.current) {
-      firstInputRef.current.focus();
+    if (showForm && formRef.current) {
+      (formRef.current.querySelector('select, input') as HTMLElement | null)?.focus();
     }
   }, [showForm]);
 
@@ -193,19 +195,32 @@ export function BilanItemForm({
           <Label htmlFor="account_code" className="block text-xs font-medium text-slate-700 mb-1">
             Code compte
           </Label>
-          <Input
-            ref={firstInputRef}
+          <Select
             id="account_code"
-            type="text"
             value={formData.account_code}
-            onChange={(e) => handleChange("account_code", e.target.value)}
-            placeholder="Ex: 101"
-            maxLength={20}
+            onValueChange={(v) => {
+              handleChange("account_code", v);
+              const account = accounts.find((a) => a.code === v || a.id === v);
+              if (account) {
+                handleChange("account_name", account.name || "");
+              }
+            }}
+            disabled={accountsLoading || isSubmitting}
             required
-            disabled={isSubmitting}
-            error={errors.account_code}
             className="text-sm"
-          />
+          >
+            <option value="">Sélectionner un compte</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.code || a.id}>
+                {a.code ? `${a.code} - ${a.name}` : a.name}
+              </option>
+            ))}
+          </Select>
+          {accountsLoading && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Chargement des comptes…
+            </p>
+          )}
         </div>
 
         <div className="col-span-12 sm:col-span-4">
