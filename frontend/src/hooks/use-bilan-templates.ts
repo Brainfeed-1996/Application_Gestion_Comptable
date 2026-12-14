@@ -2,7 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { apiClient } from "@/lib/api";
-import type { BalanceSheetTemplate } from "@/hooks/use-balance-sheet";
+import { extractList } from "@/lib/api-list";
+import {
+  normalizeBalanceSheetTemplate,
+  sectionsToStructure,
+  type BalanceSheetTemplate,
+} from "@/hooks/use-balance-sheet";
 import type { BalanceSheetSection, BalanceSheetCategory } from "@/lib/constants/balance-sheet";
 
 export interface BilanTemplate extends BalanceSheetTemplate {
@@ -16,6 +21,7 @@ export interface CreateTemplateInput {
   businessType: string;
   description?: string;
   sections: BalanceSheetSection[];
+  structure?: unknown;
 }
 
 export interface UpdateTemplateInput extends Partial<CreateTemplateInput> {
@@ -36,6 +42,10 @@ const CATEGORY_LABELS: Record<BalanceSheetCategory, string> = {
   capitaux_propres: "Capitaux propres",
 };
 
+function normalizeTemplate(raw: unknown): BilanTemplate {
+  return normalizeBalanceSheetTemplate(raw) as BilanTemplate;
+}
+
 export function useBilanTemplates() {
   const [templates, setTemplates] = useState<BilanTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -45,12 +55,14 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<BilanTemplate[]>("/balance-sheet/templates");
-      setTemplates(response.data);
-      return response.data;
+      const response = await apiClient.get<unknown>("/balance-sheet/templates");
+      const normalized = extractList<unknown>(response.data).map(normalizeTemplate);
+      setTemplates(normalized);
+      return normalized;
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
       setError(err);
+      setTemplates([]);
       return [];
     } finally {
       setIsLoading(false);
@@ -61,8 +73,8 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<BilanTemplate>(`/balance-sheet/templates/${id}`);
-      return response.data;
+      const response = await apiClient.get<unknown>(`/balance-sheet/templates/${id}`);
+      return normalizeTemplate(response.data);
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
       setError(err);
@@ -76,9 +88,20 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.post<BilanTemplate>("/balance-sheet/templates", data);
-      setTemplates((prev) => [...prev, response.data]);
-      return response.data;
+      const payload = {
+        name: data.name,
+        description: data.description || undefined,
+        business_type: data.businessType || undefined,
+        structure:
+          data.structure ??
+          sectionsToStructure(
+            Array.isArray(data.sections) ? data.sections : [],
+          ),
+      };
+      const response = await apiClient.post<unknown>("/balance-sheet/templates", payload);
+      const created = normalizeTemplate(response.data);
+      setTemplates((prev) => [...(Array.isArray(prev) ? prev : []), created]);
+      return created;
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
       setError(err);
@@ -92,10 +115,22 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const { id, ...updateData } = data;
-      const response = await apiClient.put<BilanTemplate>(`/balance-sheet/templates/${id}`, updateData);
-      setTemplates((prev) => prev.map((t) => (t.id === id ? response.data : t)));
-      return response.data;
+      const { id, businessType, sections, structure, ...rest } = data;
+      const payload: Record<string, unknown> = { ...rest };
+      if (businessType !== undefined) payload.business_type = businessType;
+      if (structure !== undefined) {
+        payload.structure = structure;
+      } else if (sections !== undefined) {
+        payload.structure = sectionsToStructure(
+          Array.isArray(sections) ? sections : [],
+        );
+      }
+      const response = await apiClient.put<unknown>(`/balance-sheet/templates/${id}`, payload);
+      const updated = normalizeTemplate(response.data);
+      setTemplates((prev) =>
+        (Array.isArray(prev) ? prev : []).map((t) => (t.id === id ? updated : t)),
+      );
+      return updated;
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
       setError(err);
@@ -110,7 +145,9 @@ export function useBilanTemplates() {
     setError(null);
     try {
       await apiClient.delete(`/balance-sheet/templates/${id}`);
-      setTemplates((prev) => prev.filter((t) => t.id !== id));
+      setTemplates((prev) =>
+        (Array.isArray(prev) ? prev : []).filter((t) => t.id !== id),
+      );
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
       setError(err);
@@ -123,9 +160,12 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.post<BilanTemplate>(`/balance-sheet/templates/${id}/set-default`);
-      setTemplates((prev) => prev.map((t) => (t.id === id ? response.data : t)));
-      return response.data;
+      const response = await apiClient.post<unknown>(`/balance-sheet/templates/${id}/set-default`);
+      const updated = normalizeTemplate(response.data);
+      setTemplates((prev) =>
+        (Array.isArray(prev) ? prev : []).map((t) => (t.id === id ? updated : t)),
+      );
+      return updated;
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
       setError(err);
@@ -165,10 +205,11 @@ export function useBilanTemplate(id: string | undefined) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<BilanTemplate>(`/balance-sheet/templates/${id}`);
-      setData(response.data);
+      const response = await apiClient.get<unknown>(`/balance-sheet/templates/${id}`);
+      setData(normalizeTemplate(response.data));
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
+      setData(null);
     } finally {
       setIsLoading(false);
     }

@@ -58,12 +58,64 @@ function computeGroup(
   category: BilanCategory,
   accounts: BilanCategoryAccount[]
 ): BilanCategoryGroup {
-  const total = accounts.reduce((sum, acc) => sum + Number(acc.amount) || 0, 0);
+  const safeAccounts = Array.isArray(accounts) ? accounts : [];
+  const total = safeAccounts.reduce((sum, acc) => sum + (Number(acc.amount) || 0), 0);
   return {
     category,
     label: CATEGORY_LABELS[category],
-    accounts,
+    accounts: safeAccounts,
     total,
+  };
+}
+
+function normalizeCategoriesData(
+  raw: unknown,
+  fallbackDraftId?: string
+): BilanCategoriesData {
+  const record =
+    typeof raw === "object" && raw !== null && !Array.isArray(raw)
+      ? (raw as Record<string, unknown>)
+      : {};
+  const rawGroups = Array.isArray(record.groups)
+    ? record.groups
+    : Array.isArray(raw)
+      ? (raw as unknown[])
+      : [];
+  const groups = rawGroups
+    .filter(
+      (g): g is Record<string, unknown> =>
+        typeof g === "object" && g !== null && !Array.isArray(g)
+    )
+    .map((group) => {
+      const category = (group.category as BilanCategory) || "actif";
+      const accounts = (Array.isArray(group.accounts) ? group.accounts : []).map(
+        (acc) => {
+          const a =
+            typeof acc === "object" && acc !== null
+              ? (acc as Record<string, unknown>)
+              : {};
+          return {
+            id: String(a.id ?? a.account_id ?? ""),
+            account_code: String(a.account_code ?? a.code ?? ""),
+            account_name: String(a.account_name ?? a.name ?? ""),
+            amount: Number(a.amount) || 0,
+            is_calculated: Boolean(a.is_calculated ?? a.isCalculated ?? false),
+          } satisfies BilanCategoryAccount;
+        }
+      );
+      const normalized = computeGroup(category, accounts);
+      return {
+        ...normalized,
+        label: String(group.label || normalized.label),
+        total:
+          typeof group.total === "number" && Number.isFinite(group.total)
+            ? group.total
+            : normalized.total,
+      };
+    });
+  return {
+    draftId: String(record.draftId ?? record.draft_id ?? fallbackDraftId ?? ""),
+    groups,
   };
 }
 
@@ -82,8 +134,8 @@ export function useBilanCategories(draftId: string | undefined) {
         throw new Error("Identifiant de brouillon manquant ou invalide");
       }
       return apiClient
-        .get<BilanCategoriesData>(`/balance-sheet/drafts/${draftId}/categories`)
-        .then((r) => r.data);
+        .get<unknown>(`/balance-sheet/drafts/${draftId}/categories`)
+        .then((r) => normalizeCategoriesData(r.data, draftId));
     },
     enabled: isUsableApiId(draftId),
   });
@@ -105,19 +157,20 @@ export function useUpdateCategory() {
         throw new Error("Identifiant de brouillon manquant ou invalide");
       }
       return apiClient
-        .put<BilanCategoriesData>(
+        .put<unknown>(
           `/balance-sheet/drafts/${draftId}/categories/${category}`,
           { items },
         )
-        .then((r) => r.data);
+        .then((r) => normalizeCategoriesData(r.data, draftId));
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
+      const targetId = data.draftId || variables.draftId;
       queryClient.setQueryData(
-        ["bilan-categories", data.draftId],
-        data,
+        ["bilan-categories", targetId],
+        { ...data, draftId: targetId },
       );
       queryClient.invalidateQueries({
-        queryKey: ["balance-sheet-calculation", data.draftId],
+        queryKey: ["balance-sheet-calculation", targetId],
       });
     },
   });
