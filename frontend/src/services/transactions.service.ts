@@ -1,5 +1,6 @@
 import { apiClient } from "@/lib/api";
-import type { Transaction, TransactionCreate, PaginatedResponse } from "@/types/transaction";
+import { extractList } from "@/lib/api-list";
+import type { Category, Transaction, TransactionCreate, PaginatedResponse } from "@/types/transaction";
 
 export async function getTransactions(params?: {
   page?: number;
@@ -61,6 +62,12 @@ export async function updateTransaction(id: string, data: Partial<TransactionCre
 
 export async function deleteTransaction(id: string): Promise<void> {
   await apiClient.delete(`/transactions/${id}`);
+}
+
+export async function listTransactionCategories(): Promise<Category[]> {
+  return apiClient
+    .get<unknown>("/transactions/categories")
+    .then((r) => extractList<Category>(r.data));
 }
 
 export async function reconcileTransaction(id: string): Promise<Transaction> {
