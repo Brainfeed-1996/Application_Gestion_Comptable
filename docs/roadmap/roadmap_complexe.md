@@ -2388,7 +2388,11 @@ Note : ce document est un document vivant.
   autorisé par les permissions, mais le déploiement SSH exige des
   secrets (`DEV/STAGING/PROD_*`) et des fichiers `.env.dev/.staging/
   .prod` absents du dépôt : run CD rouge attendu tant qu'ils ne sont
-  pas configurés. La release exe n'en dépend pas.
+  pas configurés. La release exe n'en dépend pas. Prouvé sur le tag
+  `v2.1.2` (run 49241577399) : login GHCR + build/push backend et
+  frontend verts sur les 3 environnements, seuls les steps SSH
+  échouent faute de secrets, sans annulation croisée
+  (`fail-fast: false`).
 - Hors CI toujours : Jest et le script E2E (preuves locales consignées
   ici, à brancher ou assumer).
 - Icône exe : `favicon.ico` fait toujours 0 octet, l'exe est buildé
