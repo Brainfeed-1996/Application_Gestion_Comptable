@@ -9,7 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useAccounts } from "@/hooks/use-accounts";
+import { listTransactionCategories } from "@/services/transactions.service";
 import type { TransactionType } from "@/types/transaction";
+import type { Category } from "@/types/transaction";
+import { formatFrenchCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const transactionSchema = z.object({
@@ -51,7 +54,28 @@ export function TransactionForm({
   isLoading,
   onCancel,
 }: TransactionFormProps) {
-  const { data: accounts } = useAccounts();
+  const { data: accounts = [] } = useAccounts();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [refsLoading, setRefsLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    setRefsLoading(true);
+    listTransactionCategories()
+      .then((cats) => {
+        if (mounted) setCategories(cats);
+      })
+      .catch(() => {
+        if (mounted) setCategories([]);
+      })
+      .finally(() => {
+        if (mounted) setRefsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const [formData, setFormData] = useState<TransactionFormData>(() => ({
     ...DEFAULT_VALUES,
     ...initialData,
@@ -204,9 +228,9 @@ export function TransactionForm({
                 disabled={isLoading}
               >
                 <option value="">Sélectionner</option>
-                {accounts?.map((a) => (
+                {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name}
+                    {a.name} · solde {formatFrenchCurrency(a.balance)}
                   </option>
                 ))}
               </Select>
@@ -216,14 +240,25 @@ export function TransactionForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="mb-1.5 block text-foreground" htmlFor="category">Catégorie</Label>
-              <Input
+              <Label className="mb-1.5 block text-foreground" htmlFor="category">
+                Catégorie
+              </Label>
+              <Select
                 id="category"
                 value={formData.category || ""}
-                onChange={(e) => handleChange("category", e.target.value)}
-                placeholder="ID catégorie (optionnel)"
-                disabled={isLoading}
-              />
+                onValueChange={(v) => handleChange("category", v)}
+                disabled={isLoading || refsLoading}
+              >
+                <option value="">Aucune catégorie</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </Select>
+              {refsLoading && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Chargement des catégories…
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label className="mb-1.5 block text-foreground" htmlFor="reference">Référence</Label>
