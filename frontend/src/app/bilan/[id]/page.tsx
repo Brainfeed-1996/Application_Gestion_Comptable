@@ -126,17 +126,17 @@ export default function BilanDetailPage() {
       const response = await import("@/lib/api").then(({ apiClient }) =>
         apiClient.get(`/balance-sheet/drafts/${draftId}/export`, { responseType: "blob" })
       );
-      const blob = new Blob([response.data], { type: "application/pdf" });
+      const blob = new Blob([response.data], { type: "text/csv; charset=utf-8" });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${draft?.name || "bilan"}-${draftId}.pdf`;
+      a.download = `${draft?.name || "bilan"}-${draftId}.csv`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch {
-      alert("Erreur lors de l'export PDF");
+      alert("Erreur lors de l'export CSV");
     }
   };
 
@@ -180,6 +180,7 @@ export default function BilanDetailPage() {
               >
                 ← Retour
               </button>
+              <Button variant="outline" onClick={() => router.push(`/bilan/${draftId}/print`)}>Télécharger en PDF</Button>
               <div>
                 <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">{draft.name}</h1>
                 <p className="text-sm text-slate-500">
@@ -238,7 +239,7 @@ export default function BilanDetailPage() {
           <div className="space-y-1">
             <p className="font-display text-base font-semibold text-foreground">À quoi sert cette page ?</p>
             <p className="text-sm leading-relaxed text-slate-600">
-              C&apos;est le bilan détaillé : la photo de votre entreprise à une date donnée — ce que vous possédez (actif) et ce que vous devez (passif). L&apos;onglet Détails permet de renommer et de calculer les totaux, l&apos;Historique retrace création et dernier calcul, l&apos;Export fournit le bilan en PDF, CSV ou Excel.
+              C&apos;est le bilan détaillé : la photo de votre entreprise à une date donnée — ce que vous possédez (actif) et ce que vous devez (passif). L&apos;onglet Détails permet de renommer et de calculer les totaux, l&apos;Historique retrace création et dernier calcul, l&apos;Export fournit le bilan en CSV.
             </p>
             <p className="text-sm leading-relaxed text-slate-600">
               <strong className="font-semibold text-primary">Action conseillée :</strong> cliquez sur « Calculer », puis vérifiez la mention « Bilan équilibré » avant d&apos;exporter.
@@ -294,7 +295,7 @@ export default function BilanDetailPage() {
                       className="w-full justify-start"
                       onClick={handleExport}
                     >
-                      Exporter en PDF
+                      Exporter en CSV
                     </Button>
                     <Button
                       variant="outline"
@@ -415,13 +416,13 @@ export default function BilanDetailPage() {
               <CardHeader>
                 <CardTitle className="text-lg tracking-tight text-slate-900">Export du bilan</CardTitle>
                 <CardDescription>
-                  Exportez le bilan au format PDF, CSV ou Excel
+                  Exportez le bilan au format CSV
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={handleExport}>
-                    Exporter en PDF
+                    Exporter en CSV
                   </Button>
                   <BilanExport filename={`${draft.name}-${draftId}`} />
                 </div>
