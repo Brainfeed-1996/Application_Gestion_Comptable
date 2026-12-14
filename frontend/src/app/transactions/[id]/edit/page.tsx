@@ -3,10 +3,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTransaction, useUpdateTransaction } from "@/hooks/use-transaction";
+import { useAccounts } from "@/hooks/use-accounts";
+import { listTransactionCategories } from "@/services/transactions.service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import type { TransactionCreate } from "@/types/transaction";
+import type { Category } from "@/types/transaction";
+import { formatFrenchCurrency } from "@/lib/formatters";
 import { Lightbulb } from "lucide-react";
 
 interface FormErrors {
@@ -26,8 +31,29 @@ export default function EditTransactionPage() {
   const { data: transaction, isLoading, error } = useTransaction(id);
   const { update, isLoading: isSubmitting, error: updateError } = useUpdateTransaction(id);
   const [formData, setFormData] = useState<TransactionCreate | null>(null);
+  const { data: accounts = [] } = useAccounts();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [refsLoading, setRefsLoading] = useState(true);
   const [errors, setErrors] = useState<FormErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    setRefsLoading(true);
+    listTransactionCategories()
+      .then((cats) => {
+        if (mounted) setCategories(cats);
+      })
+      .catch(() => {
+        if (mounted) setCategories([]);
+      })
+      .finally(() => {
+        if (mounted) setRefsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!transaction) return;
@@ -283,38 +309,70 @@ export default function EditTransactionPage() {
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <label htmlFor="accountId" className="mb-1.5 block text-sm font-medium text-foreground">
+                  <Label htmlFor="accountId" className="mb-1.5 block text-sm font-medium text-foreground">
                     Compte <span className="text-destructive">*</span>
-                  </label>
-                  <Input
+                  </Label>
+                  <Select
                     id="accountId"
-                    type="text"
-                    value={formData.accountId}
-                    onChange={(event) => handleChange("accountId", event.target.value)}
+                    value={formData?.accountId || ""}
+                    onValueChange={(v) =>
+                      formData && handleChange("accountId", v)
+                    }
                     required
-                    placeholder="ID du compte"
+                    disabled={refsLoading || isSubmitting}
                     aria-invalid={!!errors.accountId}
                     aria-describedby={errors.accountId ? "account-id-error" : undefined}
                     className={`mt-1 ${errors.accountId ? "border-destructive" : ""}`}
-                  />
-                  {errors.accountId && <p id="account-id-error" className="mt-1.5 text-xs text-destructive">{errors.accountId}</p>}
+                  >
+                    <option value="">Sélectionner un compte</option>
+                    {accounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} · solde {formatFrenchCurrency(a.balance)}
+                      </option>
+                    ))}
+                  </Select>
+                  {errors.accountId && (
+                    <p id="account-id-error" className="mt-1.5 text-xs text-destructive">
+                      {errors.accountId}
+                    </p>
+                  )}
+                  {refsLoading && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Chargement des comptes…
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label htmlFor="categoryId" className="mb-1.5 block text-sm font-medium text-foreground">
+                  <Label htmlFor="categoryId" className="mb-1.5 block text-sm font-medium text-foreground">
                     Catégorie
-                  </label>
-                  <Input
+                  </Label>
+                  <Select
                     id="categoryId"
-                    type="text"
-                    value={formData.categoryId || ""}
-                    onChange={(event) => handleChange("categoryId", event.target.value)}
-                    placeholder="ID de catégorie"
+                    value={formData?.categoryId || ""}
+                    onValueChange={(v) =>
+                      formData && handleChange("categoryId", v)
+                    }
+                    disabled={refsLoading || isSubmitting}
                     aria-invalid={!!errors.categoryId}
                     aria-describedby={errors.categoryId ? "category-id-error" : undefined}
                     className={`mt-1 ${errors.categoryId ? "border-destructive" : ""}`}
-                  />
-                  {errors.categoryId && <p id="category-id-error" className="mt-1.5 text-xs text-destructive">{errors.categoryId}</p>}
+                  >
+                    <option value="">Aucune catégorie</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </Select>
+                  {errors.categoryId && (
+                    <p id="category-id-error" className="mt-1.5 text-xs text-destructive">
+                      {errors.categoryId}
+                    </p>
+                  )}
+                  {refsLoading && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Chargement des catégories…
+                    </p>
+                  )}
                 </div>
               </div>
 
