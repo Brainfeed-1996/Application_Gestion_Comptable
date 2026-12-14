@@ -11,6 +11,7 @@ from app.api.v1.endpoints.invoices import router as invoices_router
 from app.api.v1.endpoints.journals import router as journals_router
 from app.api.v1.endpoints.notifications import router as notifications_router
 from app.api.v1.endpoints.organizations import router as organizations_router
+from app.api.v1.endpoints.payment_methods import router as payment_methods_router
 from app.api.v1.endpoints.payments import router as payments_router
 from app.api.v1.endpoints.quotes import router as quotes_router
 from app.api.v1.endpoints.reports import router as reports_router
@@ -34,6 +35,7 @@ api_router.include_router(journals_router)
 api_router.include_router(notifications_router)
 api_router.include_router(organizations_router)
 api_router.include_router(payments_router)
+api_router.include_router(payment_methods_router)
 api_router.include_router(quotes_router)
 api_router.include_router(reports_router)
 api_router.include_router(roadmap_router)
