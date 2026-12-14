@@ -169,6 +169,9 @@ export default function InvoiceDetailPage() {
             <Button variant="ghost" onClick={() => router.push('/invoices')} aria-label="Retour aux factures">
               ← Retour
             </Button>
+            <Button variant="outline" onClick={() => router.push(`/invoices/${id}/print`)}>
+              Télécharger en PDF
+            </Button>
             <div>
               <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground">
                 Facture {number}
