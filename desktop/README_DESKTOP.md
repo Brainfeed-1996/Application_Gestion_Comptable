@@ -91,13 +91,13 @@ C:\Users\SCOTT_~1\AppData\Local\Temp\kilo\repo-push\dist_exe\Application_Comptab
 | Attribut | Valeur |
 |----------|--------|
 | Fichier | `dist_exe\Application_Comptable.exe` |
-| Version | v2.1.1 (visuel cabinet vert/or, sans connexion requise, correctifs CORS/redirections/drafts) |
+| Version | v2.1.2 (tranche 9 : bilan sans crash, selects réels, listes visibles, pages print, routes items/catégories/payment-methods, zéro redirection 307 proxy) |
 | Date de build | 2026-12-14 |
-| Taille | **79.99 MB** (83 874 574 octets) |
-| SHA256 | `4E14990B5D328CB53E12CE4462B3EFED0E0DA0013F826B7E46555BE5A8127706` |
+| Taille | **80.06 MB** (83 944 795 octets) |
+| SHA256 | `AF987103D43EF98E1BD056CAC7C2B9921FD2B30DF09C0152E72BB59E111EC498` |
 | Port détecté | 8000-8137 (auto, premier libre ; utiliser --port 18099 si 8000 occupé) |
 
-> **Limite GitHub** : 79.99 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release v1.1.1 avec asset exe + SHA256SUMS). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
+> **Limite GitHub** : 80.06 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release v2.1.2 avec asset exe + SHA256SUMS). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
 
 Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
 
