@@ -12,6 +12,7 @@ from app.config import settings
 from app.core.exceptions import AppException
 from app.database import close_database, create_tables
 from app.middleware.error_handler import setup_error_handlers
+from app.middleware.slash_redirect import SlashRedirectRewriteMiddleware
 
 
 async def _handle_app_exception(request, exc: AppException):
@@ -35,6 +36,8 @@ app = FastAPI(
     version=settings.version,
     lifespan=lifespan,
 )
+
+app.add_middleware(SlashRedirectRewriteMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
