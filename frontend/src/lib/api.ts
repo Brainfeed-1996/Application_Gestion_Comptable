@@ -5,6 +5,7 @@ import type { TransactionCreate } from '@/types/transaction';
 import type { InvoiceCreate } from '@/types/invoice';
 import type { AccountCreate } from '@/types/account';
 import { API_BASE_URL } from './constants';
+import { hasInvalidIdSegment, normalizeApiUrl } from './api-url';
 
 export const loginSchema = z.object({
   email: z.string().email(),
@@ -88,6 +89,14 @@ export function handleApiError(error: unknown): Error {
 }
 
 apiClient.interceptors.request.use((config) => {
+  if (config.url) {
+    if (hasInvalidIdSegment(config.url)) {
+      return Promise.reject(
+        new Error(`URL API invalide (identifiant undefined/null): ${config.url}`),
+      );
+    }
+    config.url = normalizeApiUrl(config.url);
+  }
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('accessToken');
     if (token) {

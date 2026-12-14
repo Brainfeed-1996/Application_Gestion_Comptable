@@ -2,6 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
+  skipTrailingSlashRedirect: true,
   images: {
     domains: ['localhost'],
   },

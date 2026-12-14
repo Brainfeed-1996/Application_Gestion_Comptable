@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { AxiosInstance, AxiosResponse } from "axios";
+import { hasInvalidIdSegment, normalizeApiUrl } from "@/lib/api-url";
 
 class ApiService {
   private client: AxiosInstance;
@@ -12,6 +13,16 @@ class ApiService {
 
     this.client.interceptors.request.use(
       (config) => {
+        if (config.url) {
+          if (hasInvalidIdSegment(config.url)) {
+            return Promise.reject(
+              new Error(
+                `URL API invalide (identifiant undefined/null): ${config.url}`,
+              ),
+            );
+          }
+          config.url = normalizeApiUrl(config.url);
+        }
         if (typeof window !== "undefined") {
           const token = localStorage.getItem("accessToken");
           if (token) {
