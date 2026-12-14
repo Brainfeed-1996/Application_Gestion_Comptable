@@ -1,12 +1,18 @@
-export function formatFrenchCurrency(amount: number): string {
+function toSafeNumber(value: number | string | null | undefined): number {
+  const n = typeof value === 'string' ? Number(value.replace(',', '.')) : Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function formatFrenchCurrency(amount: number | string | null | undefined): string {
   return new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: 'EUR',
-  }).format(amount);
+  }).format(toSafeNumber(amount));
 }
 
 export function formatFrenchDate(date: string | Date): string {
   const d = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return '—';
   return new Intl.DateTimeFormat('fr-FR', {
     day: '2-digit',
     month: '2-digit',
@@ -16,6 +22,7 @@ export function formatFrenchDate(date: string | Date): string {
 
 export function formatFrenchDateTime(date: string | Date): string {
   const d = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return '—';
   return new Intl.DateTimeFormat('fr-FR', {
     day: '2-digit',
     month: '2-digit',
@@ -25,11 +32,11 @@ export function formatFrenchDateTime(date: string | Date): string {
   }).format(d);
 }
 
-export function formatNumber(num: number, decimals = 2): string {
+export function formatNumber(num: number | string | null | undefined, decimals = 2): string {
   return new Intl.NumberFormat('fr-FR', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  }).format(num);
+  }).format(toSafeNumber(num));
 }
 
 export function truncate(str: string, maxLength: number): string {

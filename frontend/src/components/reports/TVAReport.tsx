@@ -104,7 +104,8 @@ export function TVAReport({ data }: TVAReportProps) {
             </thead>
             <tbody className="divide-y divide-border">
               {report.breakdown.map((item) => {
-                const dueShare = report.tvaDue !== 0 ? Math.min(100, (Math.abs(item.due) / Math.abs(report.tvaDue)) * 100) : 0;
+                const dueBase = Math.abs(Number(report.tvaDue ?? 0)) || 0;
+                const dueShare = dueBase !== 0 ? Math.min(100, (Math.abs(Number(item.due ?? 0)) / dueBase) * 100) : 0;
                 return (
                 <tr key={item.rate} className="transition-colors hover:bg-slate-50">
                   <td className="px-3 py-3 font-medium tabular-nums text-slate-900">{item.rate}%</td>
