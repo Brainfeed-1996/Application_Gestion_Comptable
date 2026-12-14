@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FileText, Lightbulb, Loader2, Search, Filter, ChevronDown } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { normalizePaginated } from '@/lib/api-list';
 import { formatFrenchCurrency, formatFrenchDate } from '@/lib/formatters';
 import type { Invoice, InvoiceStatus } from '@/types/invoice';
 
@@ -62,10 +63,8 @@ async function fetchInvoices(filters: InvoiceFilters) {
 
   const query = params.toString();
   return apiClient
-    .get<{ items: Invoice[]; total: number; page: number; limit: number; totalPages: number }>(
-      `/invoices${query ? `?${query}` : ''}`,
-    )
-    .then((r) => r.data);
+    .get<unknown>(`/invoices${query ? `?${query}` : ''}`)
+    .then((r) => normalizePaginated<Invoice>(r.data));
 }
 
 export default function InvoicesPage() {
@@ -284,7 +283,7 @@ export default function InvoicesPage() {
                           onClick={() => handleRowClick(inv)}
                         >
                           <td className="px-4 py-3 font-medium text-foreground">{inv.invoice_number}</td>
-                          <td className="px-4 py-3 text-foreground">{inv.client_name}</td>
+                          <td className="px-4 py-3 text-foreground">{inv.customer_name ?? inv.client_name}</td>
                           <td className="px-4 py-3 text-muted-foreground">
                             <time dateTime={inv.issue_date ?? inv.issueDate}>{formatFrenchDate(inv.issue_date ?? inv.issueDate)}</time>
                           </td>
