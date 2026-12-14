@@ -2401,3 +2401,104 @@ Note : ce document est un document vivant.
   backend 2FA/OAuth, persistance des lignes de facture, partie double
   réelle, select de méthode de paiement dans l'UI paiements (l'endpoint
   `payment-methods` existe, le formulaire doit le consommer).
+
+## Tranche 10 (correctif) — Exe v2.1.3 : démarrage et pages tronquées (2026-12-14)
+
+### Signalement utilisateur
+
+- Exe v2.1.2 « ne fonctionne pas, beaucoup d'erreurs, ça ne se lance pas ».
+  Logs launcher : erreurs ASGI répétées `Unexpected ASGI message 'http.response.body'
+  sent, after response already completed` (ex. 10:25:20 ERROR launcher, GET /aide),
+  pages tronquées, health non stable.
+
+### Cause racine prouvée
+
+- `FrontendProxyMiddleware` dans `desktop/launcher.py` envoyait les chunks de
+  corps HTTP **sans** `"more_body": True` sur les segments intermédiaires.
+  Starlette/Uvicorn considère la réponse terminée dès le premier `http.response.body`
+  sans `more_body` -> tout chunk suivant lève l'erreur ASGI ci-dessus.
+  Pages incomplètes (ex. `/aide` 152 ko tronqué) et plantage proxy silencieux.
+
+### Correctifs (commits)
+
+| Commit | Description |
+|--------|-------------|
+| `ef3a870` | Fix ASGI : chunks intermédiaires `more_body=True`, chunk final vide `more_body=False`, terminateur sur exception après réponse démarrée. `APP_VERSION` → 2.1.3. |
+| `cb30fc2` | Durcissement launcher : log fichier `%APPDATA%\Application_Comptable\launcher.log`, `_fail` pause seulement si TTY et pas `--no-browser`, health timeout 30→90s, attente démarrage serveur 10→30s, Node ready 30→60s, verrou single-instance `%APPDATA%\Application_Comptable\application.lock` (msvcrt.locking), stdout/stderr Node → `frontend-node.log`, WARNING static-frontend trompeuse rétrogradée. |
+| `29a9061` | `favicon.ico` réel généré (16572 o, tailles [256,128,64,48,32,16]) — était 0 octet. |
+| `c117861` | `backend/app/middleware/__init__.py` créé (imports proxy propres). |
+| `dab00d4` | `desktop/Application_Comptable.spec` : `hiddenimports` explicites, `datas` filtrés, correction destination `seed_demo.py`. |
+| `68bd034`, `eb8ca86` | `build_exe.ps1` : vérifications échecs pip, `python -m pip` pour upgrade pip. |
+| `8da47f4` | Verrou mono-instance : `seek(0)` avant `msvcrt.locking` + `write`/`flush` protégés (voir bug verrou ci-dessous) -> refus propre via `_fail`, exit 1. |
+| `65ef899` | `wsproto>=0.14.0` ajouté dans `requirements-desktop.txt`. |
+| `104a977` | Documentation déblocage SmartScreen (exe non signé). |
+
+Log PyInstaller conservé dans `%TEMP%`.
+
+### Bug verrou double-lancement (cause secondaire prouvée)
+
+- Probe isolée (APPDATA neuve, port 18101) + reproduction Python pur :
+  `open(lock, "a+")` positionne le curseur en EOF ; `msvcrt.locking(..., 1)`
+  verrouillait donc l'octet EOF, disjoint de l'octet 0 verrouillé par la 1re
+  instance (fichier vide au départ) -> faux succès du 2e lancement,
+  `truncate()` détruisait le PID de la 1re instance, puis `flush` levait
+  `PermissionError` (byte 0 légitimement verrouillé) **non capturée** :
+  traceback brut, aucun message `_fail`, fenêtre qui disparaît.
+- Le 1er smoke (timeout 30 s sur le double-lancement) masquait en plus le
+  problème : l'extraction onefile prend 22-52 s avant que Python démarre —
+  à 30 s, le 2e processus n'avait encore exécuté aucun code (stdout/stderr
+  vides, inchangés). Budget relevé à 120 s pour le smoke.
+- Correctif (`8da47f4`) : `seek(0)` avant le verrouillage (les deux instances
+  se disputent le même octet 0) et `write`/`flush` sous `try/except OSError`
+  -> le perdant obtient le refus propre « Instance déjà lancée » (exit 1,
+  message console + `launcher.log`), sans toucher au PID du gagnant.
+
+### Audit base de données (copie DB réelle)
+
+- Intégrité OK, aucune erreur FK, 31/31 tables dont `payment_methods`, 0 diff
+  de colonnes. La DB réelle n'est **pas** réécrite par l'exe — non cause du bug.
+
+### Antivirus / SmartScreen
+
+- `Get-MpThreatDetection` vide : aucune détection Defender prouvée (hypothèse
+  antivirus non confirmée). Exe non signé (`NotSigned`). Procédure déblocage
+  SmartScreen documentée (commit `104a977`).
+
+### Résultats smoke v2.1.3 (réels, APPDATA isolé + copie DB réelle, port 18099)
+
+- `/health` → `{"status":"ok","version":"2.1.3"}`
+- `/aide` 200, 152 690 octets (complet, non tronqué)
+- `/dashboard`, `/invoices`, `/login`, `/bilan/new` → 200
+- API `/api/v1/invoices` → 200
+- `launcher.log` présent, **ZÉRO** `Unexpected ASGI` / `Erreur proxy frontend`
+- APPDATA vide aussi OK (DB créée + seedée au premier lancement)
+- **Double-launch lock** : bug prouvé puis corrigé (`8da47f4`, voir ci-dessus).
+  Re-smoke du build corrigé **PASS** : RUN2 sorti seul en 17 s, refus propre
+  `_fail` (« Instance déjà lancée » dans console + `launcher.log`, PID affiché
+  `?` car le fichier verrouillé est illisible pour le concurrent), zéro
+  `PermissionError`, PID de RUN1 intact dans `application.lock` après arrêt
+  (l'ancien bug le tronquait à 0 octet), RUN1 toujours healthy après RUN2.
+
+### Artefact
+
+- Exe : **91 291 601 octets**
+- SHA256 : `DC8754F5665AFD2A25CC5D26601A32B6BEB990A0E0C2F06751476773DD0D33CC`
+
+### Décision de release
+
+- **v2.1.3** = nouvelle release officielle (correctif critique démarrage/pages).
+- **v2.1.2** reste historique (tag gardé, bug connu documenté ici).
+
+### Tranche 9 (rappel)
+
+- 37 commits `13e8f8a..96c5b75`, backend 276 passed, E2E proxy 18/18.
+
+### Limitations connues reportées (inchangées)
+
+- CD : secrets `DEV/STAGING/PROD_*` et fichiers `.env.dev/.staging/.prod`
+  absents du dépôt → déploiement SSH attendu en échec tant que non configurés.
+  La release exe n'en dépend pas (prouvé sur tag v2.1.2 : build/push GHCR verts
+  sur 3 env, seuls steps SSH échouent, `fail-fast: false` évite annulation).
+- Exe non signé → SmartScreen (documenté, contournable utilisateur).
+- Verrou double-lancement : corrigé (`8da47f4`) et vérifié au re-smoke
+  (voir ci-dessus).
