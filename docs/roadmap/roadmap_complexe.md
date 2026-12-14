@@ -2181,3 +2181,92 @@ Note : ce document est un document vivant.
 - Différés hors mode sans-auth (session ultérieure) : mypy progressif par
   module, endpoints backend 2FA/OAuth, migration Alembic initiale des
   31 tables, persistance des lignes de facture, partie double réelle.
+
+## Tranche 8 — Correctifs erreurs runtime signalées (CORS, 307, 500 bilan, routes 404) + exe v2.1.1 (2026-12-14)
+
+### Signalement utilisateur
+
+- Console navigateur pleine d'erreurs sur toutes les pages : blocages CORS
+  (`No 'Access-Control-Allow-Origin' header` sur les 307 vers `:8001`),
+  `500` répétés sur `/api/v1/balance-sheet/drafts`, `404` sur
+  `/invoices/new`. Diagnostic root prouvé au curl avant tout correctif.
+
+### Causes racines
+
+1. CORS : `cors_origins` ne contenait que `localhost:3000/6000` ; l'origine
+   `127.0.0.1:3000` était refusée (preflight 400 vérifié) — d'où l'absence
+   d'ACAO y compris sur les réponses 307.
+2. Fuite de redirection : listes appelées sans `/` final -> 307 absolu du
+   backend vers `:8001`, hors proxy Next. Affiné par l'agent frontend :
+   Next strippe le slash en 308 AVANT les rewrites utilisateur.
+3. 500 drafts : endpoint en `response_model=dict` recevant des ORM
+   (`PydanticSerializationError` au log) + relation `items` jamais
+   eager-loadée (`MissingGreenlet` sur les voisins). Corollère découvert
+   ensuite : `create_draft` insérait `name=None, fiscal_year=None` quand le
+   client les omettait (`dict.get("name", défaut)` ne joue pas sur clé à
+   None) -> `IntegrityError NOT NULL` en 500.
+4. Schéma SQLite ancien : les bases créées par un exe antérieur n'ont pas
+   les colonnes `created_at/updated_at` des modèles bilan (`create_all` ne
+   modifie jamais une table existante) -> 500 sur tout exe mis à jour.
+5. Build exe : copie des sources frontend vers le dossier de build TEMP en
+   one-shot (`if package.json absent`) -> sources figées au premier build,
+   routes récentes absentes de l'exe (404 `/invoices/new` dans l'exe).
+
+### Correctifs (agents parallèles + reprises root, échecs réseau des agents longs)
+
+- Backend CORS (`3625e38`) : origines `127.0.0.1:3000/6000` ajoutées.
+- Backend bilan (`d0e46fa`) : `response_model` typés
+  (`BalanceSheetDraftListResponse`, enveloppe `{data,page,limit,total}`
+  inchangée), `from_attributes`, `selectinload(items)` + `refresh`,
+  `total` réel par COUNT ; +5 tests (255 passed au total).
+- Backend POST draft (`50029e8`) : défauts `name`/`fiscal_year` via `or`
+  (Bilan <année courante>) quand absents ou None.
+- Backend migration DB (`7f89d83`) : `_add_missing_columns_sync` après
+  `create_all` (SQLite uniquement) — ajoute toute colonne de modèle
+  manquante aux tables existantes, échec par colonne toléré et loggé.
+  Prouvé sur copie de l'ancienne base APPDATA : colonnes ajoutées,
+  drafts/templates repassent en 200.
+- Frontend API (`a4d5c4a`, `786d262`) : `normalizeApiUrl` centralisé dans
+  les intercepteurs des deux clients (slash final pour les collections
+  déclarées `/` côté backend uniquement), rejet des URLs à segment
+  `undefined`/`null`, `skipTrailingSlashRedirect: true` dans
+  `next.config.js`, gardes `isUsableApiId` sur hooks/composants bilan,
+  `calculate` GET->POST. Reste un saut 307 backend->`:8001` pour les
+  collections via proxy (Next retire le slash en proxy) : désormais
+  couvert par ACAO, suivi navigateur en 200 vérifié au curl.
+- Désalignements résiduels alignés sur les vraies routes : finalize
+  PUT->POST, `useOrganization` (liste `/organizations/`), templates
+  `/bilan/templates`->`/balance-sheet/templates` (+ `set-default` en
+  POST), export FEC repointe sur `/roadmap/fec`, `exportReport` mort en
+  erreur explicite, solde compte lu depuis `current_balance`.
+- Pages créées (`ba83088`, audit exhaustif des liens UI) :
+  `/invoices/new`, `/invoices/[id]`, `/quotes/new`, `/client/new`,
+  `/client/[id]/edit`, `/settings/billing` — composants/hooks existants,
+  aucun mock, bandeaux FR v2.
+- Build exe (`7f89d83`) : mirror robocopy systématique des sources
+  frontend vers TEMP à chaque build (fin de la copie one-shot).
+
+### Vérifications
+
+- Backend : pytest 255 passed, ruff vert (fichiers touchés).
+- Frontend : tsc 0 erreur, ESLint 0 erreur (3 warnings préexistants),
+  build production vert sur copie NTFS.
+- Stack locale redémarrée : preflight 200+ACAO, drafts 200 enveloppe
+  réelle, POST draft (template seul) 201 via proxy, pages nouvelles 200.
+- Exe v2.1.1 rebuilt depuis `desktop\` (racine résolue via `..` du CWD :
+  lancé depuis le mauvais répertoire une première fois, sources TEMP
+  périmées détectées au smoke et build relancé proprement) : 83 874 574
+  octets, SHA256 `4E14990B...8127706`. Smoke port 18099 sur l'ancienne
+  base APPDATA : tout 200, POST draft 201 — la migration guérit la base
+  au premier lancement du nouvel exe.
+- CI verte sur les commits de correctifs ; release v1.1.1 publiée
+  (exe + SHA256SUMS 92 octets, asset vérifié 83 874 574 octets), release
+  v1.1.0 défectueuse supprimée (tag inclus).
+
+### Reste
+
+- Différés inchangés (tranche ultérieure) : mypy progressif, Alembic
+  initiale (la migration de rattrapage SQLite couvre le desktop en
+  attendant), endpoints backend 2FA/OAuth, persistance des lignes de
+  facture, partie double réelle, suppression du saut 307 proxy via un
+  montage de routes double-slash côté backend si souhaité.
