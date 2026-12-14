@@ -88,7 +88,7 @@ export function PaymentForm({
               <option value="">Sélectionner une facture</option>
               {invoices.map((inv) => (
                 <option key={inv.id} value={inv.id}>
-                  {inv.invoice_number} - {inv.client_name} ({formatFrenchCurrency(inv.total)})
+                  {inv.invoice_number} - {inv.customer_name ?? inv.client_name} ({formatFrenchCurrency(inv.total)})
                 </option>
               ))}
             </Select>
