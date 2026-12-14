@@ -42,6 +42,70 @@ logging.basicConfig(
 )
 logger = logging.getLogger("launcher")
 
+APP_VERSION = "2.1.2"
+
+
+def setup_file_logging() -> Path:
+    """Double les logs console dans %APPDATA%/Application_Comptable/launcher.log."""
+    log_path = get_appdata_dir() / "launcher.log"
+    handler = logging.FileHandler(log_path, mode="a", encoding="utf-8")
+    handler.setFormatter(
+        logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s", datefmt="%H:%M:%S")
+    )
+    logger.addHandler(handler)
+    return log_path
+
+
+def _fail(message: str, pause: bool = False) -> None:
+    """Échec de démarrage : log explicite, pause console si interactif, sortie 1."""
+    logger.error(message)
+    try:
+        log_hint = get_appdata_dir() / "launcher.log"
+        logger.error(f"Détails dans le journal : {log_hint}")
+    except Exception:
+        pass
+    if pause and sys.stdin is not None and sys.stdin.isatty():
+        try:
+            input("\nAppuyez sur Entrée pour fermer cette fenêtre...")
+        except (EOFError, KeyboardInterrupt):
+            pass
+    sys.exit(1)
+
+
+_instance_lock_handle = None
+
+
+def acquire_single_instance_lock() -> bool:
+    """Verrou mono-instance sur la base SQLite (libéré à la mort du process).
+
+    Sans ce verrou, un second double-clic démarrait un second serveur
+    sur la même base : cascade « database is locked » dans la console.
+    """
+    global _instance_lock_handle
+    lock_path = get_appdata_dir() / "application.lock"
+    handle = open(lock_path, "a+", encoding="utf-8")
+    if os.name == "nt":
+        import msvcrt
+
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            try:
+                handle.seek(0)
+                other_pid = handle.read().strip()
+            except OSError:
+                other_pid = "?"
+            if other_pid:
+                logger.error(f"Instance déjà lancée (PID {other_pid})")
+            handle.close()
+            return False
+    handle.seek(0)
+    handle.truncate()
+    handle.write(str(os.getpid()))
+    handle.flush()
+    _instance_lock_handle = handle
+    return True
+
 
 def find_free_port(start: int = 8000, end: int = 8137) -> int:
     """Trouve un port TCP libre dans la plage donnée."""
@@ -102,7 +166,7 @@ def setup_environment(port: int) -> dict:
         "MICROSOFT_CLIENT_SECRET": "",
         "REDIS_URL": "redis://localhost:6379/0",
         "PROJECT_NAME": "Comptable Desktop",
-        "VERSION": "1.0.0",
+        "VERSION": APP_VERSION,
         "API_PREFIX": "/api/v1",
     }
 
@@ -136,14 +200,12 @@ def find_frontend_static(resource_dir: Path) -> Optional[Path]:
                 logger.info(f"Frontend statique trouvé: {candidate}")
                 return candidate
 
-    logger.warning(
-        "Aucun export statique du frontend trouvé. "
-        "La page d'accueil HTML minimale intégrée sera servie. "
-        "Pour intégrer le frontend Next.js, lancez 'npm run build' dans frontend/ "
-        "et assurez-vous que 'output: export' est dans next.config.js, "
-        "ou que 'output: standalone' génère .next/standalone. "
-        "Le script build_exe.ps1 copiera automatiquement frontend/out ou frontend/.next/standalone "
-        "vers desktop/frontend_out avant le build PyInstaller."
+    # Chemin normal de l'exe : pas d'export statique, le standalone
+    # Next.js (lancé via node.exe) sert l'interface. La page minimale
+    # intégrée n'est qu'un dernier recours si le standalone est absent.
+    logger.info(
+        "Pas d'export statique du frontend (normal pour l'exe) : "
+        "le serveur standalone Next.js embarqué sera utilisé s'il est présent."
     )
     return None
 
@@ -396,20 +458,29 @@ class NodeFrontendProcess:
         creation_flags = 0
         if os.name == "nt" and hasattr(subprocess, "CREATE_NO_WINDOW"):
             creation_flags = subprocess.CREATE_NO_WINDOW
+        # stderr/stdout Node vers un fichier : sans cela, un échec du
+        # frontend standalone est totalement invisible dans la console.
+        self._log_path = get_appdata_dir() / "frontend-node.log"
+        self._log_handle = open(self._log_path, "a", encoding="utf-8", errors="replace")
         self.process = subprocess.Popen(
             [str(self.node_exe), str(server_js)],
             cwd=str(self.standalone_dir),
             env=env,
             stdin=subprocess.DEVNULL,
+            stdout=self._log_handle,
+            stderr=subprocess.STDOUT,
             creationflags=creation_flags,
         )
 
-    def wait_until_ready(self, timeout: float = 30.0) -> bool:
+    def wait_until_ready(self, timeout: float = 60.0) -> bool:
         url = f"http://127.0.0.1:{self.port}/"
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.process is not None and self.process.poll() is not None:
-                logger.error(f"Le serveur frontend s'est arrêté avec le code {self.process.returncode}")
+                logger.error(
+                    f"Le serveur frontend s'est arrêté avec le code {self.process.returncode} "
+                    f"(voir {getattr(self, '_log_path', 'frontend-node.log')})"
+                )
                 return False
             try:
                 with urllib.request.urlopen(url, timeout=2) as resp:
@@ -426,6 +497,7 @@ class NodeFrontendProcess:
 
     def stop(self) -> None:
         if self.process is None or self.process.poll() is not None:
+            self._close_log()
             return
         logger.info("Arrêt du serveur frontend Next.js...")
         self.process.terminate()
@@ -434,6 +506,16 @@ class NodeFrontendProcess:
         except subprocess.TimeoutExpired:
             self.process.kill()
             self.process.wait(timeout=5)
+        self._close_log()
+
+    def _close_log(self) -> None:
+        handle = getattr(self, "_log_handle", None)
+        if handle is not None:
+            try:
+                handle.close()
+            except OSError:
+                pass
+            self._log_handle = None
 
 
 class FrontendProxyMiddleware:
@@ -589,8 +671,12 @@ class UvicornThread(threading.Thread):
             self.server.should_exit = True
 
 
-def wait_for_health(port: int, timeout: float = 30.0) -> bool:
-    """Attend que le endpoint /health réponde."""
+def wait_for_health(port: int, timeout: float = 90.0) -> bool:
+    """Attend que le endpoint /health réponde.
+
+    90 s par défaut : l'extraction onefile + un antivirus temps réel
+    peuvent largement dépasser les anciennes 30 s sur un double-clic.
+    """
     import urllib.request
     import urllib.error
 
@@ -658,6 +744,15 @@ Exemples:
 def main():
     args = parse_args()
     logger.setLevel(args.log_level)
+    setup_file_logging()
+    pause_on_fail = not args.no_browser
+
+    if not acquire_single_instance_lock():
+        _fail(
+            "Application déjà en cours d'exécution : fermez la fenêtre précédente "
+            "(ou la console de l'application) avant d'en relancer une instance.",
+            pause=pause_on_fail,
+        )
 
     if args.port:
         port = args.port
@@ -666,8 +761,7 @@ def main():
             try:
                 s.bind(("127.0.0.1", port))
             except OSError:
-                logger.error(f"Port {port} déjà utilisé")
-                sys.exit(1)
+                _fail(f"Port {port} déjà utilisé sur cette machine.", pause=pause_on_fail)
     else:
         port = find_free_port()
     logger.info(f"Port sélectionné: {port}")
@@ -713,19 +807,24 @@ def main():
     server_thread = UvicornThread(config)
     server_thread.start()
 
-    if not server_thread.started.wait(timeout=10):
-        logger.error("Timeout au démarrage du serveur")
-        sys.exit(1)
+    if not server_thread.started.wait(timeout=30):
+        _fail(
+            "Timeout au démarrage du serveur (30 s) : extraction/antivirus trop lents "
+            "ou base de données verrouillée. Réessayez, le journal contient le détail.",
+            pause=pause_on_fail,
+        )
 
     if server_thread.error:
-        logger.error(f"Erreur serveur: {server_thread.error}")
-        sys.exit(1)
+        _fail(f"Erreur serveur: {server_thread.error}", pause=pause_on_fail)
 
     logger.info("Serveur démarré, attente health check...")
     if not wait_for_health(port):
-        logger.error("Health check échoué")
         server_thread.stop()
-        sys.exit(1)
+        _fail(
+            "Health check échoué après 90 s : le backend n'a pas répondu. "
+            "Consultez launcher.log dans le dossier de données de l'application.",
+            pause=pause_on_fail,
+        )
 
     logger.info("Backend opérationnel")
 
