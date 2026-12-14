@@ -104,11 +104,12 @@ Taille typique : **~80 MB** (onefile PyInstaller + backend complet + frontend st
 ## Téléchargement et utilisation (utilisateur final)
 
 1. **Téléchargez** `Application_Comptable.exe` (depuis la Release ou le dossier `dist_exe/`).
-2. **Double-cliquez** sur l'exe. Une console s'ouvre brièvement, puis votre navigateur par défaut s'ouvre sur `http://127.0.0.1:8000/` (port auto-détecté, 8000-8137).
-3. **Première fois** : la base SQLite est créée dans `%APPDATA%\Application_Comptable\comptable.db` et les données démo sont seedées automatiquement.
+2. **Si Windows SmartScreen bloque le lancement** (« Windows a protégé votre PC », exe téléchargé et non signé) : cliquez « Informations complémentaires » → « Exécuter quand même ». Récupéré depuis la Release, débloquez aussi via clic droit sur le fichier → Propriétés → cocher « Débloquer ». Si la console affiche des erreurs puis se referme, relancez depuis une fenêtre PowerShell pour lire le message, et consultez `%APPDATA%\Application_Comptable\launcher.log`.
+3. **Double-cliquez** sur l'exe. Une console s'ouvre et **reste ouverte** le temps d'utilisation, puis votre navigateur par défaut s'ouvre sur `http://127.0.0.1:<port>/` (port auto-détecté, 8000-8137). Un seul lancement à la fois : un second double-clic affiche un message clair au lieu de corrupter la base.
+4. **Première fois** : la base SQLite est créée dans `%APPDATA%\Application_Comptable\comptable.db` et les données démo sont seedées automatiquement.
    - Utilisateur démo : `demo@comptable.local` (accès direct, aucun mot de passe requis — `AUTH_DISABLED=true`).
-4. **Pare-feu Windows** : si une alerte s'affiche, autorisez l'accès réseau pour `Application_Comptable.exe` (accès localhost uniquement, pas d'exposition internet).
-5. **Arrêt** : fermez la console ou faites `Ctrl+C`. L'extraction et l'arrêt sont propres.
+5. **Pare-feu Windows** : si une alerte s'affiche, autorisez l'accès réseau pour `Application_Comptable.exe` (accès localhost uniquement, pas d'exposition internet).
+6. **Arrêt** : fermez la console ou faites `Ctrl+C`. L'extraction et l'arrêt sont propres.
 
 ### Lancement en ligne de commande
 
