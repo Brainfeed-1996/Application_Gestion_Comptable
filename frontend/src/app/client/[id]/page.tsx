@@ -8,6 +8,8 @@ import type { Client } from "@/types/client";
 import type { Invoice } from "@/types/invoice";
 import { Button } from "@/components/ui/button";
 import { FileText, Lightbulb } from "lucide-react";
+import { formatFrenchCurrency } from "@/lib/formatters";
+import { ClientStats } from "@/components/clients/client-stats";
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("fr-FR", {
@@ -161,6 +163,8 @@ export default function ClientDetailPage() {
             La fiche complète du client : coordonnées, statut et historique de ses factures. Vérifiez d’abord les coordonnées ci-dessus, puis parcourez ses factures en dessous.
           </p>
         </div>
+
+        <ClientStats clientId={clientId} />
 
         {isEditing ? (
           <>
@@ -438,7 +442,7 @@ export default function ClientDetailPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm tabular-nums text-foreground">
-                        {invoice.total.toFixed(2)} €
+                        {formatFrenchCurrency(Number(invoice.total ?? 0))}
                       </td>
                     </tr>
                   ))}
