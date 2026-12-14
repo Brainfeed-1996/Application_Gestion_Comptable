@@ -6,7 +6,7 @@ from .base import Base
 from .bilan_history import BilanHistory
 from .client import Client
 from .dashboard import CashFlowProjection, DashboardMetric, FinancialStatement
-from .invoice import Invoice
+from .invoice import Invoice, InvoiceItem
 from .journal import Journal, TransactionEntry
 from .notification import Notification
 from .organization import Organization
@@ -35,6 +35,7 @@ __all__ = [
     "DashboardMetric",
     "FinancialStatement",
     "Invoice",
+    "InvoiceItem",
     "Journal",
     "Notification",
     "OCRJob",

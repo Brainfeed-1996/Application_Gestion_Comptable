@@ -3,9 +3,22 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.base import BaseResponse
+
+
+class InvoiceItemResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID | None = None
+    description: str = ""
+    quantity: Decimal = Decimal("1")
+    unit_price: Decimal = Decimal("0")
+    tax_rate: Decimal = Decimal("20")
+    total_ht: Decimal = Decimal("0")
+    vat_amount: Decimal = Decimal("0")
+    total_ttc: Decimal = Decimal("0")
 
 
 class InvoiceResponse(BaseResponse):
@@ -26,6 +39,7 @@ class InvoiceResponse(BaseResponse):
     total_paid: Decimal = Decimal("0")
     currency: str = "EUR"
     paid_at: datetime | None = None
+    items: list[InvoiceItemResponse] = Field(default_factory=list)
 
 
 class InvoiceLineCreate(BaseModel):

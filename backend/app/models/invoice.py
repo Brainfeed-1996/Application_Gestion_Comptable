@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
@@ -11,6 +11,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     Numeric,
     String,
     Text,
@@ -130,7 +131,54 @@ class Invoice(Base):
     updater: Mapped[User | None] = relationship(
         back_populates="updated_invoices", foreign_keys="Invoice.updated_by"
     )
+    items: Mapped[list[InvoiceItem]] = relationship(
+        back_populates="invoice", cascade="all, delete-orphan", passive_deletes=True,
+        order_by="InvoiceItem.sort_order, InvoiceItem.id",
+    )
     payments: Mapped[list[Payment]] = relationship(back_populates="invoice", passive_deletes=True)
     converted_quotes: Mapped[list[Quote]] = relationship(
         back_populates="converted_to_invoice", passive_deletes=True
     )
+
+
+class InvoiceItem(Base):
+    __tablename__ = "invoice_items"
+
+    __table_args__ = (
+        Index("idx_invoice_items_invoice", "invoice_id"),
+        CheckConstraint("quantity > 0", name="ck_invoice_items_quantity"),
+        CheckConstraint("tax_rate >= 0 AND tax_rate <= 100", name="ck_invoice_items_tax_rate"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    invoice_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("invoices.id", ondelete="CASCADE"), nullable=False
+    )
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    description: Mapped[str] = mapped_column(String(500), nullable=False)
+    quantity: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2), nullable=False, default=Decimal("1"), server_default=text("1")
+    )
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(15, 2), nullable=False)
+    tax_rate: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2), nullable=False, default=Decimal("0"), server_default=text("0")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now()
+    )
+
+    invoice: Mapped[Invoice] = relationship(back_populates="items")
+
+    @property
+    def total_ht(self) -> Decimal:
+        return (self.quantity * self.unit_price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    @property
+    def vat_amount(self) -> Decimal:
+        return (self.total_ht * self.tax_rate / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    @property
+    def total_ttc(self) -> Decimal:
+        return (self.total_ht + self.vat_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

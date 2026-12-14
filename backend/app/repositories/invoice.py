@@ -5,8 +5,9 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from app.models.invoice import Invoice
+from app.models.invoice import Invoice, InvoiceItem
 from app.schemas.invoice import InvoiceCreate, InvoiceUpdate
 
 
@@ -17,7 +18,7 @@ class InvoiceRepository:
     async def get_by_id(
         self, invoice_id: UUID, organization_id: UUID | None = None
     ) -> Invoice | None:
-        query = select(Invoice).where(Invoice.id == invoice_id)
+        query = select(Invoice).options(selectinload(Invoice.items)).where(Invoice.id == invoice_id)
         if organization_id is not None:
             query = query.where(Invoice.organization_id == organization_id)
         result = await self.db.execute(query)
@@ -30,7 +31,7 @@ class InvoiceRepository:
         page: int = 1,
         limit: int = 20,
     ) -> tuple[list[Invoice], int]:
-        query = select(Invoice).where(Invoice.organization_id == organization_id)
+        query = select(Invoice).options(selectinload(Invoice.items)).where(Invoice.organization_id == organization_id)
         if status:
             query = query.where(Invoice.status == status)
 
@@ -50,22 +51,7 @@ class InvoiceRepository:
         today = data.issue_date or date.today()
         subtotal = Decimal("0")
         tax_amount = Decimal("0")
-        for item in data.items or []:
-            try:
-                qty = Decimal(str(item.get("quantity", 1)))
-                price = Decimal(str(item.get("unit_price", item.get("price", 0))))
-                rate = Decimal(str(item.get("tax_rate", item.get("tva", 20))))
-                discount = Decimal(str(item.get("discount_percent", 0)))
-            except Exception as exc:
-                raise ValueError(f"Ligne de facture invalide: {item!r}") from exc
-            line_ht = (qty * price * (Decimal("1") - discount / Decimal("100"))).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
-            line_tax = (line_ht * rate / Decimal("100")).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
-            subtotal += line_ht
-            tax_amount += line_tax
+        items_data = data.items or []
         invoice = Invoice(
             organization_id=organization_id,
             invoice_number=data.number or f"FACT-{today:%Y%m%d}-{uuid4().hex[:6].upper()}",
@@ -77,22 +63,69 @@ class InvoiceRepository:
             due_date=data.due_date or (today + timedelta(days=30)),
             currency=data.currency,
             status="draft",
-            subtotal=subtotal,
-            tax_amount=tax_amount,
-            total=subtotal + tax_amount,
+            subtotal=Decimal("0"),
+            tax_amount=Decimal("0"),
+            total=Decimal("0"),
             total_paid=Decimal("0"),
         )
         self.db.add(invoice)
         await self.db.flush()
-        return invoice
+        discount_amount = Decimal("0")
+        for idx, item in enumerate(items_data):
+            try:
+                desc = item.get("description", "") if isinstance(item, dict) else item.description
+                qty = Decimal(str(item.get("quantity", 1) if isinstance(item, dict) else item.quantity))
+                price = Decimal(str(item.get("unit_price", item.get("price", 0)) if isinstance(item, dict) else item.unit_price))
+                rate = Decimal(str(item.get("tax_rate", item.get("tva", 0)) if isinstance(item, dict) else item.tax_rate))
+            except Exception as exc:
+                raise ValueError(f"Ligne de facture invalide: {item!r}") from exc
+            line_ht = (qty * price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            line_tax = (line_ht * rate / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            subtotal += line_ht
+            tax_amount += line_tax
+            ii = InvoiceItem(invoice_id=invoice.id, sort_order=idx, description=desc, quantity=qty, unit_price=price, tax_rate=rate)
+            self.db.add(ii)
+        invoice.subtotal = subtotal
+        invoice.tax_amount = tax_amount
+        invoice.discount_amount = discount_amount
+        invoice.total = (subtotal - discount_amount + tax_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        await self.db.flush()
+        result = await self.db.execute(select(Invoice).options(selectinload(Invoice.items)).where(Invoice.id == invoice.id))
+        return result.scalar_one()
 
     async def update(self, invoice: Invoice, data: InvoiceUpdate) -> Invoice:
         update_data = data.model_dump(exclude_unset=True)
+        items = update_data.pop("items", None)
+        # support items attribute if passed
+        if items is None and hasattr(data, "items") and data.items is not None:
+            items = data.items
         for key, value in update_data.items():
             if hasattr(invoice, key):
                 setattr(invoice, key, value)
+        if items is not None:
+            # replace lines
+            for old in list(invoice.items):
+                await self.db.delete(old)
+            await self.db.flush()
+            subtotal = Decimal("0")
+            tax_amount = Decimal("0")
+            for idx, item in enumerate(items):
+                desc = item.get("description", "") if isinstance(item, dict) else item.description
+                qty = Decimal(str(item.get("quantity", 1) if isinstance(item, dict) else item.quantity))
+                price = Decimal(str(item.get("unit_price", item.get("price", 0)) if isinstance(item, dict) else item.unit_price))
+                rate = Decimal(str(item.get("tax_rate", item.get("tva", 0)) if isinstance(item, dict) else item.tax_rate))
+                line_ht = (qty * price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                line_tax = (line_ht * rate / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                subtotal += line_ht
+                tax_amount += line_tax
+                self.db.add(InvoiceItem(invoice_id=invoice.id, sort_order=idx, description=desc, quantity=qty, unit_price=price, tax_rate=rate))
+            invoice.subtotal = subtotal
+            invoice.tax_amount = tax_amount
+            discount = Decimal(invoice.discount_amount or 0)
+            invoice.total = (subtotal - discount + tax_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         await self.db.flush()
-        return invoice
+        result = await self.db.execute(select(Invoice).options(selectinload(Invoice.items)).where(Invoice.id == invoice.id))
+        return result.scalar_one()
 
     ALLOWED_TRANSITIONS: ClassVar[dict[str, set[str]]] = {
         "draft": {"sent", "cancelled"},
