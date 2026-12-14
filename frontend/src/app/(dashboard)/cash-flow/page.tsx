@@ -1,12 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDownCircle, ArrowUpCircle, Download, Scale } from 'lucide-react';
-import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { ArrowDownCircle, Scale, Wallet, Download, FileText } from 'lucide-react';
 import { CashFlowChart } from '@/components/dashboard/CashFlowChart';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { formatFrenchCurrency } from '@/lib/formatters';
+import { useCashFlow } from '@/components/cashflow/use-cashflow';
 
 const PERIODS = [
   { value: 'week', label: 'Cette semaine' },
@@ -15,40 +18,153 @@ const PERIODS = [
   { value: 'year', label: 'Cette année' },
 ];
 
-const SUMMARY_CARDS = [
-  {
-    label: 'Entrants',
-    value: '45 200,00 €',
-    icon: ArrowDownCircle,
-    pastille: 'bg-primary/10 text-primary',
-    valueClass: 'text-primary',
-  },
-  {
-    label: 'Sortants',
-    value: '28 750,00 €',
-    icon: ArrowUpCircle,
-    pastille: 'bg-[#C9973F]/10 text-[#8F6B1F]',
-    valueClass: 'text-[#8F6B1F]',
-  },
-  {
-    label: 'Solde net',
-    value: '16 450,00 €',
-    icon: Scale,
-    pastille: 'bg-primary/10 text-primary',
-    valueClass: 'text-primary',
-  },
-];
+function Skeleton({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn('animate-pulse bg-muted rounded', className)}
+      aria-hidden="true"
+    />
+  );
+}
+
+function KPICard({
+  label,
+  value,
+  Icon,
+  pastille,
+  valueClass,
+  isLoading = false,
+}: {
+  label: string;
+  value: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  pastille: string;
+  valueClass: string;
+  isLoading?: boolean;
+}) {
+  return (
+    <Card className="rounded-2xl border border-border bg-card p-6 shadow-soft transition-shadow hover:shadow-lifted">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <span className={cn('flex h-9 w-9 items-center justify-center rounded-full', pastille)}>
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </div>
+      </CardHeader>
+      <CardContent className="pt-0">
+        <p className={cn('font-display text-3xl font-bold tabular-nums tracking-tight', valueClass)}>
+          {isLoading ? <Skeleton className="h-8 w-32" /> : value}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function CashFlowTableSkeleton() {
+  return (
+    <Card className="rounded-2xl border border-border bg-card shadow-soft">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg">Prochaines échéances</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-36">Facture</TableHead>
+              <TableHead>Client</TableHead>
+              <TableHead className="text-right w-40">Échéance</TableHead>
+              <TableHead className="text-right w-48">Reste dû</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {[...Array(5)].map((_, i) => (
+              <TableRow key={i}>
+                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                <TableCell className="text-right"><Skeleton className="h-4 w-24" /></TableCell>
+                <TableCell className="text-right font-mono"><Skeleton className="h-4 w-28" /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
+
+function NextDueInvoicesTable({ invoices }: { invoices: Array<{ id: string; number: string; customer_name: string; due_date: string; remaining: number }> }) {
+  if (invoices.length === 0) {
+    return (
+      <Card className="rounded-2xl border border-border bg-card shadow-soft">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Prochaines échéances</CardTitle>
+        </CardHeader>
+        <CardContent className="py-8 text-center text-muted-foreground">
+          Aucune facture en attente
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="rounded-2xl border border-border bg-card shadow-soft">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg">Prochaines échéances</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table className="table-dense">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-36">Facture</TableHead>
+              <TableHead>Client</TableHead>
+              <TableHead className="text-right w-40">Échéance</TableHead>
+              <TableHead className="text-right w-48">Reste dû</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {invoices.map((inv) => (
+              <TableRow key={inv.id}>
+                <TableCell className="font-mono text-sm">{inv.number}</TableCell>
+                <TableCell>{inv.customer_name || 'Client inconnu'}</TableCell>
+                <TableCell className="text-right text-sm text-muted-foreground">
+                  {inv.due_date ? new Date(inv.due_date).toLocaleDateString('fr-FR') : '—'}
+                </TableCell>
+                <TableCell className="text-right font-mono font-medium tabular-nums text-[#8F6B1F]">
+                  {formatFrenchCurrency(inv.remaining)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function CashFlowPage() {
   const [period, setPeriod] = useState('month');
+  const { data: cashFlow, isLoading, error } = useCashFlow();
 
-  return (
-    <DashboardLayout>
+  const currentBalance = cashFlow?.current_balance ?? 0;
+  const projectedInflow = cashFlow?.projected_inflow_30d ?? 0;
+  const netProjected = currentBalance + projectedInflow;
+  const history = cashFlow?.history_6m ?? [];
+  const nextDueInvoices = cashFlow?.next_due_invoices ?? [];
+
+  const chartData = history.map((h) => ({
+    label: h.period ? new Date(h.period + '-01').toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) : '',
+    inflows: h.inflow,
+    outflows: h.outflow,
+  }));
+
+  if (error) {
+    return (
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Scale className="h-5 w-5" aria-hidden="true" />
+              <Wallet className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-foreground">
@@ -73,50 +189,98 @@ export default function CashFlowPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border border-l-4 border-l-[#C9973F] bg-card p-4 text-sm text-muted-foreground shadow-soft sm:p-5">
-          Cette page montre ce qui entre et ce qui sort de vos comptes sur la
-          période choisie, pour anticiper vos échéances et garder une trésorerie
-          saine.
+        <div className="rounded-2xl border border-dashed border-border bg-muted/50 p-8 text-center">
+          <p className="text-sm text-muted-foreground">
+            Erreur de chargement des données de trésorerie. Veuillez réessayer plus tard.
+          </p>
         </div>
+      </div>
+    );
+  }
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {SUMMARY_CARDS.map((card) => (
-            <div
-              key={card.label}
-              className="rounded-2xl border border-border bg-card p-6 shadow-soft transition-shadow hover:shadow-lifted"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-muted-foreground">{card.label}</p>
-                <span
-                  className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-full',
-                    card.pastille,
-                  )}
-                >
-                  <card.icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-              <p
-                className={cn(
-                  'mt-2 font-display text-3xl font-bold tabular-nums tracking-tight',
-                  card.valueClass,
-                )}
-              >
-                {card.value}
-              </p>
-            </div>
-          ))}
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Wallet className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-foreground">
+              Flux de trésorerie
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Suivez vos entrants et sortants de trésorerie
+            </p>
+          </div>
         </div>
-
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-6">
-          <CashFlowChart period={period} />
+        <div className="w-44 sm:w-52">
+          <Select
+            value={period}
+            onValueChange={setPeriod}
+            aria-label="Période"
+            className="border-border bg-white focus-visible:ring-primary"
+          >
+            {PERIODS.map((p) => (
+              <option key={p.value} value={p.value}>{p.label}</option>
+            ))}
+          </Select>
         </div>
+      </div>
 
+      <div className="rounded-2xl border border-border border-l-4 border-l-[#C9973F] bg-card p-4 text-sm text-muted-foreground shadow-soft sm:p-5">
+        Cette page montre ce qui entre et ce qui sort de vos comptes sur la
+        période choisie, pour anticiper vos échéances et garder une trésorerie
+        saine.
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <KPICard
+          label="Solde actuel"
+          value={formatFrenchCurrency(currentBalance)}
+          Icon={Wallet}
+          pastille="bg-primary/10 text-primary"
+          valueClass={cn('text-primary', currentBalance < 0 && 'text-rose-600')}
+          isLoading={isLoading}
+        />
+        <KPICard
+          label="Encaissements prévus (30j)"
+          value={formatFrenchCurrency(projectedInflow)}
+          Icon={ArrowDownCircle}
+          pastille="bg-emerald-50 text-emerald-600"
+          valueClass="text-emerald-600"
+          isLoading={isLoading}
+        />
+        <KPICard
+          label="Solde net projeté (30j)"
+          value={formatFrenchCurrency(netProjected)}
+          Icon={Scale}
+          pastille="bg-primary/10 text-primary"
+          valueClass={cn('text-primary', netProjected < 0 && 'text-rose-600')}
+          isLoading={isLoading}
+        />
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-6">
+        <CashFlowChart period={period} data={chartData} />
+      </div>
+
+      {isLoading ? (
+        <CashFlowTableSkeleton />
+      ) : (
+        <NextDueInvoicesTable invoices={nextDueInvoices} />
+      )}
+
+      <div className="flex gap-2">
         <Button variant="outline" className="gap-2 focus-visible:ring-primary">
           <Download className="h-4 w-4" aria-hidden="true" />
           Exporter
         </Button>
+        <Button variant="outline" className="gap-2 focus-visible:ring-primary">
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          Voir le détail
+        </Button>
       </div>
-    </DashboardLayout>
+    </div>
   );
 }
