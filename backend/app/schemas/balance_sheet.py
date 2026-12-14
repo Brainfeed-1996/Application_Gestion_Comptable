@@ -113,3 +113,52 @@ class BalanceSheetTemplateUpdate(BaseModel):
     is_default: bool | None = None
     is_active: bool | None = None
     structure: dict[str, Any] | None = None
+
+
+class BalanceSheetItemCreate(BaseModel):
+    category: str = "actif"
+    account_code: str = Field(..., max_length=10)
+    account_name: str = Field(..., max_length=255)
+    amount: Decimal = Decimal("0")
+    is_calculated: bool = False
+    draft_id: UUID | None = None
+
+
+class BalanceSheetItemUpdate(BaseModel):
+    category: str | None = None
+    account_code: str | None = Field(default=None, max_length=10)
+    account_name: str | None = Field(default=None, max_length=255)
+    amount: Decimal | None = None
+    is_calculated: bool | None = None
+    draft_id: UUID | None = None
+
+
+class BalanceSheetCategoryItem(BaseModel):
+    id: UUID | None = None
+    account_code: str = Field(..., max_length=10)
+    account_name: str = Field(..., max_length=255)
+    amount: Decimal = Decimal("0")
+    is_calculated: bool = False
+
+
+class BalanceSheetCategoryUpdate(BaseModel):
+    items: list[BalanceSheetCategoryItem] = Field(default_factory=list)
+
+
+class BalanceSheetCategoryAccountCreate(BaseModel):
+    account_id: str | None = None
+    account_code: str | None = Field(default=None, max_length=10)
+    account_name: str | None = Field(default=None, max_length=255)
+    amount: Decimal = Decimal("0")
+
+
+class BalanceSheetCategoryGroupResponse(BaseModel):
+    category: str
+    label: str
+    accounts: list[BalanceSheetItemResponse] = Field(default_factory=list)
+    total: Decimal = Decimal("0")
+
+
+class BalanceSheetCategoriesResponse(BaseModel):
+    draft_id: UUID
+    groups: list[BalanceSheetCategoryGroupResponse] = Field(default_factory=list)
