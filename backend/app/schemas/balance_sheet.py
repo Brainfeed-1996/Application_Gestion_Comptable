@@ -9,6 +9,8 @@ from app.schemas.base import BaseResponse
 
 
 class BalanceSheetTemplateResponse(BaseResponse):
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
     organization_id: UUID | None = None
     name: str
     description: str | None = None
@@ -31,6 +33,8 @@ class BalanceSheetItemResponse(BaseModel):
 
 
 class BalanceSheetDraftResponse(BaseResponse):
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
     organization_id: UUID
     template_id: UUID | None = None
     name: str
@@ -41,6 +45,15 @@ class BalanceSheetDraftResponse(BaseResponse):
     finalized_at: datetime | None = None
     deleted_at: datetime | None = None
     items: list[BalanceSheetItemResponse] | None = None
+
+
+class BalanceSheetDraftListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+    data: list[BalanceSheetDraftResponse]
+    page: int
+    limit: int
+    total: int
 
 
 class BalanceSheetDraftCreate(BaseModel):

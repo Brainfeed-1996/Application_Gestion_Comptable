@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.balance_sheet import (
     BalanceSheetCalculatedResponse,
     BalanceSheetDraftCreate,
+    BalanceSheetDraftListResponse,
     BalanceSheetDraftResponse,
     BalanceSheetDraftStatusUpdate,
     BalanceSheetDraftUpdate,
@@ -110,7 +111,7 @@ async def create_default_templates(
     return templates
 
 
-@router.get("/drafts", response_model=dict)
+@router.get("/drafts", response_model=BalanceSheetDraftListResponse)
 async def list_drafts(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),

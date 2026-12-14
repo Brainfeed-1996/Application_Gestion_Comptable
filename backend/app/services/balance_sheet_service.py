@@ -5,8 +5,9 @@ from decimal import Decimal
 from typing import Any, ClassVar
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import NotFoundException, ValidationException
 from app.models.balance_sheet import BalanceSheetDraft, BalanceSheetItem, BalanceSheetTemplate
@@ -484,11 +485,16 @@ class BalanceSheetTemplateService:
                     self.db.add(item)
 
         await self.db.flush()
+        await self.db.refresh(draft, attribute_names=["items"])
 
     async def get_draft(self, draft_id: UUID) -> BalanceSheetDraft:
-        query = select(BalanceSheetDraft).where(
-            BalanceSheetDraft.id == draft_id,
-            BalanceSheetDraft.organization_id == self.org_id,
+        query = (
+            select(BalanceSheetDraft)
+            .where(
+                BalanceSheetDraft.id == draft_id,
+                BalanceSheetDraft.organization_id == self.org_id,
+            )
+            .options(selectinload(BalanceSheetDraft.items))
         )
         result = await self.db.execute(query)
         draft = result.scalar_one_or_none()
@@ -497,17 +503,29 @@ class BalanceSheetTemplateService:
         return draft
 
     async def list_drafts(self, page: int = 1, limit: int = 20, status: str | None = None) -> dict:
-        query = select(BalanceSheetDraft).where(
+        conditions = [
             BalanceSheetDraft.organization_id == self.org_id,
             BalanceSheetDraft.deleted_at.is_(None),
-        )
+        ]
         if status:
-            query = query.where(BalanceSheetDraft.status == status)
-        query = query.order_by(BalanceSheetDraft.updated_at.desc())
-        query = query.offset((page - 1) * limit).limit(limit)
+            conditions.append(BalanceSheetDraft.status == status)
+
+        total_result = await self.db.execute(
+            select(func.count(BalanceSheetDraft.id)).where(*conditions)
+        )
+        total = total_result.scalar_one()
+
+        query = (
+            select(BalanceSheetDraft)
+            .where(*conditions)
+            .options(selectinload(BalanceSheetDraft.items))
+            .order_by(BalanceSheetDraft.updated_at.desc())
+            .offset((page - 1) * limit)
+            .limit(limit)
+        )
         result = await self.db.execute(query)
-        drafts = list(result.scalars().all())
-        return {"data": drafts, "page": page, "limit": limit, "total": len(drafts)}
+        drafts = list(result.scalars().unique().all())
+        return {"data": drafts, "page": page, "limit": limit, "total": total}
 
     async def update_draft(self, draft_id: UUID, data: dict) -> BalanceSheetDraft:
         draft = await self.get_draft(draft_id)
@@ -524,6 +542,7 @@ class BalanceSheetTemplateService:
 
         draft.updated_at = datetime.now(UTC)
         await self.db.flush()
+        await self.db.refresh(draft, attribute_names=["items"])
         return draft
 
     async def calculate_totals(self, input_data: dict) -> dict[str, Any]:
@@ -605,6 +624,7 @@ class BalanceSheetTemplateService:
         draft.calculated_totals = totals
         draft.finalized_at = datetime.now(UTC)
         await self.db.flush()
+        await self.db.refresh(draft, attribute_names=["items"])
         return draft
 
     async def delete_draft(self, draft_id: UUID) -> None:
@@ -709,6 +729,7 @@ class BalanceSheetTemplateService:
             self.db.add(new_item)
 
         await self.db.flush()
+        await self.db.refresh(new_draft, attribute_names=["items"])
         return new_draft
 
     async def update_draft_status(self, draft_id: UUID, status: str) -> BalanceSheetDraft:
@@ -726,4 +747,5 @@ class BalanceSheetTemplateService:
             draft.finalized_at = datetime.now(UTC)
             draft.calculated_totals = totals
         await self.db.flush()
+        await self.db.refresh(draft, attribute_names=["items"])
         return draft
