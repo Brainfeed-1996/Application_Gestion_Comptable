@@ -11,7 +11,17 @@ from app.schemas.base import BaseResponse
 class InvoiceResponse(BaseResponse):
     organization_id: UUID
     number: str | None = None
+    invoice_number: str | None = None
     status: str
+    customer_name: str | None = None
+    customer_email: str | None = None
+    customer_address: str | None = None
+    customer_vat_number: str | None = None
+    issue_date: date | None = None
+    due_date: date | None = None
+    subtotal: Decimal = Decimal("0")
+    discount_amount: Decimal = Decimal("0")
+    tax_amount: Decimal = Decimal("0")
     total: Decimal
     total_paid: Decimal = Decimal("0")
     currency: str = "EUR"
