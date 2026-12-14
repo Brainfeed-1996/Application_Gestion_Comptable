@@ -1,5 +1,8 @@
 "use client";
 
+import { useId } from "react";
+import { safeNumber } from "@/lib/utils/charts";
+
 interface LineChartProps {
   data: { label: string; value: number }[];
   height?: number;
@@ -17,19 +20,26 @@ export default function LineChart({
   color = "#0E7A5F",
   strokeDash = false,
 }: LineChartProps) {
-  if (!data || data.length === 0) {
+  const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const clean = (Array.isArray(data) ? data : []).map((d) => ({
+    label: String(d?.label ?? "—"),
+    value: safeNumber(d?.value),
+  }));
+  if (clean.length === 0) {
     return (
       <div
         className="flex items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-sm text-muted-foreground"
         style={{ height }}
+        role="status"
       >
         Aucune donnée
       </div>
     );
   }
+  const chartData = clean;
 
-  const min = Math.min(...data.map((d) => d.value));
-  const max = Math.max(...data.map((d) => d.value));
+  const min = Math.min(...chartData.map((d) => d.value));
+  const max = Math.max(...chartData.map((d) => d.value));
   const range = max - min || 1;
 
   const padding = { top: 20, right: 20, bottom: 40, left: 10 };
@@ -39,11 +49,11 @@ export default function LineChart({
   const plotH = chartH - padding.top - padding.bottom;
 
   const getX = (i: number) =>
-    padding.left + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+    padding.left + (chartData.length === 1 ? plotW / 2 : (i / (chartData.length - 1)) * plotW);
   const getY = (v: number) =>
     padding.top + plotH - ((v - min) / range) * plotH;
 
-  const points = data.map((d, i) => ({ x: getX(i), y: getY(d.value), ...d }));
+  const points = chartData.map((d, i) => ({ x: getX(i), y: getY(d.value), ...d }));
   const pathD = points
     .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(" ");
@@ -66,7 +76,7 @@ export default function LineChart({
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
-          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity={0.18} />
             <stop offset="100%" stopColor={color} stopOpacity={0.02} />
           </linearGradient>
@@ -96,7 +106,7 @@ export default function LineChart({
         ))}
 
         {/* Area fill */}
-        {showArea && <path d={areaD} fill="url(#areaGrad)" />}
+        {showArea && <path d={areaD} fill={`url(#${gradientId})`} />}
 
         {/* Line */}
         <path
@@ -124,7 +134,7 @@ export default function LineChart({
           ))}
 
         {/* X labels */}
-        {data.map((d, i) => {
+        {chartData.map((d, i) => {
           const p = points[i];
           return (
             <text

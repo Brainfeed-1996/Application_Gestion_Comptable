@@ -12,6 +12,20 @@ import { Select as UISelect } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Lightbulb, Receipt } from "lucide-react";
+import TransactionsKpiStrip from "@/components/analytics/transactions-kpi-strip";
+import CategoryDonuts from "@/components/analytics/category-donuts";
+import CashflowChart from "@/components/analytics/cashflow-chart";
+import {
+  aggregateByCategory,
+  aggregateByMonth,
+  getStatsByCategory,
+  getStatsByMonth,
+  getStatsOverview,
+  type CategoryStat,
+  type MonthStat,
+  type StatsOverview,
+} from "@/components/analytics/stats-api";
+import { formatCurrency, formatDateFr, safeNumber } from "@/lib/utils/charts";
 
 export default function TransactionsPage() {
   const { fetchAll, create, isLoading, error } = useTransactions();
@@ -21,6 +35,54 @@ export default function TransactionsPage() {
   const [filterAccount, setFilterAccount] = useState("");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [statsOverview, setStatsOverview] = useState<StatsOverview | null>(null);
+  const [statsByCategory, setStatsByCategory] = useState<CategoryStat[] | null>(null);
+  const [statsByMonth, setStatsByMonth] = useState<MonthStat[] | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  const refreshStats = useCallback(async () => {
+    setStatsLoading(true);
+    try {
+      const [overview, byCategory, byMonth] = await Promise.all([
+        getStatsOverview(),
+        getStatsByCategory(),
+        getStatsByMonth(12),
+      ]);
+      setStatsOverview(overview);
+      setStatsByCategory(byCategory);
+      setStatsByMonth(byMonth);
+    } catch {
+      setStatsOverview(null);
+      setStatsByCategory(null);
+      setStatsByMonth(null);
+    } finally {
+      setStatsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshStats();
+  }, [refreshStats]);
+
+  const categoriesData = useMemo<CategoryStat[]>(
+    () => statsByCategory ?? aggregateByCategory(transactions),
+    [statsByCategory, transactions],
+  );
+  const monthsData = useMemo<MonthStat[]>(
+    () => statsByMonth ?? aggregateByMonth(transactions, 12),
+    [statsByMonth, transactions],
+  );
+
+  const footerTotals = useMemo(() => {
+    let credit = 0;
+    let debit = 0;
+    for (const t of transactions) {
+      const amount = Math.abs(safeNumber(t.amount));
+      if ((t.direction ?? t.type) === "credit") credit += amount;
+      else debit += amount;
+    }
+    return { credit, debit, net: credit - debit };
+  }, [transactions]);
 
   const categoryOptions = useMemo(() => {
     const cats = new Set<string>();
@@ -66,9 +128,10 @@ export default function TransactionsPage() {
       if (result) {
         setShowQuickAdd(false);
         handleSearch();
+        void refreshStats();
       }
     },
-    [create, handleSearch]
+    [create, handleSearch, refreshStats]
   );
 
   const handleExportCSV = useCallback(() => {
@@ -86,10 +149,7 @@ export default function TransactionsPage() {
 
   const formatAmount = (amount: number, direction: "debit" | "credit") => {
     const sign = direction === "debit" ? "-" : "+";
-    return `${sign} ${amount.toLocaleString("fr-FR", {
-      style: "currency",
-      currency: "EUR",
-    })}`;
+    return `${sign} ${formatCurrency(Math.abs(safeNumber(amount)))}`;
   };
 
   return (
@@ -130,6 +190,17 @@ export default function TransactionsPage() {
             Erreur lors du chargement des transactions
           </div>
         )}
+
+        <TransactionsKpiStrip overview={statsOverview} transactions={transactions} loading={statsLoading} />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <CategoryDonuts data={categoriesData} isFallback={!statsByCategory && transactions.length > 0} />
+          </div>
+          <div className="lg:col-span-3">
+            <CashflowChart data={monthsData} isFallback={!statsByMonth && transactions.length > 0} />
+          </div>
+        </div>
 
         {showQuickAdd && (
           <Card className="rounded-2xl border-border shadow-soft">
@@ -222,23 +293,23 @@ export default function TransactionsPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
-          <table className="min-w-full divide-y divide-border">
+        <div className="max-h-[560px] overflow-auto rounded-2xl border border-border bg-card shadow-soft">
+          <table className="table-dense min-w-full divide-y divide-border">
             <thead className="bg-muted/70">
               <tr>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <th className="sticky top-0 z-10 bg-muted px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Date
                 </th>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <th className="sticky top-0 z-10 bg-muted px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Libellé
                 </th>
-                <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <th className="sticky top-0 z-10 bg-muted px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Montant
                 </th>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <th className="sticky top-0 z-10 bg-muted px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Catégorie
                 </th>
-                <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <th className="sticky top-0 z-10 bg-muted px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Compte
                 </th>
               </tr>
@@ -269,31 +340,62 @@ export default function TransactionsPage() {
                   </td>
                 </tr>
               ) : (
-                transactions.map((transaction) => (
-                  <tr key={transaction.id} className="transition-colors hover:bg-secondary/40">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
-                      {new Date(transaction.date ?? transaction.transactionDate ?? "").toLocaleDateString("fr-FR")}
+                transactions.map((transaction, rowIndex) => (
+                  <tr
+                    key={transaction.id}
+                    className={`transition-colors hover:bg-secondary/40 ${rowIndex % 2 === 1 ? "bg-muted/40" : ""}`}
+                  >
+                    <td className="px-6 py-3 whitespace-nowrap text-sm tabular-nums text-foreground">
+                      {formatDateFr(transaction.date ?? transaction.transactionDate ?? transaction.transaction_date)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
+                    <td className="max-w-[320px] truncate px-6 py-3 text-sm text-foreground" title={transaction.label}>
                       {transaction.label}
                     </td>
                     <td
-                      className={`px-6 py-4 whitespace-nowrap text-right text-sm font-medium tabular-nums ${
-                        transaction.direction === "credit" ? "text-success" : "text-destructive"
+                      className={`px-6 py-3 whitespace-nowrap text-right text-sm font-medium tabular-nums ${
+                        (transaction.direction ?? transaction.type) === "credit" ? "text-success" : "text-destructive"
                       }`}
                     >
-                      {formatAmount(transaction.amount, transaction.direction)}
+                      {formatAmount(transaction.amount, (transaction.direction ?? transaction.type ?? "debit") as "debit" | "credit")}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                      {transaction.categoryName || "-"}
+                    <td className="px-6 py-3 whitespace-nowrap text-sm text-muted-foreground">
+                      {transaction.categoryName || transaction.category ? (
+                        <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
+                          {transaction.categoryName || transaction.category}
+                        </span>
+                      ) : (
+                        "-"
+                      )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
+                    <td className="px-6 py-3 whitespace-nowrap text-sm text-muted-foreground">
                       {transaction.accountName || "-"}
                     </td>
                   </tr>
                 ))
               )}
             </tbody>
+            {transactions.length > 0 && (
+              <tfoot className="border-t border-border bg-muted/70">
+                <tr className="text-sm font-semibold text-foreground">
+                  <td colSpan={2} className="px-6 py-3 text-right">
+                    Totaux de la liste affichée
+                  </td>
+                  <td
+                    className={`whitespace-nowrap px-6 py-3 text-right tabular-nums ${
+                      footerTotals.net < 0 ? "text-destructive" : footerTotals.net > 0 ? "text-success" : "text-foreground"
+                    }`}
+                  >
+                    {footerTotals.net >= 0 ? "+" : "-"} {formatCurrency(Math.abs(footerTotals.net))}
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-3 tabular-nums text-emerald-700">
+                    Crédits : +{formatCurrency(footerTotals.credit)}
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-3 tabular-nums text-rose-700">
+                    Débits : -{formatCurrency(footerTotals.debit)}
+                  </td>
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>

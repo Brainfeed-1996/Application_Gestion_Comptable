@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils/charts";
+import { formatCurrency, safeNumber } from "@/lib/utils/charts";
 
 export interface WaterfallEntry {
   label: string;
@@ -24,9 +24,11 @@ export default function BilanWaterfall({
 }: BilanWaterfallProps) {
   const chartData = useMemo(() => {
     if (!data || data.length === 0) return null;
+    const clean = data.map((d) => ({ label: String(d?.label ?? "—"), value: safeNumber(d?.value) }));
+    if (clean.every((d) => d.value === 0)) return null;
 
     let cumulative = 0;
-    const entries = data.map((d) => {
+    const entries = clean.map((d) => {
       const start = cumulative;
       cumulative += d.value;
       return {

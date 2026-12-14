@@ -9,6 +9,7 @@ import {
   useBalanceSheetDrafts,
 } from "@/hooks/use-balance-sheet";
 import { BilanCalculatedView } from "@/components/bilan/bilan-calculated-view";
+import BilanPie from "@/components/bilan/bilan-pie";
 import { BilanForm } from "@/components/bilan/bilan-form";
 import { BilanExport } from "@/components/bilan/bilan-export";
 import { Button } from "@/components/ui/button";
@@ -351,6 +352,16 @@ export default function BilanDetailPage() {
                     calculatedTotals={calculatedTotals}
                     currency="EUR"
                   />
+                  <div className="mx-auto mt-6 w-full max-w-xl">
+                    <BilanPie
+                      actif={Number(calculation.assets ?? calculatedTotals.actif ?? 0)}
+                      passif={Number(
+                        (calculation.liabilities ?? calculatedTotals.passif ?? 0) +
+                          (calculation.equity ?? calculatedTotals.capitaux_propres ?? 0),
+                      )}
+                      currency="EUR"
+                    />
+                  </div>
                 </CardContent>
               </Card>
             )}
