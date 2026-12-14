@@ -1,10 +1,24 @@
 const THEME_STORAGE_KEY = "theme";
 export type Theme = "light" | "dark";
 
+function parseThemeValue(value: string | null): Theme | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed === "light" || trimmed === "dark") return trimmed;
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (parsed === "light" || parsed === "dark") return parsed;
+  } catch {
+    // ignore invalid JSON
+  }
+  return null;
+}
+
 export function getTheme(): Theme {
   if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
-  if (stored === "light" || stored === "dark") return stored;
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  const parsed = parseThemeValue(stored);
+  if (parsed) return parsed;
   return getSystemTheme();
 }
 

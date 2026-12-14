@@ -26,7 +26,7 @@ export function ClientDetail({ client, invoices = [], transactions = [], onEdit 
 
   const totalPaid = safeInvoices
     .filter((i) => i.status === 'paid')
-    .reduce((s, i) => s + i.totalTTC, 0);
+    .reduce((s, i) => s + Number(i.totalTTC ?? 0), 0);
 
   return (
     <div className="space-y-6">
@@ -77,8 +77,8 @@ export function ClientDetail({ client, invoices = [], transactions = [], onEdit 
         <Card className="rounded-2xl border-border shadow-soft">
           <CardHeader><CardTitle className="font-display text-lg font-semibold tracking-tight text-foreground">Solde</CardTitle></CardHeader>
           <CardContent>
-            <p className={cn('text-3xl font-bold tabular-nums', client.balance >= 0 ? 'text-success' : 'text-destructive')}>
-              {formatFrenchCurrency(client.balance)}
+            <p className={cn('text-3xl font-bold tabular-nums', Number(client.balance ?? 0) >= 0 ? 'text-success' : 'text-destructive')}>
+              {formatFrenchCurrency(Number(client.balance ?? 0))}
             </p>
           </CardContent>
         </Card>
@@ -147,7 +147,7 @@ export function ClientDetail({ client, invoices = [], transactions = [], onEdit 
                 <li key={t.id} className="flex items-center justify-between py-2.5">
                   <span className="text-foreground">{t.label}</span>
                   <span className={cn('font-medium tabular-nums', t.type === 'credit' ? 'text-success' : 'text-destructive')}>
-                    {t.type === 'credit' ? '+' : '-'}{formatFrenchCurrency(t.amount)}
+                    {t.type === 'credit' ? '+' : '-'}{formatFrenchCurrency(Number(t.amount ?? 0))}
                   </span>
                 </li>
               ))}
