@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTransactions } from "@/hooks/use-transactions";
+import { useAccounts } from "@/hooks/use-accounts";
+import { listTransactionCategories } from "@/services/transactions.service";
 import type { TransactionCreate } from "@/types/transaction";
+import type { Category } from "@/types/transaction";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { formatFrenchCurrency } from "@/lib/formatters";
 import { Lightbulb } from "lucide-react";
 
 interface FormErrors {
@@ -33,6 +39,27 @@ export default function NewTransactionPage() {
     description: "",
     currency: "EUR",
   });
+  const { data: accounts = [] } = useAccounts();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [refsLoading, setRefsLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    setRefsLoading(true);
+    listTransactionCategories()
+      .then((cats) => {
+        if (mounted) setCategories(cats);
+      })
+      .catch(() => {
+        if (mounted) setCategories([]);
+      })
+      .finally(() => {
+        if (mounted) setRefsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const validate = (): boolean => {
     const newErrors: FormErrors = {};
@@ -230,45 +257,57 @@ export default function NewTransactionPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="accountId"
-                  className="mb-1.5 block text-sm font-medium text-foreground"
-                >
+                <Label htmlFor="accountId" className="mb-1.5 block text-sm font-medium text-foreground">
                   Compte <span className="text-destructive">*</span>
-                </label>
-                <input
+                </Label>
+                <Select
                   id="accountId"
-                  type="text"
                   value={formData.accountId}
-                  onChange={(e) => handleChange("accountId", e.target.value)}
+                  onValueChange={(v) => handleChange("accountId", v)}
                   required
+                  disabled={refsLoading || isSubmitting}
                   className={`mt-1 block w-full rounded-lg shadow-sm focus:border-primary focus:ring-ring text-sm ${
-                    errors.accountId ? "border-destructive" : "border-input"
+                    errors.accountId ? "border-destructive" : ""
                   }`}
-                  placeholder="ID du compte"
-                />
+                >
+                  <option value="">Sélectionner un compte</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} · solde {formatFrenchCurrency(a.balance)}
+                    </option>
+                  ))}
+                </Select>
                 {errors.accountId && (
                   <p className="mt-1.5 text-xs text-destructive">{errors.accountId}</p>
+                )}
+                {refsLoading && (
+                  <p className="mt-1 text-xs text-muted-foreground">Chargement des comptes…</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label
-                  htmlFor="categoryId"
-                  className="mb-1.5 block text-sm font-medium text-foreground"
-                >
+                <Label htmlFor="categoryId" className="mb-1.5 block text-sm font-medium text-foreground">
                   Catégorie
-                </label>
-                <input
+                </Label>
+                <Select
                   id="categoryId"
-                  type="text"
                   value={formData.categoryId || ""}
-                  onChange={(e) => handleChange("categoryId", e.target.value)}
+                  onValueChange={(v) => handleChange("categoryId", v)}
+                  disabled={refsLoading || isSubmitting}
                   className="mt-1 block w-full rounded-lg border-input shadow-sm focus:border-primary focus:ring-ring text-sm"
-                  placeholder="ID catégorie (optionnel)"
-                />
+                >
+                  <option value="">Aucune catégorie</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+                {refsLoading && (
+                  <p className="mt-1 text-xs text-muted-foreground">Chargement des catégories…</p>
+                )}
               </div>
 
               <div>
