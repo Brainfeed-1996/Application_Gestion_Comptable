@@ -129,6 +129,10 @@ $venvPyInstaller = Join-Path $VenvDir "Scripts\pyinstaller.exe"
 # 3. Upgrade pip/setuptools/wheel
 Write-Step "Mise à jour pip/setuptools/wheel..."
 & $venvPip install --upgrade pip setuptools wheel -q
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Échec de la mise à jour pip/setuptools/wheel (code $LASTEXITCODE) : build arrêté"
+    exit 1
+}
 Write-Success "Outils de build à jour"
 
 # 4. Installer dépendances backend
@@ -137,6 +141,10 @@ if (-not $SkipBackendDeps) {
     $backendReq = Join-Path $BackendDir "requirements.txt"
     if (Test-Path $backendReq) {
         & $venvPip install -r $backendReq -q
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Échec installation backend/requirements.txt (code $LASTEXITCODE) : build arrêté (un module manquant casserait l'exe au runtime)"
+            exit 1
+        }
         Write-Success "Dépendances backend installées"
     } else {
         Write-Warning "backend/requirements.txt non trouvé, ignoré"
@@ -149,6 +157,10 @@ if (-not $SkipDesktopDeps) {
     $desktopReq = Join-Path $DesktopDir "requirements-desktop.txt"
     if (Test-Path $desktopReq) {
         & $venvPip install -r $desktopReq -q
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Échec installation requirements-desktop.txt (code $LASTEXITCODE) : build arrêté"
+            exit 1
+        }
         Write-Success "Dépendances desktop installées"
     } else {
         Write-Error "requirements-desktop.txt non trouvé"
@@ -209,7 +221,20 @@ if (-not $SkipFrontend) {
 
     Push-Location $FrontendBuildDir
     try {
-        if (-not (Test-Path "node_modules")) {
+        # Installer si node_modules absent OU si package-lock.json est plus
+        # récent que le lock réellement installé (dépendance ajoutée au
+        # package.json sans réinstall = exe cassé silencieusement).
+        $lockFile = Join-Path $FrontendBuildDir "package-lock.json"
+        $installedLock = Join-Path $FrontendBuildDir "node_modules\.package-lock.json"
+        $needsNpmInstall = -not (Test-Path "node_modules")
+        if (-not $needsNpmInstall -and (Test-Path $lockFile)) {
+            if (-not (Test-Path $installedLock)) {
+                $needsNpmInstall = $true
+            } elseif ((Get-Item -LiteralPath $lockFile).LastWriteTime -gt (Get-Item -LiteralPath $installedLock).LastWriteTime) {
+                $needsNpmInstall = $true
+            }
+        }
+        if ($needsNpmInstall) {
             Write-Host "  Installation des dépendances npm dans le dossier TEMP..."
             npm install --prefer-offline --no-audit --no-fund 2>&1 | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "npm install a échoué (code $LASTEXITCODE)" }
@@ -299,6 +324,12 @@ if ($exitCode -ne 0) {
     exit 1
 }
 Write-Success "PyInstaller terminé"
+
+# Journaliser la sortie PyInstaller (warnings hiddenimports etc.) : sans
+# ce fichier, un build suspect est indiagnosticable a posteriori.
+$pyiLog = Join-Path $BuildTempDir ("pyinstaller-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".log")
+$pyinstallerResult | Out-File -LiteralPath $pyiLog -Encoding utf8
+Write-Host "  Log PyInstaller : $pyiLog" -ForegroundColor Gray
 
 # 9. Copier l'exe final vers dist_exe/
 Write-Step "Copie de l'exécutable final..."
