@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api";
+import { normalizePaginated } from "@/lib/api-list";
 
 export type ClientType = 'customer' | 'supplier';
 
@@ -35,10 +36,8 @@ export async function getClients(params?: {
 
   const query = searchParams.toString();
   return apiClient
-    .get<{ items: ClientFull[]; total: number; page: number; limit: number; totalPages: number }>(
-      `/clients${query ? `?${query}` : ""}`,
-    )
-    .then((r) => r.data);
+    .get<unknown>(`/clients${query ? `?${query}` : ""}`)
+    .then((r) => normalizePaginated<ClientFull>(r.data));
 }
 
 export async function getClientById(id: string): Promise<ClientFull> {

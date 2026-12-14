@@ -46,6 +46,10 @@ export interface Invoice {
   client_name?: string;
   client_email?: string;
   client_address?: string;
+  customer_name?: string;
+  customer_email?: string;
+  customer_address?: string;
+  customer_vat_number?: string;
   issue_date?: string;
   due_date?: string;
 }

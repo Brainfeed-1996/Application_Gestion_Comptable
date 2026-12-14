@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api";
+import { normalizePaginated } from "@/lib/api-list";
 import type { Payment, PaymentCreate } from "@/types/payment";
 
 export async function getPayments(params?: {
@@ -25,14 +26,8 @@ export async function getPayments(params?: {
 
   const query = searchParams.toString();
   return apiClient
-    .get<{
-      items: Payment[];
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-    }>(`/payments${query ? `?${query}` : ""}`)
-    .then((r) => r.data);
+    .get<unknown>(`/payments${query ? `?${query}` : ""}`)
+    .then((r) => normalizePaginated<Payment>(r.data));
 }
 
 export async function getPaymentById(id: string): Promise<Payment> {

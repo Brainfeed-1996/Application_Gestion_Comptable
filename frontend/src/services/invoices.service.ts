@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api";
+import { normalizePaginated } from "@/lib/api-list";
 import type { Invoice, InvoiceCreate } from "@/types/invoice";
 
 export async function getInvoices(params?: {
@@ -17,10 +18,8 @@ export async function getInvoices(params?: {
 
   const query = searchParams.toString();
   return apiClient
-    .get<{ items: Invoice[]; total: number; page: number; limit: number; totalPages: number }>(
-      `/invoices${query ? `?${query}` : ""}`,
-    )
-    .then((r) => r.data);
+    .get<unknown>(`/invoices${query ? `?${query}` : ""}`)
+    .then((r) => normalizePaginated<Invoice>(r.data));
 }
 
 export async function getInvoiceById(id: string): Promise<Invoice> {
