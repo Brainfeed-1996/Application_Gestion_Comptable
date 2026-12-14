@@ -94,8 +94,8 @@ C:\Users\SCOTT_~1\AppData\Local\Temp\kilo\repo-push\dist_exe\Application_Comptab
 | Version | v2.1.3 (tranche 9 : bilan sans crash, selects réels, listes visibles, pages print, routes items/catégories/payment-methods, zéro redirection 307 proxy ; correction vs v2.1.2 : proxy `more_body` — pages tronquées / `Unexpected ASGI message 'http.response.body'` — et durcissement launcher : `launcher.log`, verrou instance unique `application.lock`, console maintenue ouverte, health check 90 s, logs Node `frontend-node.log`) |
 | APP_VERSION | 2.1.3 |
 | Date de build | 2026-12-14 |
-| Taille | **87,06 MB** (91 291 422 octets) |
-| SHA256 | `688DC73FCFA0B0AC9B50DFAF1A3867732D536455D82FF455A7C1C382A961A177` |
+| Taille | **87,06 MB** (91 291 601 octets) |
+| SHA256 | `DC8754F5665AFD2A25CC5D26601A32B6BEB990A0E0C2F06751476773DD0D33CC` |
 | Signature | Non signé (exe unsigned — voir la note SmartScreen ci-dessous) |
 | Port détecté | 8000-8137 (auto, premier libre ; utiliser --port 18099 si 8000 occupé) |
 
@@ -103,9 +103,9 @@ Historique (résumé) :
 - **v2.1.3** : correction du proxy (`more_body`) qui tronquait les pages (`Unexpected ASGI message 'http.response.body'`) ; durcissement du launcher (logs `launcher.log` et `frontend-node.log`, verrou instance unique `application.lock`, console maintenue ouverte, health check porté à 90 s).
 - **v2.1.2** : release historique conservée telle quelle ; elle contient le bug proxy corrigé en v2.1.3 — ne pas la présenter comme remplacée ni comme à jour.
 
-> **Limite GitHub** : 87,06 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release **v2.1.3** avec asset exe + `SHA256SUMS.txt` au format `<SHA256>  Application_Comptable.exe`, soit `688DC73FCFA0B0AC9B50DFAF1A3867732D536455D82FF455A7C1C382A961A177  Application_Comptable.exe`). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
+> **Limite GitHub** : 87,06 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release **v2.1.3** avec asset exe + `SHA256SUMS.txt` au format `<SHA256>  Application_Comptable.exe`, soit `DC8754F5665AFD2A25CC5D26601A32B6BEB990A0E0C2F06751476773DD0D33CC  Application_Comptable.exe`). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
 
-Taille typique : **~87 MB** (91 291 422 octets ; onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
+Taille typique : **~87 MB** (91 291 601 octets ; onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
 
 ## Téléchargement et utilisation (utilisateur final)
 
