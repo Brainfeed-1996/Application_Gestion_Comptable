@@ -23,13 +23,25 @@ DESKTOP_DIR = SPEC_DIR
 
 datas = []
 
-# Backend app package
+# Backend app package (hors tests et bytecode : inutile dans l'exe,
+# et un .pyc d'une autre version de Python y serait ignoré au mieux)
 if (BACKEND_DIR / "app").exists():
-    datas.append((str(BACKEND_DIR / "app"), "backend/app"))
+    _backend_app = BACKEND_DIR / "app"
+    for _src in sorted(_backend_app.rglob("*")):
+        if not _src.is_file():
+            continue
+        _rel = _src.relative_to(_backend_app)
+        if "tests" in _rel.parts or "__pycache__" in _rel.parts:
+            continue
+        if _src.suffix == ".pyc":
+            continue
+        datas.append((str(_src), str(Path("backend/app") / _rel.parent)))
 
 # Script de seed démo (importé par launcher.py au premier lancement)
+# Destination "backend" : le fichier doit atterrir dans _MEIPASS/backend/
+# (un dest "backend/seed_demo.py" le plaçait dans un sous-dossier inutilisable).
 if (BACKEND_DIR / "seed_demo.py").exists():
-    datas.append((str(BACKEND_DIR / "seed_demo.py"), "backend/seed_demo.py"))
+    datas.append((str(BACKEND_DIR / "seed_demo.py"), "backend"))
 
 # Frontend Next.js standalone + runtime Node.js embarqués.
 # FRONTEND_STANDALONE_DIR permet de pointer vers un build préparé sur un
@@ -156,6 +168,37 @@ hiddenimports = [
     "app.core.security",
     "app.core.exceptions",
     "app.middleware.error_handler",
+    "app.middleware.slash_redirect",
+    "app.main",
+    "app.models.client",
+    "app.api.v1.endpoints.payment_methods",
+    "app.schemas",
+    "app.schemas.account",
+    "app.schemas.audit_log",
+    "app.schemas.auth",
+    "app.schemas.balance_sheet",
+    "app.schemas.bank_connection",
+    "app.schemas.base",
+    "app.schemas.client",
+    "app.schemas.common",
+    "app.schemas.invoice",
+    "app.schemas.journal",
+    "app.schemas.notification",
+    "app.schemas.organization",
+    "app.schemas.payment",
+    "app.schemas.quote",
+    "app.schemas.tax",
+    "app.schemas.transaction",
+    "app.schemas.user",
+    "app.repositories",
+    "app.repositories.account",
+    "app.repositories.account_repo",
+    "app.repositories.base",
+    "app.repositories.invoice",
+    "app.repositories.invoice_repo",
+    "app.repositories.payment",
+    "app.core.pagination",
+    "app.core.validators",
     "app.services.roadmap_service",
     "app.services.balance_sheet_service",
     "app.services.audit_service",
