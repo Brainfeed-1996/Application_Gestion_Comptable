@@ -29,7 +29,12 @@ class Settings(BaseSettings):
     microsoft_client_id: str = ""
     microsoft_client_secret: str = ""
     allowed_origins: list[str] = ["http://localhost:3000"]
-    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:6000"]
+    cors_origins: list[str] = [
+        "http://localhost:3000",
+        "http://localhost:6000",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:6000",
+    ]
     cors_credentials: bool = True
     cors_methods: list[str] = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
     cors_headers: list[str] = ["*"]
