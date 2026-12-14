@@ -84,6 +84,10 @@ def acquire_single_instance_lock() -> bool:
     global _instance_lock_handle
     lock_path = get_appdata_dir() / "application.lock"
     handle = open(lock_path, "a+", encoding="utf-8")
+    # "a+" positionne en EOF : sans seek(0), locking(..., 1) verrouillerait
+    # l'octet EOF (disjoint de l'octet 0 de la 1re instance) -> faux succes,
+    # truncate() detruit le PID concurrent, flush en PermissionError.
+    handle.seek(0)
     if os.name == "nt":
         import msvcrt
 
@@ -99,10 +103,14 @@ def acquire_single_instance_lock() -> bool:
                 logger.error(f"Instance déjà lancée (PID {other_pid})")
             handle.close()
             return False
-    handle.seek(0)
-    handle.truncate()
-    handle.write(str(os.getpid()))
-    handle.flush()
+    try:
+        handle.seek(0)
+        handle.truncate()
+        handle.write(str(os.getpid()))
+        handle.flush()
+    except OSError:
+        handle.close()
+        return False
     _instance_lock_handle = handle
     return True
 
