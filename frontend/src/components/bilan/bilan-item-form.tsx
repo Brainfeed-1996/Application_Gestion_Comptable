@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api";
+import { isUsableApiId } from "@/lib/api-url";
 import { handleApiError } from "@/lib/api";
 import { CATEGORY_LABELS } from "@/lib/constants/balance-sheet";
 import type { BalanceSheetCategory, BalanceSheetItem } from "@/types/balance-sheet";
@@ -75,6 +76,10 @@ export function BilanItemForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isUsableApiId(draftId)) {
+      setErrors({ submit: "Identifiant du brouillon manquant ou invalide" });
+      return;
+    }
     if (!validateForm()) return;
 
     setIsSubmitting(true);

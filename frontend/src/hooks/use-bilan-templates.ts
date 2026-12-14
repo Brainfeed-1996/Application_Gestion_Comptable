@@ -45,7 +45,7 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<BilanTemplate[]>("/bilan/templates");
+      const response = await apiClient.get<BilanTemplate[]>("/balance-sheet/templates");
       setTemplates(response.data);
       return response.data;
     } catch (e) {
@@ -61,7 +61,7 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<BilanTemplate>(`/bilan/templates/${id}`);
+      const response = await apiClient.get<BilanTemplate>(`/balance-sheet/templates/${id}`);
       return response.data;
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
@@ -76,7 +76,7 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.post<BilanTemplate>("/bilan/templates", data);
+      const response = await apiClient.post<BilanTemplate>("/balance-sheet/templates", data);
       setTemplates((prev) => [...prev, response.data]);
       return response.data;
     } catch (e) {
@@ -93,7 +93,7 @@ export function useBilanTemplates() {
     setError(null);
     try {
       const { id, ...updateData } = data;
-      const response = await apiClient.put<BilanTemplate>(`/bilan/templates/${id}`, updateData);
+      const response = await apiClient.put<BilanTemplate>(`/balance-sheet/templates/${id}`, updateData);
       setTemplates((prev) => prev.map((t) => (t.id === id ? response.data : t)));
       return response.data;
     } catch (e) {
@@ -109,7 +109,7 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      await apiClient.delete(`/bilan/templates/${id}`);
+      await apiClient.delete(`/balance-sheet/templates/${id}`);
       setTemplates((prev) => prev.filter((t) => t.id !== id));
     } catch (e) {
       const err = e instanceof Error ? e : new Error(String(e));
@@ -123,7 +123,7 @@ export function useBilanTemplates() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.put<BilanTemplate>(`/bilan/templates/${id}/default`);
+      const response = await apiClient.post<BilanTemplate>(`/balance-sheet/templates/${id}/set-default`);
       setTemplates((prev) => prev.map((t) => (t.id === id ? response.data : t)));
       return response.data;
     } catch (e) {
@@ -165,7 +165,7 @@ export function useBilanTemplate(id: string | undefined) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<BilanTemplate>(`/bilan/templates/${id}`);
+      const response = await apiClient.get<BilanTemplate>(`/balance-sheet/templates/${id}`);
       setData(response.data);
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { isUsableApiId } from "@/lib/api-url";
 import type { BilanCategory } from "@/types/balance-sheet";
 
 // ---------------------------------------------------------------------------
@@ -76,11 +77,15 @@ function computeGroup(
 export function useBilanCategories(draftId: string | undefined) {
   return useQuery<BilanCategoriesData>({
     queryKey: ["bilan-categories", draftId],
-    queryFn: () =>
-      apiClient
+    queryFn: () => {
+      if (!isUsableApiId(draftId)) {
+        throw new Error("Identifiant de brouillon manquant ou invalide");
+      }
+      return apiClient
         .get<BilanCategoriesData>(`/balance-sheet/drafts/${draftId}/categories`)
-        .then((r) => r.data),
-    enabled: !!draftId,
+        .then((r) => r.data);
+    },
+    enabled: isUsableApiId(draftId),
   });
 }
 
@@ -95,13 +100,17 @@ export function useUpdateCategory() {
   const queryClient = useQueryClient();
 
   return useMutation<BilanCategoriesData, Error, UpdateCategoryItemsInput>({
-    mutationFn: ({ draftId, category, items }) =>
-      apiClient
+    mutationFn: ({ draftId, category, items }) => {
+      if (!isUsableApiId(draftId)) {
+        throw new Error("Identifiant de brouillon manquant ou invalide");
+      }
+      return apiClient
         .put<BilanCategoriesData>(
           `/balance-sheet/drafts/${draftId}/categories/${category}`,
           { items },
         )
-        .then((r) => r.data),
+        .then((r) => r.data);
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(
         ["bilan-categories", data.draftId],
@@ -121,8 +130,11 @@ export function useAddAccountToCategory() {
   const queryClient = useQueryClient();
 
   return useMutation<BilanCategoriesData, Error, AddAccountToCategoryInput>({
-    mutationFn: ({ draftId, category, accountId, account_code, account_name, amount }) =>
-      apiClient
+    mutationFn: ({ draftId, category, accountId, account_code, account_name, amount }) => {
+      if (!isUsableApiId(draftId)) {
+        throw new Error("Identifiant de brouillon manquant ou invalide");
+      }
+      return apiClient
         .post<BilanCategoriesData>(
           `/balance-sheet/drafts/${draftId}/categories/${category}/accounts`,
           {
@@ -132,7 +144,8 @@ export function useAddAccountToCategory() {
             amount,
           },
         )
-        .then((r) => r.data),
+        .then((r) => r.data);
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(
         ["bilan-categories", data.draftId],

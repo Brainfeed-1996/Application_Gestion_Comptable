@@ -1,4 +1,5 @@
 import type { ReportData, AgedReport } from "@/types/report";
+import { apiClient } from "@/lib/api";
 
 export async function getBilan(date?: string): Promise<ReportData> {
   void date;
@@ -22,33 +23,25 @@ export async function getFECReport(dateFrom: string, dateTo: string): Promise<un
 }
 
 export async function exportReport(format: "pdf" | "csv" | "xlsx", reportType: string): Promise<void> {
-  const url = `/reports/export?format=${format}&type=${reportType}`;
-  const response = await fetch(url, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
-  });
-  const blob = await response.blob();
-  const blobUrl = window.URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = blobUrl;
-  a.download = `${reportType}.${format}`;
-  a.click();
-  window.URL.revokeObjectURL(blobUrl);
+  void format;
+  void reportType;
+  throw new Error("Export de rapport non disponible : le backend n'expose aucun endpoint d'export générique.");
 }
 
-export async function exportFEC(dateFrom: string, dateTo: string): Promise<void> {
-  const url = `/reports/fec/export?dateFrom=${dateFrom}&dateTo=${dateTo}`;
-  const response = await fetch(url, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
-  });
-  const blob = await response.blob();
+export async function exportFEC(dateFrom: string, dateTo: string): Promise<Blob> {
+  const exercice = Number.parseInt(String(dateFrom).slice(0, 4), 10);
+  if (!Number.isFinite(exercice)) {
+    throw new Error("Date de début invalide pour l'export FEC.");
+  }
+  const response = await apiClient.get<unknown>(`/roadmap/fec?exercice=${exercice}`);
+  const blob = new Blob([JSON.stringify(response.data, null, 2)], { type: "application/json" });
   const blobUrl = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = blobUrl;
-  a.download = `fec_${dateFrom}_${dateTo}.csv`;
+  a.download = `fec_${dateFrom}_${dateTo}.json`;
   a.click();
   window.URL.revokeObjectURL(blobUrl);
+  return blob;
 }
 
 export const reportsService = {
@@ -73,7 +66,6 @@ export const reportsService = {
     return { id: "", name: "Aged Payables", period: date || "", date: date || "", categories: [], total: 0 };
   },
   async fecExport(start: string, end: string): Promise<Blob> {
-    await exportFEC(start, end);
-    return new Blob();
+    return exportFEC(start, end);
   },
 };

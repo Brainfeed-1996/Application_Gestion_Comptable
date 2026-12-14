@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { isUsableApiId } from "@/lib/api-url";
 import { type BalanceSheetDraft, type BalanceSheetDraftUpdate } from "@/hooks/use-balance-sheet";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -62,6 +63,7 @@ export default function BilanDetailPage() {
   const draft = drafts?.find((d) => d.id === draftId);
 
   const handleCalculate = async () => {
+    if (!isUsableApiId(draftId)) return;
     const result = await refetchCalculation();
     if (result.data) {
       const totals: Record<string, number> = {
@@ -107,7 +109,7 @@ export default function BilanDetailPage() {
   };
 
   const handleDelete = async () => {
-    if (!draftId) return;
+    if (!isUsableApiId(draftId)) return;
     try {
       await import("@/lib/api").then(({ apiClient }) =>
         apiClient.delete(`/balance-sheet/drafts/${draftId}`)
@@ -119,7 +121,7 @@ export default function BilanDetailPage() {
   };
 
   const handleExport = async () => {
-    if (!calculation) return;
+    if (!calculation || !isUsableApiId(draftId)) return;
     try {
       const response = await import("@/lib/api").then(({ apiClient }) =>
         apiClient.get(`/balance-sheet/drafts/${draftId}/export`, { responseType: "blob" })

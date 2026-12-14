@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { isUsableApiId } from "@/lib/api-url";
 import type { BalanceSheetSection } from "@/lib/constants/balance-sheet";
 
 export interface BalanceSheetTemplate {
@@ -85,21 +86,29 @@ export function useCreateQuickBilan() {
 export function useBalanceSheetCalculation(draftId: string | undefined) {
   return useQuery<BalanceSheetCalculation>({
     queryKey: ["balance-sheet-calculation", draftId],
-    queryFn: () =>
-      apiClient
-        .get<BalanceSheetCalculation>(`/balance-sheet/drafts/${draftId}/calculate`)
-        .then((r) => r.data),
-    enabled: !!draftId,
+    queryFn: () => {
+      if (!isUsableApiId(draftId)) {
+        throw new Error("Identifiant de brouillon manquant ou invalide");
+      }
+      return apiClient
+        .post<BalanceSheetCalculation>(`/balance-sheet/drafts/${draftId}/calculate`)
+        .then((r) => r.data);
+    },
+    enabled: isUsableApiId(draftId),
   });
 }
 
 export function useUpdateDraft(draftId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation<BalanceSheetDraft, Error, BalanceSheetDraftUpdate>({
-    mutationFn: (data) =>
-      apiClient
+    mutationFn: (data) => {
+      if (!isUsableApiId(draftId)) {
+        throw new Error("Identifiant de brouillon manquant ou invalide");
+      }
+      return apiClient
         .put<BalanceSheetDraft>(`/balance-sheet/drafts/${draftId}`, data)
-        .then((r) => r.data),
+        .then((r) => r.data);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["balance-sheet-drafts"] });
       if (draftId) {

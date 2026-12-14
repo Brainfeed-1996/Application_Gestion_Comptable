@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { BilanExport } from "./bilan-export";
 import { apiClient } from "@/lib/api";
+import { isUsableApiId } from "@/lib/api-url";
 import { handleApiError } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import type { BalanceSheetDraft } from "@/types/balance-sheet";
@@ -35,11 +36,12 @@ export function BilanActions({
   const { toast } = useToast();
 
   const handleFinalize = useCallback(async () => {
+    if (!isUsableApiId(draft.id)) return;
     if (!onFinalize || isFinalizing) return;
 
     setIsFinalizing(true);
     try {
-      await apiClient.put(`/balance-sheet/drafts/${draft.id}/finalize`);
+      await apiClient.post(`/balance-sheet/drafts/${draft.id}/finalize`);
       toast({ title: "Succès", message: "Bilan finalisé avec succès", type: "success" });
       onFinalize(draft.id);
     } catch (err: unknown) {
@@ -51,6 +53,7 @@ export function BilanActions({
   }, [draft.id, onFinalize, toast]);
 
   const handleDuplicate = useCallback(async () => {
+    if (!isUsableApiId(draft.id)) return;
     if (!onDuplicate || isDuplicating) return;
 
     setIsDuplicating(true);
@@ -67,6 +70,7 @@ export function BilanActions({
   }, [draft.id, onDuplicate, toast]);
 
   const handleDelete = useCallback(async () => {
+    if (!isUsableApiId(draft.id)) return;
     if (!onDelete || isDeleting) return;
 
     setIsDeleting(true);

@@ -36,6 +36,20 @@ export const accountsService = {
   },
 
   async getBalance(id: string): Promise<AccountBalance> {
-    return apiService.get(`/accounts/${id}/balance`);
+    const account = (await this.get(id)) as unknown as {
+      current_balance?: number | string;
+      balance?: number | string;
+      currency?: string;
+      currency_code?: string;
+    };
+    const raw = account.current_balance ?? account.balance ?? 0;
+    const balance = Number(raw);
+    return {
+      accountId: id,
+      balance: Number.isFinite(balance) ? balance : 0,
+      availableBalance: Number.isFinite(balance) ? balance : 0,
+      currency: account.currency ?? account.currency_code,
+      currency_code: account.currency_code ?? account.currency,
+    };
   },
 };

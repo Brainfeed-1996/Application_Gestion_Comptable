@@ -9,8 +9,14 @@ export function useOrganization() {
     queryKey: ["organization"],
     queryFn: () =>
       apiClient
-        .get<Organization>("/organization")
-        .then((r) => r.data)
+        .get<Organization[] | { data?: Organization[] }>("/organizations/")
+        .then((r) => {
+          const payload = r.data as unknown;
+          const list: Organization[] = Array.isArray(payload)
+            ? (payload as Organization[])
+            : ((payload as { data?: Organization[] })?.data ?? []);
+          return list[0] ?? null;
+        })
         .catch(() => null),
     retry: false,
   });
