@@ -7,8 +7,12 @@ from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from app.api.v1.endpoints import clients as clients_endpoint
+from app.core.security import get_current_user
+from app.database import get_session
 from app.models.client import Client
 from app.models.invoice import Invoice
 
@@ -102,3 +106,30 @@ async def test_client_stats_404():
     with pytest.raises(Exception) as exc:
         await clients_endpoint.get_client_stats(client_id=uuid4(), current_user=user, db=db)
     assert "404" in str(exc.value.status_code) or getattr(exc.value, "status_code", None) == 404
+
+
+def test_list_clients_limit_200_accepted():
+    result = MagicMock()
+    result.scalars.return_value.all.return_value = []
+    db = AsyncMock()
+    db.execute = AsyncMock(return_value=result)
+    user = _user(uuid4())
+
+    async def _override_current_user():
+        return user
+
+    async def _override_get_session():
+        yield db
+
+    app = FastAPI()
+    app.include_router(clients_endpoint.router)
+    app.dependency_overrides[get_current_user] = _override_current_user
+    app.dependency_overrides[get_session] = _override_get_session
+    client = TestClient(app, raise_server_exceptions=False)
+
+    response = client.get("/clients/?page=1&limit=200")
+    assert response.status_code == 200
+    assert response.json() == []
+    assert client.get("/clients/?page=1&limit=1000").status_code == 200
+    assert client.get("/clients/?page=1&limit=1001").status_code == 422
+    assert client.get("/clients/?page=1&limit=0").status_code == 422
