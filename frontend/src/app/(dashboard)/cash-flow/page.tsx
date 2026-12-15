@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ArrowDownCircle, Scale, Wallet, Download, FileText } from 'lucide-react';
 import { CashFlowChart } from '@/components/dashboard/CashFlowChart';
 import { Button } from '@/components/ui/button';
@@ -142,9 +143,66 @@ function NextDueInvoicesTable({ invoices }: { invoices: Array<{ id: string; numb
   );
 }
 
+function escapeCell(value: string | number): string {
+  const s = String(value);
+  return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function moneyCell(value: unknown): string {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toFixed(2).replace('.', ',') : '0,00';
+}
+
+function buildCashFlowCsv(
+  history: Array<{ period: string; inflow: number; outflow: number; net: number }>,
+  nextDue: Array<{ number: string; customer_name: string; due_date: string; remaining: number }>,
+): string {
+  const lines: string[] = [];
+  lines.push('Période;Entrées (EUR);Sorties (EUR);Net (EUR)');
+  for (const h of history) {
+    lines.push([
+      escapeCell(h.period),
+      moneyCell(h.inflow),
+      moneyCell(h.outflow),
+      moneyCell(h.net),
+    ].join(';'));
+  }
+  if (nextDue.length > 0) {
+    lines.push('');
+    lines.push('Facture;Client;Échéance (AAAA-MM-JJ);Reste dû (EUR)');
+    for (const inv of nextDue) {
+      lines.push([
+        escapeCell(inv.number),
+        escapeCell(inv.customer_name),
+        escapeCell(inv.due_date),
+        moneyCell(inv.remaining),
+      ].join(';'));
+    }
+  }
+  return lines.join('\r\n');
+}
+
+function downloadCashFlowCsv(
+  history: Array<{ period: string; inflow: number; outflow: number; net: number }>,
+  nextDue: Array<{ number: string; customer_name: string; due_date: string; remaining: number }>,
+): void {
+  const csv = buildCashFlowCsv(history, nextDue);
+  const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `cash-flow-${stamp}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export default function CashFlowPage() {
   const [period, setPeriod] = useState('month');
   const { data: cashFlow, isLoading, error } = useCashFlow();
+  const router = useRouter();
 
   const currentBalance = cashFlow?.current_balance ?? 0;
   const projectedInflow = cashFlow?.projected_inflow_30d ?? 0;
@@ -157,6 +215,15 @@ export default function CashFlowPage() {
     inflows: h.inflow,
     outflows: h.outflow,
   }));
+
+  const handleExport = () => {
+    if (isLoading || history.length === 0) return;
+    downloadCashFlowCsv(history, nextDueInvoices);
+  };
+
+  const handleViewDetail = () => {
+    router.push('/echeancier');
+  };
 
   if (error) {
     return (
@@ -272,11 +339,27 @@ export default function CashFlowPage() {
       )}
 
       <div className="flex gap-2">
-        <Button variant="outline" className="gap-2 focus-visible:ring-primary">
+        <Button
+          variant="outline"
+          className="gap-2 focus-visible:ring-primary"
+          disabled={isLoading || history.length === 0}
+          title={
+            isLoading
+              ? "Chargement en cours, export indisponible"
+              : history.length === 0
+                ? "Aucune donnée d'historique à exporter"
+                : undefined
+          }
+          onClick={handleExport}
+        >
           <Download className="h-4 w-4" aria-hidden="true" />
           Exporter
         </Button>
-        <Button variant="outline" className="gap-2 focus-visible:ring-primary">
+        <Button
+          variant="outline"
+          className="gap-2 focus-visible:ring-primary"
+          onClick={handleViewDetail}
+        >
           <FileText className="h-4 w-4" aria-hidden="true" />
           Voir le détail
         </Button>
