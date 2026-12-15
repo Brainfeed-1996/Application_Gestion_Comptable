@@ -86,27 +86,28 @@ L'exécutable final est copié dans :
 C:\Users\SCOTT_~1\AppData\Local\Temp\kilo\repo-push\dist_exe\Application_Comptable.exe
 ```
 
-### Build produit v2.2.0 (référence)
+### Build produit v2.2.1 (référence)
 
 | Attribut | Valeur |
 |----------|--------|
 | Fichier | `dist_exe\Application_Comptable.exe` |
-| Version | v2.2.0 (tranche 11 : analytics transactions KPI/donuts/cash-flow + camembert bilan, dashboard piloté par les données, facture/devis A4 professionnel avec mentions légales FR, lignes de facture persistées `invoice_items`, endpoints `/stats/*` et `/clients/{id}/stats`, pages échéancier 30/60/90 j et relances, cash-flow réel `/reports/cashflow` ; hérite tranche 9 et correction v2.1.3 : proxy `more_body`, `launcher.log`, verrou `application.lock`, health 90 s, zéro 307) |
-| APP_VERSION | 2.2.0 |
-| Date de build | 2026-12-14 |
-| Taille | **87,19 MB** (91 428 933 octets) |
-| SHA256 | `1BE35E93DB8A2FE75D689A1CC50B44471F1AE21A3B002B4B530A72B5B670265D` |
+| Version | v2.2.1 (tranche 12 : correctif 422 pagination — `GET /clients`, `/invoices`, `/accounts` acceptent `limit=200`, plafond relevé à 1000 ; correctif crash thème `JSON.parse("light")` page settings via `getTheme()`/`parseThemeValue` ; `accounts.service` mappe `pageSize→limit` et `type→account_type`). Hérite v2.2.0 (tranche 11 : analytics `/stats/*`, facture A4 FR, lignes persistées, échéancier/relances, stats client, cash-flow réel) et v2.1.3 (proxy `more_body`, `launcher.log`, verrou, health 90 s, zéro 307). |
+| APP_VERSION | 2.2.1 |
+| Date de build | 2026-12-15 |
+| Taille | **87,2 MB** (91 431 976 octets) |
+| SHA256 | `198568D17AEA3ECD261404E856BCA88CC6EAEE47D1E98D0C6EC7DC280AAA4665` |
 | Signature | Non signé (exe unsigned — voir la note SmartScreen ci-dessous) |
 | Port détecté | 8000-8137 (auto, premier libre ; utiliser --port 18099 si 8000 occupé) |
 
 Historique (résumé) :
+- **v2.2.1** : correctifs signalés utilisateur (tranche 12) — 422 pagination `limit=200` sur clients/invoices/accounts (plafond 1000), crash thème `JSON.parse("light")` (settings via `getTheme()`), mapping params accounts (`pageSize→limit`, `type→account_type`).
 - **v2.2.0** : vague analytics/facture pro FR/échéancier/relances/stats client/cash-flow réel (tranche 11) ; endpoints `/stats/*` (fix SQLite `date_trunc`), lignes facture persistées, `GET /clients/{id}/stats`.
 - **v2.1.3** : correction du proxy (`more_body`) qui tronquait les pages (`Unexpected ASGI message 'http.response.body'`) ; durcissement du launcher (logs `launcher.log` et `frontend-node.log`, verrou instance unique `application.lock`, console maintenue ouverte, health check porté à 90 s).
 - **v2.1.2** : release historique conservée telle quelle ; elle contient le bug proxy corrigé en v2.1.3 — ne pas la présenter comme remplacée ni comme à jour.
 
-> **Limite GitHub** : 87,19 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release **v2.2.0** avec asset exe + `SHA256SUMS.txt` au format `<SHA256>  Application_Comptable.exe`, soit `1BE35E93DB8A2FE75D689A1CC50B44471F1AE21A3B002B4B530A72B5B670265D  Application_Comptable.exe`). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
+> **Limite GitHub** : 87,2 MB est sous le plafond de 100 MB par fichier mais au-dessus du seuil d'alerte de 50 MB. Pour distribution, déposez l'exe comme **GitHub Release Asset** (release **v2.2.1** avec asset exe + `SHA256SUMS.txt` au format `<SHA256>  Application_Comptable.exe`, soit `198568D17AEA3ECD261404E856BCA88CC6EAEE47D1E98D0C6EC7DC280AAA4665  Application_Comptable.exe`). Ne commitez pas le .exe (aucun fichier > 50 Mo dans git).
 
-Taille typique : **~87 MB** (91 428 933 octets ; onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
+Taille typique : **~87 MB** (91 431 976 octets ; onefile PyInstaller + backend complet + frontend standalone Next.js + node.exe embarqué).
 
 ## Téléchargement et utilisation (utilisateur final)
 
