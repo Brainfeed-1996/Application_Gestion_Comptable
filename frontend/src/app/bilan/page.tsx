@@ -10,6 +10,7 @@ import {
   useBalanceSheetCalculation,
 } from "@/hooks/use-balance-sheet";
 import { BilanCalculatedView } from "@/components/bilan/bilan-calculated-view";
+import { useToast } from "@/components/ui/use-toast";
 
 interface BilanCalculatedViewWrapperProps {
   draftId: string;
@@ -75,13 +76,20 @@ export default function BilanPage() {
   } = useBalanceSheetDrafts();
 
   const createQuickBilan = useCreateQuickBilan();
+  const { toast } = useToast();
 
   const handleBack = () => {
     router.push("/dashboard");
   };
 
   const handleCreateBilan = () => {
-    createQuickBilan.mutate({ name: "Nouveau bilan" });
+    createQuickBilan.mutate(
+      { name: "Nouveau bilan" },
+      {
+        onSuccess: () => toast.success("Bilan créé"),
+        onError: () => toast.error("Échec de la création du bilan"),
+      },
+    );
   };
 
   const handleSelectDraft = (draftId: string) => {
@@ -98,6 +106,7 @@ export default function BilanPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-4">
               <button
+                type="button"
                 onClick={handleBack}
                 className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
@@ -160,6 +169,7 @@ export default function BilanPage() {
                 </p>
               </div>
               <button
+                type="button"
                 onClick={handleCreateBilan}
                 disabled={createQuickBilan.isPending}
                 className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -211,6 +221,7 @@ export default function BilanPage() {
                     {drafts.map((draft) => (
                       <li key={draft.id}>
                         <button
+                          type="button"
                           onClick={() => handleSelectDraft(draft.id)}
                           className="w-full px-5 py-4 text-left transition-colors hover:bg-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                         >

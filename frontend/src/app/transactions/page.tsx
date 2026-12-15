@@ -8,6 +8,7 @@ import { exportToCSV } from "@/lib/utils/export";
 import type { ExportRow } from "@/lib/utils/export";
 import { TransactionForm, type TransactionFormData } from "@/components/transactions/transaction-form";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/use-toast";
 import { Select as UISelect } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,6 +30,7 @@ import { formatCurrency, formatDateFr, safeNumber } from "@/lib/utils/charts";
 
 export default function TransactionsPage() {
   const { fetchAll, create, isLoading, error } = useTransactions();
+  const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
@@ -55,6 +57,7 @@ export default function TransactionsPage() {
       setStatsOverview(null);
       setStatsByCategory(null);
       setStatsByMonth(null);
+      toast.error("Erreur lors du chargement des statistiques");
     } finally {
       setStatsLoading(false);
     }
@@ -129,6 +132,9 @@ export default function TransactionsPage() {
         setShowQuickAdd(false);
         handleSearch();
         void refreshStats();
+        toast.success("Transaction créée");
+      } else {
+        toast.error("Échec de la création de la transaction");
       }
     },
     [create, handleSearch, refreshStats]
@@ -276,6 +282,7 @@ export default function TransactionsPage() {
             </div>
             <div className="flex items-end gap-2">
               <button
+                type="button"
                 onClick={handleSearch}
                 disabled={isLoading}
                 className="inline-flex items-center rounded-lg bg-muted px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"

@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useClients } from "@/hooks/use-clients";
 import { deleteClient } from "@/services/clients.service";
+import { useToast } from "@/components/ui/use-toast";
 import type { Client } from "@/types/client";
 import { Lightbulb, Users } from "lucide-react";
 
@@ -41,6 +42,7 @@ export default function ClientsPage() {
     pageSize: limit,
     search: search || undefined,
   });
+  const { toast } = useToast();
 
   const allClients = useMemo<Client[]>(
     () => ((data?.items ?? []) as unknown[]).map(normalizeClient),
@@ -59,8 +61,9 @@ export default function ClientsPage() {
     setIsDeleting(true);
     try {
       await deleteClient(id);
+      toast.success("Client supprimé");
     } catch {
-      // l'erreur est affichée via le bandeau error du hook au refetch
+      toast.error("Échec de la suppression du client");
     } finally {
       setIsDeleting(false);
       setDeleteConfirm(null);
@@ -230,6 +233,7 @@ export default function ClientsPage() {
                           {deleteConfirm === client.id ? (
                             <>
                               <button
+                                type="button"
                                 onClick={() => handleDelete(client.id)}
                                 disabled={isDeleting}
                                 className="text-destructive hover:text-destructive font-medium disabled:opacity-50"
@@ -237,6 +241,7 @@ export default function ClientsPage() {
                                 {isDeleting ? "Suppression..." : "Confirmer"}
                               </button>
                               <button
+                                type="button"
                                 onClick={() => setDeleteConfirm(null)}
                                 className="text-muted-foreground hover:text-foreground font-medium"
                               >
@@ -245,6 +250,7 @@ export default function ClientsPage() {
                             </>
                           ) : (
                             <button
+                              type="button"
                               onClick={() => setDeleteConfirm(client.id)}
                               className="text-destructive hover:text-destructive"
                             >
@@ -268,6 +274,7 @@ export default function ClientsPage() {
             </p>
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
                 className="rounded-lg border border-input bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/70 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-50"
@@ -275,6 +282,7 @@ export default function ClientsPage() {
                 Précédent
               </button>
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
                 className="rounded-lg border border-input bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/70 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-50"
