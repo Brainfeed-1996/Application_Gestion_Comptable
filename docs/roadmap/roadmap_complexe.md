@@ -2637,3 +2637,71 @@ Log PyInstaller conservé dans `%TEMP%`.
 
 - Vague 2+ (import CSV bancaire, sauvegarde UI, catalogue, PA/Factur-X, CI
   Jest/E2E…) et CD sans secrets : voir tranche 11.
+
+## Tranche 13 — « Ça ne se lance toujours pas » + boutons morts : diagnostic complet, launcher durci, payments/quotes/cash-flow câblés (2026-12-15)
+
+### Signalements
+
+- `ERR_CONNECTION_REFUSED` sur `localhost:5100` et `localhost:8100`.
+- « Bugs pour valider ou autres (les boutons) » : actions sans effet en page.
+
+### Diagnostics prouvés (agents parallèles : ports réels, logs launcher, audit boutons, audit config)
+
+- **Ports 5100/8100 : personne n'écoute, et aucun lanceur/doc du projet ne les
+  définit** (grep exhaustif = zéro occurrence). URL réelles : frontend dev
+  `:3000`, backend dev `:8001` sur ce poste, exe port auto 8000-8137 ouvert
+  par l'exe dans le navigateur (`127.0.0.1`, jamais `localhost` en dur).
+- **L'exe v2.2.1 n'avait jamais tourné sur le profil réel** : aucun
+  `launcher.log`/`application.lock` dans `%APPDATA%\Application_Comptable`
+  (seule la DB du 11/12). Le double-clic visait l'ancien exe
+  `Downloads\Application_Comptable.exe` du 11/12 (83 835 745 o), génération
+  sans logging fichier → échecs invisibles + Node orphelins 3100-3103.
+- **Bugs launcher prouvés** : port choisi par bind-test puis socket fermé
+  (course TOCTOU pendant le démarrage Node, jusqu'à 60 s) ; `started` posé
+  avant écoute ; `sys.exit(3)` uvicorn (bind) non catchée (`except Exception`)
+  → healthcheck 90 s sur un port mort ; `_fail` avant `atexit` sans arrêter
+  le Node → orphelins.
+- **Audit boutons (6 graves)** : modal Nouveau devis `onSubmit={() => {}}`,
+  « Convertir en facture » sans handler, création paiement en `console.log`,
+  Modifier/Supprimer paiement en `console.log`, boutons cash-flow morts.
+  Causes profondes payments : le frontend envoyait `method` alors que le
+  backend exige `payment_method_id`, et les routes PUT/DELETE payments
+  n'existaient pas ; la liste ne contenait pas de champ `method` (colonne vide).
+
+### Correctifs (commits)
+
+| Commit | Description |
+|--------|-------------|
+| `cd1a2f5` | Launcher : socket réservé en écoute passé à uvicorn (`find_free_port_reserved`, fin du TOCTOU), `BaseException` catchée, healthcheck abandonné si le thread meurt, Node stoppé sur tous les `_fail` via `atexit` précoce. |
+| `0b4f8bf` | Dev : `lancer-local.ps1` pose `BACKEND_URL` avant le build (rewrites figées au build), README voie locale 8001, `frontend/.env.example` documenté. |
+| `ada62c6` | Toasts succès/erreur transactions/client/bilan + `type="button"`. |
+| `c1be898` | Cash-flow : Exporter (CSV réel historique+échéances) et Voir le détail (→ échéancier) branchés. |
+| `213229e` | Quotes : modal branché (POST /quotes + toast), Convertir en facture (POST /invoices + navigation). |
+| `bcb10b8` | Backend : routes payments PUT `/{id}` et DELETE `/{id}` (reversion facture si complété) + 4 tests. |
+| `1404b13` | Frontend : `payments.service` traduit `method→payment_method_id` via `/payment-methods`, normalise les listes. |
+| `883a740` | Frontend : page Paiements câblée (création réelle, édition modale, suppression confirmée, toasts) + `payments/new`. |
+| `22bcf95` | `ToastProvider` monté au layout racine (retiré du layout dashboard) : `useToast` partout, prerender corrigé (le build avait levé `useToastContext must be used within a ToastProvider` sur 6 pages). |
+
+### Vérifications (prouvées)
+
+- Backend clone : pytest **295 passed** (291 + 4 payments), ruff vert.
+  Frontend mirror : `tsc` 0, ESLint 0, Jest 8/8, `next build` vert
+  (après réinstallation `npm ci` du mirror, vidé par un agent en reprise).
+- Stack dev relancée : smoke flux réel **fail=0** — paiement créé via le
+  mapping → complété (facture `paid`, `total_paid=60`) → référence PUT →
+  DELETE 204 + facture révertée (`sent`, 0) ; devis modal 201 ; conversion
+  devis→facture 201 ; pages quotes/payments/transactions/client/bilan/
+  cash-flow/settings en 200 via proxy.
+- Exe : rebuild v2.2.2 + smoke **en port AUTO sans `--port`** (nouveau,
+  les smokes précédents forçaient 18099) — voir README desktop pour le hash.
+
+### Artefact
+
+- Exe **v2.2.2** ; l'ancien exe de `Downloads` (11/12) est renommé
+  `..._OBSOLETE_20251211.exe` et remplacé par le nouveau dans `Downloads`
+  pour que le double-clic vise la bonne version.
+
+### Reste (inchangé)
+
+- Vague 2+ et CD sans secrets : voir tranche 11. Édition paiement limitée
+  par le schéma backend existant (référence + metadata uniquement).
