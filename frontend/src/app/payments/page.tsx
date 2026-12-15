@@ -11,12 +11,29 @@ import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from '@/co
 import { PaymentForm } from '@/components/payments/payment-form';
 import { usePayments } from '@/hooks/use-payments';
 import { useInvoices } from '@/hooks/use-invoices';
-import type { PaymentCreate } from '@/types/payment';
+import { useToast } from '@/components/ui/use-toast';
+import type { Payment, PaymentCreate } from '@/types/payment';
 import { Lightbulb, Plus } from 'lucide-react';
 
+function paymentToCreate(payment: Payment): PaymentCreate {
+  return {
+    invoice_id: payment.invoice_id,
+    amount: Number(payment.amount) || 0,
+    method: payment.method ?? 'cash',
+    payment_date:
+      (payment.payment_date ?? '').slice(0, 10) || new Date().toISOString().split('T')[0],
+    reference: payment.reference ?? '',
+    notes: payment.notes ?? '',
+  };
+}
+
 export default function PaymentsPage() {
-  const { payments, isLoading: isLoadingPayments, refetch } = usePayments();
+  const { payments, isLoading: isLoadingPayments, create, update, remove } = usePayments();
   const { invoices } = useInvoices();
+  const { toast } = useToast();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Payment | null>(null);
+  const [deleting, setDeleting] = useState<Payment | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [methodFilter, setMethodFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState<string>('');
@@ -31,8 +48,38 @@ export default function PaymentsPage() {
   });
 
   const handleSubmit = (data: PaymentCreate) => {
-    console.log('Create payment:', data);
-    refetch();
+    create.mutate(data, {
+      onSuccess: () => {
+        toast.success('Paiement créé');
+        setCreateOpen(false);
+      },
+      onError: () => toast.error('Échec de la création du paiement'),
+    });
+  };
+
+  const handleEditSubmit = (data: PaymentCreate) => {
+    if (!editing) return;
+    update.mutate(
+      { id: editing.id, ...data },
+      {
+        onSuccess: () => {
+          toast.success('Paiement mis à jour');
+          setEditing(null);
+        },
+        onError: () => toast.error('Échec de la mise à jour du paiement'),
+      }
+    );
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!deleting) return;
+    remove.mutate(deleting.id, {
+      onSuccess: () => {
+        toast.success('Paiement supprimé');
+        setDeleting(null);
+      },
+      onError: () => toast.error('Échec de la suppression du paiement'),
+    });
   };
 
   return (
@@ -43,7 +90,7 @@ export default function PaymentsPage() {
             <h2 className="font-display text-[28px] font-semibold tracking-tight text-foreground">Paiements</h2>
             <p className="text-sm text-muted-foreground mt-1">Gérez vos paiements reçus</p>
           </div>
-          <Modal>
+          <Modal open={createOpen} onOpenChange={setCreateOpen}>
             <ModalTrigger asChild>
               <Button>
                 <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -56,8 +103,9 @@ export default function PaymentsPage() {
               </ModalHeader>
               <PaymentForm
                 onSubmit={handleSubmit}
-                onCancel={() => {}}
+                onCancel={() => setCreateOpen(false)}
                 invoices={invoices}
+                isSubmitting={create.isPending}
               />
             </ModalContent>
           </Modal>
@@ -134,13 +182,69 @@ export default function PaymentsPage() {
           payments={filteredPayments}
           invoices={invoices}
           isLoading={isLoadingPayments}
-          onEdit={(payment) => {
-            console.log('Edit payment:', payment);
-          }}
+          onEdit={(payment) => setEditing(payment)}
           onDelete={(id) => {
-            console.log('Delete payment:', id);
+            const target = payments.find((p) => p.id === id);
+            if (target) setDeleting(target);
           }}
         />
+
+        <Modal
+          open={editing !== null}
+          onOpenChange={(open) => {
+            if (!open) setEditing(null);
+          }}
+        >
+          <ModalContent className="max-w-2xl max-h-[90vh] overflow-auto">
+            <ModalHeader>
+              <ModalTitle>Modifier le paiement</ModalTitle>
+            </ModalHeader>
+            {editing && (
+              <PaymentForm
+                key={editing.id}
+                initialData={paymentToCreate(editing)}
+                onSubmit={handleEditSubmit}
+                onCancel={() => setEditing(null)}
+                invoices={invoices}
+                isSubmitting={update.isPending}
+              />
+            )}
+          </ModalContent>
+        </Modal>
+
+        <Modal
+          open={deleting !== null}
+          onOpenChange={(open) => {
+            if (!open) setDeleting(null);
+          }}
+        >
+          <ModalContent className="max-w-md">
+            <ModalHeader>
+              <ModalTitle>Supprimer le paiement</ModalTitle>
+            </ModalHeader>
+            <p className="text-sm text-muted-foreground">
+              Supprimer définitivement ce paiement ? Cette action est irréversible.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDeleting(null)}
+                disabled={remove.isPending}
+              >
+                Annuler
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleDeleteConfirm}
+                disabled={remove.isPending}
+              >
+                {remove.isPending ? 'Suppression...' : 'Supprimer'}
+              </Button>
+            </div>
+          </ModalContent>
+        </Modal>
       </div>
     </DashboardLayout>
   );

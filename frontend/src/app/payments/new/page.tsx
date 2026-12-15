@@ -7,6 +7,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PaymentForm } from '@/components/payments/payment-form';
 import { usePayments } from '@/hooks/use-payments';
 import { useInvoices } from '@/hooks/use-invoices';
+import { useToast } from '@/components/ui/use-toast';
 import type { PaymentCreate } from '@/types/payment';
 import { Lightbulb } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export default function NewPaymentPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const { create } = usePayments();
   const { invoices } = useInvoices();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -33,8 +35,10 @@ export default function NewPaymentPage() {
   const handleSubmit = (data: PaymentCreate) => {
     create.mutate(data, {
       onSuccess: () => {
+        toast.success('Paiement créé');
         router.push('/payments');
       },
+      onError: () => toast.error('Échec de la création du paiement'),
     });
   };
 
