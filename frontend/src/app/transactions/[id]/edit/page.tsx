@@ -118,7 +118,7 @@ export default function EditTransactionPage() {
       nextErrors.valueDate = "La date de valeur ne peut pas précéder la date de transaction";
     }
 
-    if (!formData.accountId.trim()) {
+    if (!(formData.accountId ?? "").trim()) {
       nextErrors.accountId = "Le compte est requis";
     }
 

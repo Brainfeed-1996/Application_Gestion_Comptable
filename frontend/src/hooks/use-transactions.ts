@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { apiClient } from "@/lib/api";
+import {
+  createTransaction,
+  deleteTransaction,
+  getTransactionById,
+  getTransactions,
+  updateTransaction,
+} from "@/services/transactions.service";
 import type { Transaction, TransactionCreate } from "@/types/transaction";
 import type { PaginatedResponse } from "@/types/transaction";
 
@@ -25,28 +31,8 @@ export function useTransactions() {
       setIsLoading(true);
       setError(null);
       try {
-        const searchParams = new URLSearchParams();
-        if (params?.page) searchParams.set("page", String(params.page));
-        if (params?.limit) searchParams.set("limit", String(params.limit));
-        if (params?.search) searchParams.set("search", params.search);
-        if (params?.type) searchParams.set("type", params.type);
-        if (params?.categoryId) searchParams.set("categoryId", params.categoryId);
-        if (params?.accountId) searchParams.set("accountId", params.accountId);
-        if (params?.dateFrom) searchParams.set("dateFrom", params.dateFrom);
-        if (params?.dateTo) searchParams.set("dateTo", params.dateTo);
-
-        const query = searchParams.toString();
-        const response = await apiClient.get<Transaction[]>(
-          `/transactions${query ? `?${query}` : ""}`,
-        );
-
-        return {
-          items: response.data,
-          total: response.data.length,
-          page: params?.page ?? 1,
-          limit: params?.limit ?? 20,
-          totalPages: 1,
-        };
+        // Le service traduit les params filtres en snake_case et normalise les items.
+        return await getTransactions(params);
       } catch (e) {
         setError(e instanceof Error ? e : new Error(String(e)));
         return null;
@@ -62,8 +48,7 @@ export function useTransactions() {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await apiClient.get<Transaction>(`/transactions/${id}`);
-        return response.data;
+        return await getTransactionById(id);
       } catch (e) {
         setError(e instanceof Error ? e : new Error(String(e)));
         return null;
@@ -79,8 +64,7 @@ export function useTransactions() {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await apiClient.post<Transaction>("/transactions", data);
-        return response.data;
+        return await createTransaction(data);
       } catch (e) {
         setError(e instanceof Error ? e : new Error(String(e)));
         return null;
@@ -99,8 +83,7 @@ export function useTransactions() {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await apiClient.put<Transaction>(`/transactions/${id}`, data);
-        return response.data;
+        return await updateTransaction(id, data);
       } catch (e) {
         setError(e instanceof Error ? e : new Error(String(e)));
         return null;
@@ -116,7 +99,7 @@ export function useTransactions() {
       setIsLoading(true);
       setError(null);
       try {
-        await apiClient.delete(`/transactions/${id}`);
+        await deleteTransaction(id);
       } catch (e) {
         setError(e instanceof Error ? e : new Error(String(e)));
         return null;
@@ -148,8 +131,8 @@ export function useTransaction(id: string | undefined) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<Transaction>(`/transactions/${id}`);
-      setData(response.data);
+      const transaction = await getTransactionById(id);
+      setData(transaction);
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
     } finally {

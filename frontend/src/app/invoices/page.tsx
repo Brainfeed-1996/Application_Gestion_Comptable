@@ -282,8 +282,8 @@ export default function InvoicesPage() {
                           className="cursor-pointer transition-colors hover:bg-secondary/40"
                           onClick={() => handleRowClick(inv)}
                         >
-                          <td className="px-4 py-3 font-medium text-foreground">{inv.invoice_number}</td>
-                          <td className="px-4 py-3 text-foreground">{inv.customer_name ?? inv.client_name}</td>
+                          <td className="px-4 py-3 font-medium text-foreground">{String(inv.invoice_number ?? inv.number ?? "")}</td>
+                          <td className="px-4 py-3 text-foreground">{String(inv.customer_name ?? inv.client_name ?? inv.clientName ?? "")}</td>
                           <td className="px-4 py-3 text-muted-foreground">
                             <time dateTime={inv.issue_date ?? inv.issueDate}>{formatFrenchDate(inv.issue_date ?? inv.issueDate)}</time>
                           </td>
@@ -294,9 +294,9 @@ export default function InvoicesPage() {
                             {formatFrenchCurrency(inv.total)}
                           </td>
                           <td className="px-4 py-3">
-                            <Badge variant={STATUS_VARIANTS[inv.status]} className="gap-1.5">
+                            <Badge variant={STATUS_VARIANTS[inv.status] ?? 'secondary'} className="gap-1.5">
                               <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                              {STATUS_LABELS[inv.status]}
+                              {STATUS_LABELS[inv.status] ?? String(inv.status ?? "")}
                             </Badge>
                           </td>
                         </tr>

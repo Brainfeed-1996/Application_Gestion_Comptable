@@ -23,13 +23,15 @@ export interface ClientFull {
 export async function getClients(params?: {
   page?: number;
   limit?: number;
+  pageSize?: number;
   search?: string;
   status?: string;
   type?: ClientType;
 }): Promise<{ items: ClientFull[]; total: number; page: number; limit: number; totalPages: number }> {
+  const effectiveLimit = params?.limit ?? params?.pageSize;
   const searchParams = new URLSearchParams();
   if (params?.page) searchParams.set("page", String(params.page));
-  if (params?.limit) searchParams.set("limit", String(params.limit));
+  if (effectiveLimit) searchParams.set("limit", String(effectiveLimit));
   if (params?.search) searchParams.set("search", params.search);
   if (params?.status) searchParams.set("status", params.status);
   if (params?.type) searchParams.set("type", params.type);

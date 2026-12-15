@@ -10,7 +10,8 @@ export function formatFrenchCurrency(amount: number | string | null | undefined)
   }).format(toSafeNumber(amount));
 }
 
-export function formatFrenchDate(date: string | Date): string {
+export function formatFrenchDate(date: string | Date | null | undefined): string {
+  if (date == null || date === "") return "—";
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '—';
   return new Intl.DateTimeFormat('fr-FR', {
@@ -20,7 +21,8 @@ export function formatFrenchDate(date: string | Date): string {
   }).format(d);
 }
 
-export function formatFrenchDateTime(date: string | Date): string {
+export function formatFrenchDateTime(date: string | Date | null | undefined): string {
+  if (date == null || date === "") return "—";
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '—';
   return new Intl.DateTimeFormat('fr-FR', {

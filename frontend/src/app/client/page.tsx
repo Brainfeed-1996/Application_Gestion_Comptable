@@ -22,10 +22,16 @@ function normalizeClient(raw: unknown): Client {
     id: String(c.id ?? ""),
     name: String(c.name ?? ""),
     email: String(c.email ?? ""),
-    phone: (c.phone as string) || "",
-    siren: ((c.siret as string) || (c.siren as string) || "") as Client["siren"],
+    phone: String(c.phone ?? ""),
+    address: String(c.address ?? ""),
+    city: String(c.city ?? ""),
+    postalCode: String(c.postal_code ?? c.postalCode ?? ""),
+    country: String(c.country ?? ""),
+    siren: String(c.siret ?? c.siren ?? ""),
+    naf: String(c.naf_code ?? c.naf ?? ""),
     isActive: Boolean(c.is_active ?? c.isActive ?? true),
     createdAt: String(c.created_at ?? c.createdAt ?? new Date().toISOString()),
+    updatedAt: String(c.updated_at ?? c.updatedAt ?? ""),
   } as Client;
 }
 

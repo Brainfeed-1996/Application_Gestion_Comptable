@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiClient } from "@/lib/api";
+import { deleteTransaction, getTransactionById, updateTransaction } from "@/services/transactions.service";
 import type { Transaction, TransactionCreate } from "@/types/transaction";
 
 export function useTransaction(id: string | undefined) {
@@ -18,9 +18,9 @@ export function useTransaction(id: string | undefined) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiClient.get<Transaction>(`/transactions/${id}`);
-      setData(response.data);
-      return response.data;
+      const transaction = await getTransactionById(id);
+      setData(transaction);
+      return transaction;
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
       setData(null);
@@ -57,8 +57,8 @@ export function useUpdateTransaction(id: string | undefined) {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await apiClient.put<Transaction>(`/transactions/${id}`, data);
-        return response.data;
+        const response = await updateTransaction(id, data);
+        return response;
       } catch (e) {
         setError(e instanceof Error ? e : new Error(String(e)));
         return null;
@@ -90,7 +90,8 @@ export function useDeleteTransaction(id: string | undefined) {
     setIsLoading(true);
     setError(null);
     try {
-      await apiClient.delete(`/transactions/${id}`);
+      await deleteTransaction(id);
+      return null;
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
       return null;

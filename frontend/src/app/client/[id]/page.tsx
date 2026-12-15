@@ -12,11 +12,35 @@ import { formatFrenchCurrency } from "@/lib/formatters";
 import { ClientStats } from "@/components/clients/client-stats";
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString("fr-FR", {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("fr-FR", {
     year: "numeric",
     month: "short",
     day: "numeric",
   });
+}
+
+function normalizeClientDetail(raw: unknown): Client {
+  const c = (raw ?? {}) as Record<string, unknown>;
+  const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
+  return {
+    id: str(c.id),
+    name: str(c.name),
+    email: str(c.email),
+    phone: str(c.phone),
+    address: str(c.address),
+    city: str(c.city),
+    postalCode: str(c.postal_code ?? c.postalCode),
+    country: str(c.country),
+    siren: str(c.siren ?? c.siret),
+    naf: str(c.naf_code ?? c.naf),
+    type: (str(c.type) || "customer") as Client["type"],
+    isActive: Boolean(c.is_active ?? c.isActive ?? true),
+    createdAt: str(c.created_at ?? c.createdAt),
+    updatedAt: str(c.updated_at ?? c.updatedAt),
+  };
 }
 
 export default function ClientDetailPage() {
@@ -41,13 +65,27 @@ export default function ClientDetailPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const [clientRes, invoicesRes] = await Promise.all([
-        apiClient.get<Client>(`/clients/${clientId}`),
-        apiClient.get<Invoice[]>(`/invoices?clientId=${clientId}`),
-      ]);
-      setClient(clientRes.data);
-      setEditData(clientRes.data);
-      setInvoices(invoicesRes.data);
+      const clientRes = await apiClient.get<unknown>(`/clients/${clientId}`);
+      const normalized = normalizeClientDetail(clientRes.data);
+      setClient(normalized);
+      setEditData(normalized);
+      try {
+        const invoicesRes = await apiClient.get<Invoice[]>(`/invoices?limit=200`);
+        const all = Array.isArray(invoicesRes.data) ? invoicesRes.data : [];
+        setInvoices(
+          all.filter(
+            (inv) =>
+              String(
+                (inv as unknown as Record<string, unknown>).customer_name ??
+                  (inv as unknown as Record<string, unknown>).client_name ??
+                  inv.clientName ??
+                  "",
+              ) === normalized.name,
+          ),
+        );
+      } catch {
+        setInvoices([]);
+      }
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
     } finally {
@@ -70,9 +108,10 @@ export default function ClientDetailPage() {
     setIsSubmitting(true);
     setFormError(null);
     try {
-      const response = await apiClient.put<Client>(`/clients/${clientId}`, editData);
-      setClient(response.data);
-      setEditData(response.data);
+      const response = await apiClient.put<unknown>(`/clients/${clientId}`, editData);
+      const normalized = normalizeClientDetail(response.data);
+      setClient(normalized);
+      setEditData(normalized);
       setIsEditing(false);
     } catch (err) {
       const apiError = err as { response?: { data?: { message?: string; detail?: string } } } | null;
@@ -416,14 +455,14 @@ export default function ClientDetailPage() {
                     <tr key={invoice.id} className="transition-colors hover:bg-secondary/40">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary">
                         <Link href={`/invoices/${invoice.id}`}>
-                          {invoice.number}
+                          {String(invoice.invoice_number ?? invoice.number ?? "")}
                         </Link>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                        {formatDate(invoice.date)}
+                        {formatDate(invoice.issue_date ?? invoice.issueDate ?? invoice.date)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                        {formatDate(invoice.dueDate)}
+                        {formatDate(invoice.due_date ?? invoice.dueDate ?? "")}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
@@ -438,7 +477,7 @@ export default function ClientDetailPage() {
                           }`}
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                          {invoice.status}
+                          {String(invoice.status ?? "")}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm tabular-nums text-foreground">

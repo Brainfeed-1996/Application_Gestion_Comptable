@@ -87,12 +87,19 @@ export default function TransactionsPage() {
     return { credit, debit, net: credit - debit };
   }, [transactions]);
 
-  const categoryOptions = useMemo(() => {
-    const cats = new Set<string>();
+  const categoryOptions = useMemo<{ value: string; label: string }[]>(() => {
+    const seen = new Set<string>();
+    const pairs: { value: string; label: string }[] = [];
     transactions.forEach((t) => {
-      if (t.categoryName) cats.add(t.categoryName);
+      const id = t.categoryId || "";
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      pairs.push({
+        value: id,
+        label: t.categoryName || (id ? `…${id.slice(-4)}` : "Sans catégorie"),
+      });
     });
-    return Array.from(cats).sort();
+    return pairs.sort((a, b) => a.label.localeCompare(b.label));
   }, [transactions]);
 
   const handleSearch = useCallback(async () => {
@@ -261,9 +268,9 @@ export default function TransactionsPage() {
                 className="min-w-[160px]"
               >
                 <option value="">Toutes</option>
-                {categoryOptions.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
+                {categoryOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
                   </option>
                 ))}
               </UISelect>
@@ -366,9 +373,9 @@ export default function TransactionsPage() {
                       {formatAmount(transaction.amount, (transaction.direction ?? transaction.type ?? "debit") as "debit" | "credit")}
                     </td>
                     <td className="px-6 py-3 whitespace-nowrap text-sm text-muted-foreground">
-                      {transaction.categoryName || transaction.category ? (
+                      {String(transaction.categoryName ?? transaction.category ?? "") ? (
                         <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
-                          {transaction.categoryName || transaction.category}
+                          {String(transaction.categoryName ?? transaction.category ?? "")}
                         </span>
                       ) : (
                         "-"
