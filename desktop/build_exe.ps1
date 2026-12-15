@@ -237,7 +237,7 @@ if (-not $SkipFrontend) {
         }
         if ($needsNpmInstall) {
             Write-Host "  Installation des dépendances npm dans le dossier TEMP..."
-            npm install --prefer-offline --no-audit --no-fund 2>&1 | Out-Null
+            npm install --legacy-peer-deps --prefer-offline --no-audit --no-fund 2>&1 | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "npm install a échoué (code $LASTEXITCODE)" }
             Write-Success "Dépendances npm installées"
         } else {
