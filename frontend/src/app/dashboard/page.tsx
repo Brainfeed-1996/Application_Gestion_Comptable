@@ -24,18 +24,21 @@ const STATUS_LABELS: Record<BalanceSheetDraft["status"], string> = {
   draft: "Brouillon",
   calculated: "Calculé",
   finalized: "Finalisé",
+  completed: "Terminé",
 };
 
 const STATUS_COLORS: Record<BalanceSheetDraft["status"], string> = {
   draft: "bg-muted text-foreground",
   calculated: "bg-primary/10 text-primary",
   finalized: "bg-emerald-50 text-emerald-700",
+  completed: "bg-emerald-50 text-emerald-700",
 };
 
 const STATUS_DOTS: Record<BalanceSheetDraft["status"], string> = {
   draft: "bg-[#C9973F]",
   calculated: "bg-primary",
   finalized: "bg-emerald-500",
+  completed: "bg-emerald-500",
 };
 
 function formatDate(value: string): string {

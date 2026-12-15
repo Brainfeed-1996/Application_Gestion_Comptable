@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { BalanceSheetSection, BalanceSheetCategory, DEFAULT_ACCOUNT_CODES } from "@/lib/constants/balance-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -245,7 +245,7 @@ export function TemplateEditor({
     ]);
   }, []);
 
-  useMemo(() => {
+  useEffect(() => {
     onChange(localSections);
   }, [localSections, onChange]);
 

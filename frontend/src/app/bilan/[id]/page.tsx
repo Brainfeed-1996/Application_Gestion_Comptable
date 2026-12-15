@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useBalanceSheetCalculation,
   useUpdateDraft,
-  useBalanceSheetDrafts,
+  useBalanceSheetDraft,
 } from "@/hooks/use-balance-sheet";
 import { BilanCalculatedView } from "@/components/bilan/bilan-calculated-view";
 import BilanPie from "@/components/bilan/bilan-pie";
@@ -19,12 +19,13 @@ import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { isUsableApiId } from "@/lib/api-url";
-import { type BalanceSheetDraft, type BalanceSheetDraftUpdate } from "@/hooks/use-balance-sheet";
+import { type BalanceSheetDraftUpdate } from "@/hooks/use-balance-sheet";
 
 const STATUS_LABELS: Record<string, string> = {
   draft: "Brouillon",
   calculated: "Calculé",
   finalized: "Finalisé",
+  completed: "Terminé",
   cancelled: "Annulé",
 };
 
@@ -42,10 +43,10 @@ export default function BilanDetailPage() {
   const draftId = params.id as string;
 
   const {
-    data: drafts,
-    isLoading: draftsLoading,
-    refetch: refetchDrafts,
-  } = useBalanceSheetDrafts();
+    data: draft,
+    isLoading: draftLoading,
+    refetch: refetchDraft,
+  } = useBalanceSheetDraft(draftId);
 
   const {
     data: calculation,
@@ -59,9 +60,6 @@ export default function BilanDetailPage() {
   const [calculatedTotals, setCalculatedTotals] = useState<Record<string, number>>({});
   const [activeTab, setActiveTab] = useState<"details" | "history" | "export">("details");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [, setCurrentDraft] = useState<BalanceSheetDraft | null>(null);
-
-  const draft = drafts?.find((d) => d.id === draftId);
 
   const handleCalculate = async () => {
     if (!isUsableApiId(draftId)) return;
@@ -85,13 +83,14 @@ export default function BilanDetailPage() {
       setCalculatedTotals(totals);
       setShowResults(true);
       queryClient.invalidateQueries({ queryKey: ["balance-sheet-drafts"] });
+      queryClient.invalidateQueries({ queryKey: ["balance-sheet-draft", draftId] });
     }
   };
 
   const handleSave = (data: Record<string, unknown>) => {
     updateDraft.mutate(data as BalanceSheetDraftUpdate, {
       onSuccess: () => {
-        refetchDrafts();
+        refetchDraft();
         setShowResults(false);
       },
     });
@@ -102,7 +101,7 @@ export default function BilanDetailPage() {
     try {
       const { apiClient } = await import("@/lib/api");
       await apiClient.post("/balance-sheet/quick", { name: `${draft.name} (copie)` });
-      refetchDrafts();
+      refetchDraft();
       router.push("/bilan");
     } catch {
       alert("Erreur lors de la duplication");
@@ -141,7 +140,7 @@ export default function BilanDetailPage() {
     }
   };
 
-  if (draftsLoading && !draft) {
+  if (draftLoading && !draft) {
     return (
       <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center">
         <div className="flex items-center gap-3">
@@ -164,8 +163,6 @@ export default function BilanDetailPage() {
       </div>
     );
   }
-
-  setCurrentDraft(draft);
 
   const fiscalYear = new Date(draft.createdAt).getFullYear();
 

@@ -26,7 +26,7 @@ export interface BalanceSheetDraft {
   id: string;
   name: string;
   templateId?: string;
-  status: "draft" | "calculated" | "finalized";
+  status: "draft" | "calculated" | "finalized" | "completed";
   fiscalYear?: number;
   createdAt: string;
   updatedAt: string;
@@ -334,8 +334,23 @@ export function useBalanceSheetDrafts() {
     queryKey: ["balance-sheet-drafts"],
     queryFn: () =>
       apiClient
-        .get<unknown>("/balance-sheet/drafts")
+        .get<unknown>("/balance-sheet/drafts", { params: { limit: 100 } })
         .then((r) => extractList<unknown>(r.data).map(normalizeBalanceSheetDraft)),
+  });
+}
+
+export function useBalanceSheetDraft(draftId: string | undefined) {
+  return useQuery<BalanceSheetDraft>({
+    queryKey: ["balance-sheet-draft", draftId],
+    queryFn: () => {
+      if (!isUsableApiId(draftId)) {
+        throw new Error("Identifiant de brouillon manquant ou invalide");
+      }
+      return apiClient
+        .get<unknown>(`/balance-sheet/drafts/${draftId}`)
+        .then((r) => normalizeBalanceSheetDraft(r.data));
+    },
+    enabled: isUsableApiId(draftId),
   });
 }
 
@@ -388,6 +403,9 @@ export function useUpdateDraft(draftId: string | undefined) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["balance-sheet-drafts"] });
       if (draftId) {
+        queryClient.invalidateQueries({
+          queryKey: ["balance-sheet-draft", draftId],
+        });
         queryClient.invalidateQueries({
           queryKey: ["balance-sheet-calculation", draftId],
         });
