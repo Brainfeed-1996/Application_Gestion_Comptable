@@ -14,10 +14,12 @@
     (utilise par scripts\arreter-local.ps1). Logs dans %TEMP%\kilo\logs-comptable\.
 
 .PARAMETER BackendPort
-  Port du backend (defaut 8000). ATTENTION : frontend\next.config.js relaie
-  /api/v1 vers http://localhost:8000 code en dur : si BackendPort != 8000,
-  le proxy du frontend ne pointera pas sur ce backend (corriger next.config.js
-  ou rester sur 8000).
+  Port du backend (defaut 8000). Le proxy /api/v1 du frontend est configure
+  par frontend\next.config.js via $env:BACKEND_URL, et Next fige les rewrites
+  au BUILD (.next/routes-manifest.json) : ce script positionne donc
+  BACKEND_URL=http://127.0.0.1:<BackendPort> avant le build (-Build) et avant
+  le demarrage frontend. Avec un build preexistant et BackendPort != 8000,
+  relancer avec -Build pour refiger le proxy sur le bon port.
 
 .PARAMETER FrontendPort
   Port du frontend (defaut 3000).
@@ -140,8 +142,12 @@ if ($SeedLocalAdmin) {
 }
 
 # --- Build frontend (option) ---------------------------------------------------
+# Next fige les rewrites dans .next/routes-manifest.json AU BUILD : BACKEND_URL
+# doit etre positionne AVANT npm run build, sinon le proxy /api/v1 reste sur
+# le defaut http://localhost:8000 de next.config.js.
+$env:BACKEND_URL = "http://127.0.0.1:$BackendPort"
 if ($Build -and -not $Dev) {
-    Write-Host "npm run build (frontend)..."
+    Write-Host "npm run build (frontend, BACKEND_URL=$env:BACKEND_URL)..."
     Push-Location $FrontendDir
     try { npm run build; if ($LASTEXITCODE -ne 0) { throw "npm run build a echoue (exit $LASTEXITCODE)" } }
     finally { Pop-Location }
@@ -173,8 +179,8 @@ $frontProc = Start-Process -FilePath "npm.cmd" -ArgumentList $npmArgs `
 
 Write-Host "Backend  PID $($backendProc.Id) : http://127.0.0.1:$BackendPort/health  /docs (logs: $BackendOut)"
 Write-Host "Frontend PID $($frontProc.Id) : http://127.0.0.1:$FrontendPort (logs: $FrontOut)"
-if ($BackendPort -ne 8000) {
-    Write-Warning "BackendPort=$BackendPort != 8000 : le rewrite /api/v1 de next.config.js pointe toujours sur localhost:8000 (voir au-dessus)."
+if ($BackendPort -ne 8000 -and -not $Build -and -not $Dev) {
+    Write-Warning "BackendPort=$BackendPort != 8000 avec un build preexistant : le proxy /api/v1 de ce build pointe peut-etre encore sur localhost:8000 (rewrites figees au build). Relancer avec -Build -BackendPort $BackendPort pour le refiger."
 }
 
 Write-Host "Attente des services..."

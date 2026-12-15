@@ -118,6 +118,8 @@ npm run start               # port 3000
 
 Alternative en dev : `npm run dev` (port 3000).
 
+> **Backend sur le port 8001 (ce poste)** : les rewrites Next sont figées au build (`.next/routes-manifest.json`). Si le backend tourne sur 8001 et pas 8000, buildez avec `BACKEND_URL=http://127.0.0.1:8001` avant `npm run build` (PowerShell : `$env:BACKEND_URL="http://127.0.0.1:8001"; npm run build`), sinon la page se charge mais les appels API via le proxy `:3000/api/v1` échouent. Le script `scripts/lancer-local.ps1 -BackendPort 8001 -Demo -Build` fait cela automatiquement. Les ports **5100 et 8100 ne sont utilisés par rien dans ce projet** : les URL à ouvrir sont `http://127.0.0.1:3000` (frontend) et `http://127.0.0.1:8001/health` (backend dev).
+
 > **Note disque** : le build Next.js nÃ©cessite un volume de travail important ; sur NTFS, un disque saturÃ© peut provoquer ENOSPC. VÃ©rifiez l'espace libre (node_modules + .next + build).
 
 ### Docker (alternative)
