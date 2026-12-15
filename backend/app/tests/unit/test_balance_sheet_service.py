@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -216,3 +217,20 @@ class TestCalculateTotals:
         )
         assert result["breakdown"]["actif"]["tresorerie"] == 0.0
         assert result["breakdown"]["capitaux_propres"]["capital"] == 0.0
+
+    def test_calculate_totals_from_items(self):
+        service = _template_service()
+        items = [
+            SimpleNamespace(category="actif", account_code="512100", amount=100),
+            SimpleNamespace(category="passif", account_code="401000", amount=70),
+            SimpleNamespace(category="capitaux_propres", account_code="101000", amount=30),
+        ]
+        result = asyncio.run(service.calculate_totals({}, items=items))
+        assert result["total_actif"] == 100.0
+        assert result["total_dettes"] == 70.0
+        assert result["capitaux_propres"] == 30.0
+        assert result["total_passif"] == 100.0
+        assert result["equilibre"] is True
+        assert result["breakdown"]["actif"]["tresorerie"] == 100.0
+        assert result["breakdown"]["passif"]["dettes_fournisseurs"] == 70.0
+        assert result["breakdown"]["capitaux_propres"]["capital"] == 30.0

@@ -12,6 +12,7 @@ from uuid import UUID
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.api.v1.deps import ensure_default_account, resolve_org_id, serialize_model, to_uuid
 from app.core.security import get_current_user
@@ -122,6 +123,10 @@ async def _build_transaction(db: AsyncSession, user: User, payload: dict) -> Tra
 def _tx_dict(tx: Transaction) -> dict:
     data = serialize_model(tx)
     data["title"] = tx.label  # alias frontend
+    loaded_account = tx.__dict__.get("account")
+    loaded_category = tx.__dict__.get("category")
+    data["account_name"] = getattr(loaded_account, "name", None) if loaded_account is not None else None
+    data["category_name"] = getattr(loaded_category, "name", None) if loaded_category is not None else None
     return data
 
 
@@ -225,7 +230,7 @@ async def list_transactions(
     query = select(Transaction).where(
         Transaction.organization_id == org_id,
         Transaction.deleted_at.is_(None),
-    )
+    ).options(selectinload(Transaction.account), selectinload(Transaction.category))
     if account_id:
         query = query.where(Transaction.account_id == account_id)
     if category_id:
@@ -287,7 +292,7 @@ async def get_transaction(
             Transaction.id == transaction_id,
             Transaction.organization_id == org_id,
             Transaction.deleted_at.is_(None),
-        )
+        ).options(selectinload(Transaction.account), selectinload(Transaction.category))
     )
     tx = result.scalar_one_or_none()
     if not tx:

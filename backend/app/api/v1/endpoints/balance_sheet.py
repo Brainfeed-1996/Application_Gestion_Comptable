@@ -171,7 +171,7 @@ async def calculate_draft(
 ):
     service = BalanceSheetTemplateService(db, current_user.organization_id)
     draft = await service.get_draft(draft_id)
-    totals = await service.calculate_totals(draft.data)
+    totals = await service.calculate_totals(draft.data, items=draft.items)
     return {"totals": totals, "draft_id": draft_id}
 
 
@@ -203,8 +203,8 @@ async def quick_generate(
     db: AsyncSession = Depends(get_session),
 ):
     service = BalanceSheetTemplateService(db, current_user.organization_id)
-    totals = await service.quick_generate(data.model_dump())
-    return {"totals": totals, "draft_id": None}
+    totals, draft_id = await service.quick_generate(data.model_dump())
+    return {"totals": totals, "draft_id": draft_id}
 
 
 @router.put("/drafts/{draft_id}/status", response_model=BalanceSheetDraftResponse)

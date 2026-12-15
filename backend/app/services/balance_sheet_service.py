@@ -724,14 +724,69 @@ class BalanceSheetTemplateService:
             draft.status = data["status"]
         if "data" in data:
             draft.data = {**draft.data, **data["data"]}
-            draft.calculated_totals = await self.calculate_totals(draft.data)
+            draft.calculated_totals = await self.calculate_totals(draft.data, items=draft.items)
 
         draft.updated_at = datetime.now(UTC)
         await self.db.flush()
         await self.db.refresh(draft, attribute_names=["items"])
         return draft
 
-    async def calculate_totals(self, input_data: dict) -> dict[str, Any]:
+    def _calculate_totals_from_items(self, items) -> dict[str, Any]:
+        total_actif = Decimal("0")
+        total_dettes = Decimal("0")
+        capitaux_propres = Decimal("0")
+        b_actif = {"tresorerie": Decimal("0"), "creances": Decimal("0"), "stocks": Decimal("0"), "immobilisations": Decimal("0")}
+        b_passif = {"dettes_fournisseurs": Decimal("0"), "emprunts": Decimal("0"), "dettes_fiscales": Decimal("0")}
+        b_capitaux = {"capital": Decimal("0"), "reserves": Decimal("0"), "resultat": Decimal("0")}
+        for item in items:
+            amount = Decimal(str(getattr(item, "amount", 0) or 0))
+            code = str(getattr(item, "account_code", "") or "")
+            category = getattr(item, "category", "")
+            if category == "actif":
+                total_actif += amount
+                if code.startswith("512"):
+                    b_actif["tresorerie"] += amount
+                elif code.startswith("411"):
+                    b_actif["creances"] += amount
+                elif code[:2].isdigit() and 20 <= int(code[:2]) <= 28:
+                    b_actif["immobilisations"] += amount
+                elif code.startswith("3"):
+                    b_actif["stocks"] += amount
+            elif category == "passif":
+                total_dettes += amount
+                if code.startswith("401"):
+                    b_passif["dettes_fournisseurs"] += amount
+                elif code.startswith("16"):
+                    b_passif["emprunts"] += amount
+                elif code.startswith("44"):
+                    b_passif["dettes_fiscales"] += amount
+            elif category == "capitaux_propres":
+                capitaux_propres += amount
+                if code.startswith("101"):
+                    b_capitaux["capital"] += amount
+                elif code.startswith("11"):
+                    b_capitaux["reserves"] += amount
+                elif code.startswith("12"):
+                    b_capitaux["resultat"] += amount
+        total_passif = total_dettes + capitaux_propres
+        difference = total_actif - total_passif
+        return {
+            "total_actif": float(total_actif),
+            "total_passif": float(total_passif),
+            "capitaux_propres": float(capitaux_propres),
+            "total_dettes": float(total_dettes),
+            "difference": float(difference),
+            "equilibre": abs(difference) < Decimal("0.01"),
+            "breakdown": {
+                "actif": {k: float(v) for k, v in b_actif.items()},
+                "passif": {k: float(v) for k, v in b_passif.items()},
+                "capitaux_propres": {k: float(v) for k, v in b_capitaux.items()},
+            },
+        }
+
+    async def calculate_totals(self, input_data: dict, items=None) -> dict[str, Any]:
+        if items:
+            return self._calculate_totals_from_items(items)
         quick = input_data.get("quick", {})
         detailed = input_data.get("detailed", {})
 
@@ -783,7 +838,7 @@ class BalanceSheetTemplateService:
             }
         }
 
-    async def quick_generate(self, quick_data: dict) -> dict[str, Any]:
+    async def quick_generate(self, quick_data: dict) -> tuple[dict[str, Any], UUID]:
         totals = await self.calculate_totals({"quick": quick_data})
 
         draft = BalanceSheetDraft(
@@ -797,11 +852,11 @@ class BalanceSheetTemplateService:
         )
         self.db.add(draft)
         await self.db.flush()
-        return totals
+        return totals, draft.id
 
     async def finalize_draft(self, draft_id: UUID) -> BalanceSheetDraft:
         draft = await self.get_draft(draft_id)
-        totals = await self.calculate_totals(draft.data)
+        totals = await self.calculate_totals(draft.data, items=draft.items)
         if not totals["equilibre"]:
             raise ValidationException(
                 f"Bilan déséquilibré: différence de {totals['difference']} (actif != passif + capitaux propres)"
