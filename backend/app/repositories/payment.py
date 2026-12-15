@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.invoice import Invoice
 from app.models.payment import Payment
-from app.schemas.payment import PaymentCreate
+from app.schemas.payment import PaymentCreate, PaymentUpdate
 
 
 class PaymentRepository:
@@ -91,6 +91,52 @@ class PaymentRepository:
         payment.status = status
         await self.db.flush()
         return payment
+
+    async def update(self, payment: Payment, data: PaymentUpdate) -> Payment:
+        """Met à jour référence et métadonnées (seuls champs de PaymentUpdate)."""
+        if "reference" in data.model_fields_set:
+            payment.external_id = data.reference
+        if data.metadata_ is not None:
+            payment.metadata_ = data.metadata_
+        await self.db.flush()
+        return payment
+
+    async def delete(self, payment: Payment) -> None:
+        """Supprime le paiement ; s'il était complété, défait son application
+        à la facture (total_paid et statut recalculés)."""
+        if payment.status == "completed" and payment.invoice_id:
+            await self._unapply_from_invoice(
+                payment.organization_id, payment.invoice_id, payment.amount
+            )
+        await self.db.delete(payment)
+        await self.db.flush()
+
+    async def _unapply_from_invoice(
+        self, organization_id: UUID, invoice_id: UUID, amount: Decimal
+    ) -> None:
+        result = await self.db.execute(
+            select(Invoice).where(
+                Invoice.id == invoice_id,
+                Invoice.organization_id == organization_id,
+            )
+        )
+        invoice = result.scalar_one_or_none()
+        if invoice is None:
+            return
+        total = Decimal(invoice.total)
+        total_paid = Decimal(invoice.total_paid or 0)
+        applied = Decimal(str(amount))
+        invoice.total_paid = max(Decimal("0"), total_paid - applied)
+        if invoice.status in {"paid", "partially_paid"}:
+            if invoice.total_paid >= total:
+                invoice.status = "paid"
+            elif invoice.total_paid > 0:
+                invoice.status = "partially_paid"
+                invoice.paid_at = None
+            else:
+                invoice.status = "sent"
+                invoice.paid_at = None
+        await self.db.flush()
 
     async def _apply_to_invoice(
         self, organization_id: UUID, invoice_id: UUID, amount: Decimal

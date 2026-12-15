@@ -11,6 +11,7 @@ from app.schemas.payment import (
     PaymentCreate,
     PaymentResponse,
     PaymentStatusUpdate,
+    PaymentUpdate,
 )
 from app.services.audit_service import write_audit_log
 
@@ -65,6 +66,65 @@ async def create_payment(
         },
     )
     return payment
+
+
+@router.put("/{payment_id}", response_model=PaymentResponse)
+async def update_payment(
+    payment_id: UUID,
+    data: PaymentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    repo = PaymentRepository(db)
+    payment = await repo.get_by_id(payment_id, current_user.organization_id)
+    if not payment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment not found",
+        )
+    payment = await repo.update(payment, data)
+    await write_audit_log(
+        db,
+        user=current_user,
+        action="payment.update",
+        resource_type="payments",
+        resource_id=payment.id,
+        new_value={
+            "reference": payment.external_id,
+            "metadata_": payment.metadata_,
+        },
+    )
+    return payment
+
+
+@router.delete("/{payment_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_payment(
+    payment_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    repo = PaymentRepository(db)
+    payment = await repo.get_by_id(payment_id, current_user.organization_id)
+    if not payment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment not found",
+        )
+    old_value = {
+        "amount": payment.amount,
+        "status": payment.status,
+        "invoice_id": payment.invoice_id,
+    }
+    await repo.delete(payment)
+    await write_audit_log(
+        db,
+        user=current_user,
+        action="payment.delete",
+        resource_type="payments",
+        resource_id=payment_id,
+        old_value=old_value,
+    )
+    return None
 
 
 @router.put("/{payment_id}/status", response_model=PaymentResponse)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -11,10 +11,14 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from app.api.v1.endpoints import payments as payments_endpoint
-from app.api.v1.endpoints.payments import update_payment_status
+from app.api.v1.endpoints.payments import (
+    delete_payment,
+    update_payment,
+    update_payment_status,
+)
 from app.models.invoice import Invoice
 from app.models.payment import Payment
-from app.schemas.payment import PaymentStatusUpdate
+from app.schemas.payment import PaymentStatusUpdate, PaymentUpdate
 
 
 def _result(value):
@@ -249,3 +253,73 @@ def test_status_update_schema_is_closed():
     assert PaymentStatusUpdate(status="completed").status == "completed"
     with pytest.raises(ValidationError):
         PaymentStatusUpdate(status="refunded")
+
+
+async def test_update_payment_reference_and_metadata(audit_mock):
+    org_id = uuid4()
+    payment = _payment(org_id, uuid4())
+    db = _db(_result(payment))
+
+    result = await update_payment(
+        payment.id,
+        PaymentUpdate(reference="REF-2", metadata_={"notes": "recu le 12"}),
+        current_user=_user(org_id),
+        db=db,
+    )
+
+    assert result.external_id == "REF-2"
+    assert result.metadata_ == {"notes": "recu le 12"}
+    audit_mock.assert_awaited_once()
+    assert audit_mock.await_args.kwargs["action"] == "payment.update"
+
+
+async def test_update_unknown_payment_404(audit_mock):
+    org_id = uuid4()
+    db = _db(_result(None))
+
+    with pytest.raises(HTTPException) as exc_info:
+        await update_payment(
+            uuid4(),
+            PaymentUpdate(reference="REF-2"),
+            current_user=_user(org_id),
+            db=db,
+        )
+
+    assert exc_info.value.status_code == 404
+    audit_mock.assert_not_awaited()
+
+
+async def test_delete_completed_payment_reverts_invoice(audit_mock):
+    org_id = uuid4()
+    invoice = _invoice(org_id, total="100", total_paid="100", status="paid")
+    invoice.paid_at = datetime.now(UTC)
+    payment = _payment(org_id, invoice.id, status="completed", amount="100")
+    db = _db(_result(payment), _result(invoice))
+
+    await delete_payment(
+        payment.id,
+        current_user=_user(org_id),
+        db=db,
+    )
+
+    db.delete.assert_awaited_once_with(payment)
+    assert invoice.total_paid == Decimal("0")
+    assert invoice.status == "sent"
+    assert invoice.paid_at is None
+    audit_mock.assert_awaited_once()
+    assert audit_mock.await_args.kwargs["action"] == "payment.delete"
+
+
+async def test_delete_unknown_payment_404(audit_mock):
+    org_id = uuid4()
+    db = _db(_result(None))
+
+    with pytest.raises(HTTPException) as exc_info:
+        await delete_payment(
+            uuid4(),
+            current_user=_user(org_id),
+            db=db,
+        )
+
+    assert exc_info.value.status_code == 404
+    audit_mock.assert_not_awaited()
