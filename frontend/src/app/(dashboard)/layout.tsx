@@ -5,7 +5,6 @@ import Sidebar from '@/components/layout/sidebar';
 import Header from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Providers } from '@/components/providers';
-import { ToastProvider } from '@/components/ui/toast-provider';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -16,18 +15,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <Providers>
-      <ToastProvider position="top-right">
-        <div className="flex min-h-dvh bg-[#F7F5F0] text-foreground">
-          <Sidebar pathname={pathname} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Header title={getPageTitle(pathname)} />
-            <main className="flex-1 p-4 md:p-6" role="main" aria-label="Contenu principal">
-              {children}
-            </main>
-            <Footer />
-          </div>
+      <div className="flex min-h-dvh bg-[#F7F5F0] text-foreground">
+        <Sidebar pathname={pathname} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Header title={getPageTitle(pathname)} />
+          <main className="flex-1 p-4 md:p-6" role="main" aria-label="Contenu principal">
+            {children}
+          </main>
+          <Footer />
         </div>
-      </ToastProvider>
+      </div>
     </Providers>
   );
 }

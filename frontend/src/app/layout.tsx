@@ -2,6 +2,7 @@ import "./globals.css";
 import { Fraunces, Inter } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/providers/theme-provider";
+import { ToastProvider } from "@/components/ui/toast-provider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -26,7 +27,9 @@ export default function RootLayout({
       <body className="min-h-screen bg-gradient-to-br from-[#F7F5F0] via-white to-[#EFE9DC] font-sans antialiased">
         <ThemeProvider>
           <Providers>
-            {children}
+            <ToastProvider position="top-right">
+              {children}
+            </ToastProvider>
           </Providers>
         </ThemeProvider>
       </body>
