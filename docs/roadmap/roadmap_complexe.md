@@ -2705,3 +2705,74 @@ Log PyInstaller conservé dans `%TEMP%`.
 
 - Vague 2+ et CD sans secrets : voir tranche 11. Édition paiement limitée
   par le schéma backend existant (référence + metadata uniquement).
+
+## Tranche 14 — Erreur React #301 + données existantes indisplayables : boucle de rendu bilan corrigée, normalisation transactions/clients (2026-12-15)
+
+### Signalement
+
+- Console navigateur : `Minified React error #301` (×2, stacks proches).
+- Exigence : afficher bilans, factures, clients et transactions **existants**
+  sans devoir en créer de nouveaux.
+
+### Décodage et diagnostics prouvés (8 agents/audits parallèles + repro API live)
+
+- **#301 = « Too many re-renders »** (react.dev/errors/301 vérifié) : un setter
+  d'état appelé **pendant le rendu**, en boucle. Ce n'est PAS un objet rendu
+  comme enfant React.
+- **Bilan détail (déterministe)** : `setCurrentDraft(draft)` inconditionnel
+  dans le corps du composant (`bilan/[id]/page.tsx:168`, état jamais lu) →
+  re-render avant commit à l'infini dès qu'un brouillon existant est trouvé.
+  Vide/chargement : aucune boucle (d'où « sans créer ça marche »). Second
+  site : `template-editor.tsx` appelait le `onChange` parent dans `useMemo`.
+- **Transactions** : zéro normalisation snake→camel dans toute la pile
+  (service/hooks castent le payload brut dans le type camelCase) → page
+  détail crash sur `formatFrenchDate(undefined)`
+  (`transactionDate` jamais mappé depuis `transaction_date`), colonnes
+  catégorie/compte toujours « - », formulaire d'édition vide puis crash au
+  submit (`accountId.trim()`), filtres silencieusement ignorés (params
+  camelCase envoyés, backend attend `direction/category_id/...`).
+- **Clients détail** : `clientRes.data` brut dans un state camelCase →
+  `postalCode/createdAt/isActive` toujours undefined (champs vides, badge
+  « Inactif » permanent) ; `Promise.all` couplé client+factures (un échec
+  factures blanchit le client) ; sous-table factures lisant `invoice.date`
+  inexistant.
+- **Backend bilan** : `POST /quick` renvoyait `draft_id: null` (le brouillon
+  créé était perdu) → navigation `/bilan/` cassée ; `calculate` ignorait
+  `draft.items[]` → totaux à 0 pour les brouillons template/catégories.
+- SSR des 4 pages = 200 (crash purement client-side) ; APIs live vérifiées
+  avec données existantes (4 clients, 8 factures, 11 transactions,
+  11 drafts).
+
+### Correctifs (commits)
+
+| Commit | Description |
+|--------|-------------|
+| `ea3e0c0` | Bilan : `setCurrentDraft` en rendu supprimé (état mort), détail chargé par `GET /drafts/{id}` (hook `useBalanceSheetDraft`, fini le « Bilan non trouvé » au-delà de la page 1), drafts `limit=100`, statut `completed` libellé (détail + dashboard), template-editor `onChange` en `useEffect`. |
+| `650ea50` | Frontend données : `normalizeTransaction` unique (service, utilisé par hooks/liste/détail) + payloads/filtres en snake_case backend, options filtre catégorie en `{value: categoryId, label}` ; `formatFrenchDate` null-safe (« — ») ; détail client normalisé localement + factures découplées (filtre `customer_name`, `issue_date`) ; coercions `String()` liste clients (phone/siren) et factures ; alias `pageSize→limit` clients. |
+| `be3d3f6` | Backend : `/quick` renvoie le vrai `draft_id` ; `calculate_totals(data, items)` calcule depuis `items[]` (sommes par catégorie + breakdown par préfixe PCG déjà définis dans `detailed`) utilisé par calculate/finalize/update ; transactions : `account_name`/`category_name` via `selectinload` (liste+détail, garde `__dict__` anti lazy-load async). +1 test. |
+
+### Vérifications (prouvées)
+
+- Backend clone : pytest **296 passed** (295 + 1 calculate-items), ruff vert.
+  Frontend mirror : `tsc` 0, ESLint 0, Jest 8/8, `next build` vert
+  (`BACKEND_URL=http://127.0.0.1:8001` au build).
+- API live (stack relancée sur le nouveau code) : **fail=0** — noms
+  compte/catégorie peuplés 11/11 transactions, proxy :3000→:8001 en 200 sur
+  les 4 ressources, `/quick` renvoie un `draft_id` réel relu via GET,
+  calculate cohérent avec la somme des items actifs.
+- **Navigateur réel (Chrome headless, dump DOM + logs console)** :
+  **fail=0** sur les 8 pages — listes ET détails bilan/client/facture/
+  transaction affichent les données existantes (noms, numéros, libellés),
+  zéro occurrence de #301 dans les consoles.
+- Exe : rebuild v2.2.3 + smoke port auto — voir README desktop pour le hash.
+
+### Artefact
+
+- Exe **v2.2.3** ; l'exe v2.2.2 de `Downloads` est renommé
+  `..._OBSOLETE_v222.exe` et remplacé par le nouveau dans `Downloads`.
+
+### Reste (inchangé)
+
+- CD sans secrets : voir tranche 11. Le brouillon existant à 28 items a des
+  montants à 0 (comptes template) : ses totaux calculés restent à 0, ce qui
+  est la donnée réelle, pas un bug d'affichage.
