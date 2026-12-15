@@ -2586,3 +2586,54 @@ Log PyInstaller conservé dans `%TEMP%`.
   Alembic initiale ; 2FA/OAuth backend ; partie double réelle.
 - CD inchangé : secrets `DEV/STAGING/PROD_*` absents → déploiement SSH
   en échec attendu après push GHCR (pattern prouvé v2.1.2/v2.1.3).
+
+## Tranche 12 — Correctifs signalés utilisateur : 422 pagination clients + crash thème JSON.parse (2026-12-15)
+
+### Signalements
+
+- Navigateur : `GET :3000/api/v1/clients/?page=1&limit=200` → **422 Unprocessable Content**.
+- Console : `SyntaxError: Unexpected token 'l', "light" is not valid JSON` à un
+  `JSON.parse` dans un initialiseur `useState` (page settings).
+
+### Causes racines prouvées (repro réelle direct :8001 + proxy :3000)
+
+- Pagination : `clients.py:23` déclarait `Query(20, ge=1, le=100)` alors que le
+  frontend envoie `limit=200` (`InvoiceEditor.tsx:54`, `QuoteEditor.tsx:31`) →
+  422 dès `limit=101` (`query.limit: Input should be less than or equal to 100`).
+  Même seuil `le=100` sur `/invoices` (repro : 422 à 200) ; `/transactions` était
+  déjà à `le=500`. Audit complet frontend↔backend : seul `clients` était en
+  conflit avec un appel figé ; `/accounts` envoyait en plus un paramètre
+  `pageSize` ignoré par le backend (défaut 20 appliqué silencieusement).
+- Thème : après le fix `parseThemeValue` (tranche 11), il restait un site fragile :
+  `src/app/settings/page.tsx` lisait la clé `theme` via `useLocalStorage`, dont
+  le `JSON.parse` brut consignait une `SyntaxError` sur la valeur plain-text
+  `"light"` et retombait sur le défaut. Les 5 autres sites `JSON.parse`
+  (theme/auth/local-storage/debounce) étaient déjà protégés par try/catch.
+
+### Correctifs (commits, agents parallèles puis intégration root)
+
+| Commit | Description |
+|--------|-------------|
+| `68fc608` | Backend clients `le=100→1000` + test `limit=200→200` (1001→422 conservé). |
+| `20e6018` | Backend invoices/accounts `le=100→1000` (alignement, même repro réelle). |
+| `88612c9` | Frontend `accounts.service` : `pageSize→limit`, `type→account_type` (noms réels backend). |
+| `ddc0a33` | Frontend settings : thème lu via `getTheme()`/`parseThemeValue` en `useState` initializer, écriture plain-text cohérente — plus aucune exception ni `console.error` sur `"light"`. |
+
+### Vérifications (prouvées)
+
+- Backend clone : pytest **291 passed** (290 + 1 test limit=200), ruff vert.
+- Frontend mirror : `tsc --noEmit` 0, ESLint fichiers touchés 0, Jest **8/8**,
+  `next build` vert (avec `BACKEND_URL=http://127.0.0.1:8001` figé au build).
+- Stack dev relancée (backend :8001 nouveau code, frontend :3000 nouveau build) :
+  `clients/invoices/accounts/?page=1&limit=200` → **200** direct et proxy,
+  `limit=1001` → 422 (plafond conservé), `/settings` 200, E2E CRUD proxy 0 échec.
+
+### Artefact
+
+- Exe **v2.2.1** rebuild depuis le clone — taille et SHA256 consignés dans
+  `desktop/README_DESKTOP.md` (build de release).
+
+### Reste (inchangé)
+
+- Vague 2+ (import CSV bancaire, sauvegarde UI, catalogue, PA/Factur-X, CI
+  Jest/E2E…) et CD sans secrets : voir tranche 11.
