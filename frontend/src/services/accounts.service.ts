@@ -12,8 +12,8 @@ export const accountsService = {
   async list(params: AccountParams): Promise<PaginatedResponse<Account>> {
     const query = new URLSearchParams();
     if (params.page) query.set("page", String(params.page));
-    if (params.pageSize) query.set("pageSize", String(params.pageSize));
-    if (params.type) query.set("type", params.type);
+    if (params.pageSize) query.set("limit", String(params.pageSize));
+    if (params.type) query.set("account_type", params.type);
     if (params.search) query.set("search", params.search);
     const qs = query.toString();
     return apiService.get(`/accounts${qs ? `?${qs}` : ""}`);
