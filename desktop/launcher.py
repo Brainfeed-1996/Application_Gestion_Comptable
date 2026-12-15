@@ -128,6 +128,32 @@ def find_free_port(start: int = 8000, end: int = 8137) -> int:
     raise RuntimeError(f"Aucun port libre dans la plage {start}-{end}")
 
 
+def _bind_listen(port: int) -> socket.socket:
+    """Bind + listen immédiats : le socket réservé est gardé ouvert,
+    le port ne peut donc pas être pris entre le choix et le démarrage
+    du backend (supprime la course TOCTOU)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.bind(("127.0.0.1", port))
+        s.listen(128)
+    except OSError:
+        s.close()
+        raise
+    return s
+
+
+def find_free_port_reserved(start: int = 8000, end: int = 8137):
+    """Premier port libre de la plage, retourné AVEC son socket en écoute.
+    L'appelant doit le passer à uvicorn (Server.run(sockets=[...])) et le
+    laisser ouvert jusqu'au démarrage du serveur."""
+    for port in range(start, end + 1):
+        try:
+            return _bind_listen(port), port
+        except OSError:
+            continue
+    raise RuntimeError(f"Aucun port libre dans la plage {start}-{end}")
+
+
 def get_appdata_dir() -> Path:
     """Retourne le dossier %APPDATA%/Application_Comptable."""
     appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
@@ -670,9 +696,10 @@ def create_app(static_dir: Optional[Path], standalone_dir: Optional[Path], front
 class UvicornThread(threading.Thread):
     """Thread pour faire tourner uvicorn.Server."""
 
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, sockets=None):
         super().__init__(daemon=True)
         self.config = config
+        self.sockets = sockets
         self.server: Optional[Server] = None
         self.started = threading.Event()
         self.error: Optional[Exception] = None
@@ -681,8 +708,18 @@ class UvicornThread(threading.Thread):
         try:
             self.server = Server(self.config)
             self.started.set()
-            self.server.run()
-        except Exception as e:
+            if self.sockets:
+                try:
+                    self.server.run(sockets=self.sockets)
+                except TypeError:
+                    # uvicorn sans paramètre sockets= : repli run() classique
+                    self.server.run()
+            else:
+                self.server.run()
+        except BaseException as e:
+            # BaseException (pas seulement Exception) : uvicorn termine par
+            # sys.exit(3) sur un port déjà pris — SystemExit doit être
+            # capturé ici, sinon le thread meurt sans jamais poser error.
             self.error = e
             self.started.set()
             logger.error(f"Erreur serveur uvicorn: {e}")
@@ -692,11 +729,13 @@ class UvicornThread(threading.Thread):
             self.server.should_exit = True
 
 
-def wait_for_health(port: int, timeout: float = 90.0) -> bool:
+def wait_for_health(port: int, timeout: float = 90.0, thread=None) -> bool:
     """Attend que le endpoint /health réponde.
 
     90 s par défaut : l'extraction onefile + un antivirus temps réel
     peuvent largement dépasser les anciennes 30 s sur un double-clic.
+    Si le thread serveur meurt, on abandonne immédiatement au lieu
+    d'attendre tout le timeout sur un port où rien n'écoutera jamais.
     """
     import urllib.request
     import urllib.error
@@ -704,6 +743,11 @@ def wait_for_health(port: int, timeout: float = 90.0) -> bool:
     url = f"http://127.0.0.1:{port}/health"
     start = time.time()
     while time.time() - start < timeout:
+        if thread is not None and not thread.is_alive():
+            logger.error(
+                f"Thread serveur arrêté prématurément (erreur: {getattr(thread, 'error', None)})"
+            )
+            return False
         try:
             with urllib.request.urlopen(url, timeout=2) as resp:
                 if resp.status == 200:
@@ -775,17 +819,22 @@ def main():
             pause=pause_on_fail,
         )
 
+    # Port réservé dès maintenant : le socket reste ouvert et en écoute
+    # jusqu'à son passage à uvicorn — aucun autre processus ne peut le
+    # prendre pendant le démarrage (plus lent) du frontend Node.
+    reserved_socket = None
     if args.port:
         port = args.port
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.settimeout(0.1)
-            try:
-                s.bind(("127.0.0.1", port))
-            except OSError:
-                _fail(f"Port {port} déjà utilisé sur cette machine.", pause=pause_on_fail)
+        try:
+            reserved_socket = _bind_listen(port)
+        except OSError:
+            _fail(f"Port {port} déjà utilisé sur cette machine.", pause=pause_on_fail)
     else:
-        port = find_free_port()
-    logger.info(f"Port sélectionné: {port}")
+        try:
+            reserved_socket, port = find_free_port_reserved()
+        except RuntimeError as exc:
+            _fail(str(exc), pause=pause_on_fail)
+    logger.info(f"Port sélectionné: {port} (réservé)")
 
     setup_environment(port)
 
@@ -802,6 +851,10 @@ def main():
             node_process = NodeFrontendProcess(standalone_dir, node_exe, frontend_port)
             try:
                 node_process.start()
+                # Nettoyage du Node enregistré dès son démarrage : les
+                # _fail() ultérieurs (avant l'atexit principal) ne doivent
+                # jamais laisser de Node orphelin sur 3100-3199.
+                atexit.register(node_process.stop)
                 if not node_process.wait_until_ready():
                     node_process.stop()
                     node_process = None
@@ -825,7 +878,9 @@ def main():
         access_log=False,
     )
 
-    server_thread = UvicornThread(config)
+    server_thread = UvicornThread(
+        config, sockets=[reserved_socket] if reserved_socket is not None else None
+    )
     server_thread.start()
 
     if not server_thread.started.wait(timeout=30):
@@ -835,11 +890,16 @@ def main():
             pause=pause_on_fail,
         )
 
-    if server_thread.error:
-        _fail(f"Erreur serveur: {server_thread.error}", pause=pause_on_fail)
+    if server_thread.error or not server_thread.is_alive():
+        _fail(
+            f"Erreur serveur: {server_thread.error or 'thread arrêté prématurément'} "
+            f"(port {port}). Consultez launcher.log dans le dossier de données "
+            "de l'application, puis réessayez.",
+            pause=pause_on_fail,
+        )
 
     logger.info("Serveur démarré, attente health check...")
-    if not wait_for_health(port):
+    if not wait_for_health(port, thread=server_thread):
         server_thread.stop()
         _fail(
             "Health check échoué après 90 s : le backend n'a pas répondu. "
